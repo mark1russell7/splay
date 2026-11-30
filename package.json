@@ -67,7 +67,7 @@
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
     "@mark1russell7/api-report": "^0.5.0",
-    "@mark1russell7/conventions": "^0.57.0",
+    "@mark1russell7/conventions": "^0.59.0",
     "@mark1russell7/cue": "^2.0.0",
     "@mark1russell7/test": "github:mark1russell7/test#1a420a6ee70dcf40e612300ca497a22ed92d5843",
     "@vitest/coverage-v8": "^5.1.0",
