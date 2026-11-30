@@ -16,7 +16,7 @@ importers:
         version: 0.5.26
       '@mark1russell7/conventions':
         specifier: ^0.57.0
-        version: 0.57.0
+        version: 0.57.5
       '@mark1russell7/cue':
         specifier: ^2.0.0
         version: 2.1.4
@@ -37,7 +37,7 @@ importers:
     dependencies:
       '@mark1russell7/site-pages':
         specifier: ^0.8.0
-        version: 0.8.8
+        version: 0.8.10
       '@mark1russell7/splay':
         specifier: workspace:*
         version: link:..
@@ -181,8 +181,8 @@ packages:
     resolution: {integrity: sha512-gUZF7TJ4cQRvh4V3jQNSIzRNzMpGcI8u9MdfGbrR7rE7pkiOB+xbM45b3EWwK0YXu2FQpDEHUx/JjIQIMDOIXg==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/conventions@0.57.0':
-    resolution: {integrity: sha512-fhromWe1teUEXQLmWQzHFh4vDc5GgbrkkOW2J5z9OjmhoP7cZOYWawWnAValNLSHNVcqtO2rZ1WLbZiDQ8uiTg==}
+  '@mark1russell7/conventions@0.57.5':
+    resolution: {integrity: sha512-gM1fGPX9I2x1E92qmNSwtRQF50CQQIyVu38maXfH6FBQQWxAzKHyEVKQLhWvFSEsRrpywi777yw+UmFcKIpqYQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -192,19 +192,19 @@ packages:
     hasBin: true
 
   '@mark1russell7/mock-client@https://codeload.github.com/mark1russell7/mock-client/tar.gz/b92151262a6eab81908f40e0c8443702fdf689b0':
-    resolution: {gitHosted: true, integrity: sha512-oWCzAjCv6LnPIf7bPZUHNzRIFE2l5pqUZ0LNRWIi1fBG1t4R44r8wL0HtBsWk1rNN6eef8SkedngC3rSYv7gdw==, tarball: https://codeload.github.com/mark1russell7/mock-client/tar.gz/b92151262a6eab81908f40e0c8443702fdf689b0}
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/mark1russell7/mock-client/tar.gz/b92151262a6eab81908f40e0c8443702fdf689b0}
     version: 0.0.0
     peerDependencies:
       vitest: ^3.0.0
 
   '@mark1russell7/mock-fs@https://codeload.github.com/mark1russell7/mock-fs/tar.gz/95199d0f05b3d1cb59b3aa7a4e4022d7a55dbfb4':
-    resolution: {gitHosted: true, integrity: sha512-TUR7APIo0uproDg7bQGrIMc+srptgspYpSkzLpjgjUXFHdZPEwjszzvl+Y6fxkJ3h9cbDlXPIoQBFVRz2GyD2A==, tarball: https://codeload.github.com/mark1russell7/mock-fs/tar.gz/95199d0f05b3d1cb59b3aa7a4e4022d7a55dbfb4}
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/mark1russell7/mock-fs/tar.gz/95199d0f05b3d1cb59b3aa7a4e4022d7a55dbfb4}
     version: 0.0.0
     peerDependencies:
       vitest: ^3.0.0
 
   '@mark1russell7/mock-logger@https://codeload.github.com/mark1russell7/mock-logger/tar.gz/8566bfb6d563d4c1599d96a4f1ab40f3cbabfa8a':
-    resolution: {gitHosted: true, integrity: sha512-Gf8clVNru0+jjmy69j19UwB+8odEY1oMT5BLi+5UouXuePoeyHrSucJVD58sHWgacq/b5QopSSabfoT82ganKw==, tarball: https://codeload.github.com/mark1russell7/mock-logger/tar.gz/8566bfb6d563d4c1599d96a4f1ab40f3cbabfa8a}
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/mark1russell7/mock-logger/tar.gz/8566bfb6d563d4c1599d96a4f1ab40f3cbabfa8a}
     version: 0.0.0
     peerDependencies:
       vitest: ^3.0.0
@@ -217,13 +217,13 @@ packages:
     resolution: {integrity: sha512-aLvXKUwYA8qcaQeuoTMMecN90ceIBLO1ua/3dm3Ae4PXGAeV35rQxvhHXmhJBYGLg7LNh4Xq/dPQjsfT+oxi+Q==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/site-pages@0.8.8':
-    resolution: {integrity: sha512-08GVIxJmzOmcPoq6dw9q1xR3tB3VRh0fzyJGyFGeMJqQlyWQLQOp2GWmoskCSEekXsrTkxrGTWuZGQ1JgQg02Q==}
+  '@mark1russell7/site-pages@0.8.10':
+    resolution: {integrity: sha512-FWY5x3byJCL6JzvgWNtBfrIl0cYtGL0AszJeZ3FRGu4s9djx34+sHe6kjsdmYZ/6rdJugrUHVNhMoFhISPOKvQ==}
     engines: {node: '>=22'}
     hasBin: true
 
   '@mark1russell7/test@https://codeload.github.com/mark1russell7/test/tar.gz/1a420a6ee70dcf40e612300ca497a22ed92d5843':
-    resolution: {gitHosted: true, integrity: sha512-bCWH3dMIuqz4Jt9SPCmXrhztCONwmqnbMwppQ8E+SEPE6VMdQLnZKOVhrt3byJEjjBjPkJCLc5uIZ0d21rR8qg==, tarball: https://codeload.github.com/mark1russell7/test/tar.gz/1a420a6ee70dcf40e612300ca497a22ed92d5843}
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/mark1russell7/test/tar.gz/1a420a6ee70dcf40e612300ca497a22ed92d5843}
     version: 0.0.0
 
   '@mark1russell7/text@0.0.21':
@@ -868,11 +868,11 @@ snapshots:
 
   '@mark1russell7/api-report@0.5.26':
     dependencies:
-      '@mark1russell7/conventions': 0.57.0
+      '@mark1russell7/conventions': 0.57.5
 
   '@mark1russell7/code-shape@0.0.2': {}
 
-  '@mark1russell7/conventions@0.57.0':
+  '@mark1russell7/conventions@0.57.5':
     dependencies:
       '@mark1russell7/code-shape': 0.0.2
       '@mark1russell7/text': 0.0.21
@@ -898,7 +898,7 @@ snapshots:
     dependencies:
       '@mark1russell7/rigor-generators': 0.2.8
 
-  '@mark1russell7/site-pages@0.8.8':
+  '@mark1russell7/site-pages@0.8.10':
     dependencies:
       '@mark1russell7/rigor-statistics': 0.2.34
 
