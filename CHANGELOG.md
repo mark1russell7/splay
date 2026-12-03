@@ -1,5 +1,12 @@
 # Change history
 
+## 0.2.4
+
+### Patch Changes
+
+- 79b06be: An automated dependency update changes the shipped files, so this PATCH ships them.
+- e122491: An automated dependency update changes the shipped files, so this PATCH ships them.
+
 ## 0.2.3
 
 ### Changes
