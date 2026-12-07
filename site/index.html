@@ -37,6 +37,7 @@
       <nav class="links" aria-label="Site">
         <a href="#playground">Playground</a>
         <a href="#layout">Layout</a>
+        <a href="#shapes">Shapes</a>
         <a href="#how">How it works</a>
         <a href="#api">API</a>
         <a href="releases/">Releases</a>
@@ -111,6 +112,29 @@
         </div>
       </section>
 
+      <section id="shapes" class="section" aria-labelledby="shapes-title">
+        <div class="section-head">
+          <h2 id="shapes-title">Data shapes, live</h2>
+          <p class="hint">A shape names the parts and fields of a kind of data. A viewer declares the shapes that it accepts. Pick a shape and edit its data: <code>checkShape</code> names the path of each error, and each viewer that accepts the shape can draw it.</p>
+        </div>
+        <div class="card shapes-card">
+          <div class="seg wrap" id="shape-kind" role="radiogroup" aria-label="Shape"></div>
+          <div class="shape-cols">
+            <div class="shape-edit">
+              <div id="shape-fields"></div>
+              <label class="sr" for="shape-json">The data of the shape, as JSON</label>
+              <textarea id="shape-json" class="mono" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="shape-status"></textarea>
+              <p class="status" id="shape-status" role="status" aria-live="polite" data-state="ok"></p>
+            </div>
+            <div class="shape-view">
+              <span class="label" id="shape-viewers-label">Viewers that accept this shape</span>
+              <div class="seg wrap" id="shape-viewers" role="radiogroup" aria-labelledby="shape-viewers-label"></div>
+              <div class="shape-out" id="shape-out" aria-label="The data, drawn by the viewer"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="how" class="section" aria-labelledby="how-title">
         <div class="section-head">
           <h2 id="how-title">How dispatch works</h2>
@@ -155,7 +179,7 @@
         <div class="package card">
           <code class="pkg-name">@mark1russell7/splay</code>
           <span class="pill">v<span class="version"></span></span>
-          <span class="pill">0 dependencies</span>
+          <span class="pill" title="The entry /shapes uses @mark1russell7/optional">core: 0 dependencies</span>
           <span class="pill">MIT</span>
           <span class="pkg-links">
             <a href="https://www.npmjs.com/package/@mark1russell7/splay">npm</a>

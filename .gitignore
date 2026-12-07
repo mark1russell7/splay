@@ -15,3 +15,6 @@ cue.mod/pkg/
 
 # The built site
 site/dist/
+
+# The build output of an entry after 0.2.4. Git keeps only the older dist/ files (roadmap item C2), and npm has the rest.
+dist/shapes.*

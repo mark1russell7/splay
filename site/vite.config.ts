@@ -7,8 +7,12 @@ const env = (globalThis as { process?: { env: Record<string, string | undefined>
 const base = env["SITE_BASE"] ? `${env["SITE_BASE"].replace(/\/$/, "")}/` : "/";
 const pkg = JSON.parse(readFileSync(fileURLToPath(new URL("../package.json", import.meta.url)), "utf8")) as { version: string };
 
-// The page runs the source of the package (../src), so the site shows the code of this commit.
-export const alias = { "@mark1russell7/splay": fileURLToPath(new URL("../src/index.ts", import.meta.url)) };
+// The page runs the source of the package (../src), so the site shows the code of this commit. Each alias matches one
+// entry exactly, because a plain key also matches each path that starts with it.
+export const alias = [
+  { find: /^@mark1russell7\/splay$/, replacement: fileURLToPath(new URL("../src/index.ts", import.meta.url)) },
+  { find: /^@mark1russell7\/splay\/shapes$/, replacement: fileURLToPath(new URL("../src/shapes.ts", import.meta.url)) },
+];
 
 // The site has one page: the playground, the layout panel, the steps and the API. The deploy adds `status/` and `releases/`.
 export default defineConfig({

@@ -1,0 +1,497 @@
+/**
+ * The data shapes: named types of rows, with typed fields and their roles. A viewer declares the shapes that it
+ * accepts, so a chart plugs into any data of a shape. A shape is also a type of the registry: `shaped` tags data with
+ * `TYPE_SYMBOL`, and `dispatch` gives it to the viewer of the type `shape:<id>`. This entry has one dependency,
+ * `@mark1russell7/optional`. The root entry keeps no dependency.
+ */
+
+import { err, ok, type Result } from "@mark1russell7/optional";
+import { fieldOf, isRecord, kindOf, pathText, readNumber, readText, readTime, type DecodeError, type Fields, type Path } from "@mark1russell7/optional/read";
+import { TYPE_SYMBOL, type DataType } from "./types.js";
+
+export type { DecodeError, Path } from "@mark1russell7/optional/read";
+
+/**
+ * The kind of the value of a field.
+ *
+ * - `number`: a finite number.
+ * - `text`: a text with a character that is not a space.
+ * - `key`: a text or a finite number, for example the id of a node.
+ * - `time`: an ISO 8601 date, an ISO 8601 date and time with a zone, or a finite number of milliseconds since
+ *   1970-01-01T00:00:00Z. A date with no time is the start of that day in UTC.
+ * - `point`: a point of WGS84, `{ lat, lon }`, with a latitude from -90 to 90 and a longitude from -180 to 180.
+ */
+export type FieldKind = "number" | "text" | "key" | "time" | "point";
+
+/**
+ * The role of a field: what a viewer does with it.
+ *
+ * - `measure`: an amount to plot, for example a value or a weight.
+ * - `dimension`: a category that groups the rows, for example a series, a lane or a column.
+ * - `time`: an instant on the time axis.
+ * - `id`: the identity of a row. Each row of the part has a different id.
+ * - `ref`: the id of a row of a part of the same data, for example the parent of a node.
+ * - `position`: a place on the Earth.
+ * - `label`: a text to show.
+ */
+export type FieldRole = "measure" | "dimension" | "time" | "id" | "ref" | "position" | "label";
+
+/** A field of the rows of a part. */
+export interface ShapeField {
+  /** The name of the field in each row. */
+  readonly name: string;
+  /** The kind of the value. */
+  readonly kind: FieldKind;
+  /** The role of the field. */
+  readonly role: FieldRole;
+  /** A row can leave out an optional field, or give `null`. */
+  readonly optional?: boolean;
+  /** The smallest value of a field of the kind `number`. */
+  readonly min?: number;
+  /** The name of a field of the same row and kind. The value of this field is not smaller than the value of that field. */
+  readonly atLeast?: string;
+  /** The part whose `id` field the value names. With `acyclic`, the chain of the values ends at a row with no value. */
+  readonly refers?: { readonly part: string; readonly acyclic?: boolean };
+  /** One sentence about the field. */
+  readonly description: string;
+}
+
+/** A part of the data of a shape: one array of rows. A part with no fields accepts each record. */
+export interface ShapePart {
+  /** The key of the array in the data. */
+  readonly name: string;
+  /** The fields of each row. A row can have more fields. The check keeps them. */
+  readonly fields: readonly ShapeField[];
+  /** The data can leave out an optional part. */
+  readonly optional?: boolean;
+  /** One sentence about the part. */
+  readonly description: string;
+}
+
+/** A shape: a named type of the data of a viewer. */
+export interface Shape {
+  /** The id, for example `time-series`. The registry type of the shape is `shape:<id>`. */
+  readonly id: string;
+  /** The title for a person. */
+  readonly title: string;
+  /** One sentence about the shape. */
+  readonly description: string;
+  /** The parts of the data. */
+  readonly parts: readonly ShapePart[];
+}
+
+/** A row after the check: each field of the kind `time` is a number of milliseconds. */
+export type ShapeRow = Fields;
+
+/** The data of a shape after the check: the rows of each part that the data has. */
+export type ShapeData = Readonly<Record<string, readonly ShapeRow[]>>;
+
+const field = (name: string, kind: FieldKind, role: FieldRole, description: string, more: Partial<ShapeField> = {}): ShapeField => ({ name, kind, role, description, ...more });
+
+/** The shapes of splay, in the order of the list of the site. */
+export const SHAPES: readonly Shape[] = [
+  {
+    id: "time-series",
+    title: "Time series",
+    description: "Values over time, in one or more series.",
+    parts: [
+      {
+        name: "points",
+        description: "One value at one time.",
+        fields: [
+          field("time", "time", "time", "The time of the value."),
+          field("value", "number", "measure", "The value."),
+          field("series", "text", "dimension", "The series of the value. The rows with no series are one series.", { optional: true }),
+        ],
+      },
+    ],
+  },
+  {
+    id: "categories",
+    title: "Categories",
+    description: "One value for each name.",
+    parts: [
+      {
+        name: "items",
+        description: "A name and its value.",
+        fields: [field("name", "text", "dimension", "The name of the category."), field("value", "number", "measure", "The value of the category.")],
+      },
+    ],
+  },
+  {
+    id: "distribution",
+    title: "Distribution",
+    description: "Many values of one quantity.",
+    parts: [{ name: "values", description: "One value.", fields: [field("value", "number", "measure", "The value.")] }],
+  },
+  {
+    id: "graph",
+    title: "Graph",
+    description: "Nodes and the edges between them.",
+    parts: [
+      {
+        name: "nodes",
+        description: "A node.",
+        fields: [field("id", "key", "id", "The id of the node."), field("label", "text", "label", "The text of the node.", { optional: true })],
+      },
+      {
+        name: "edges",
+        description: "An edge from one node to another node.",
+        fields: [
+          field("source", "key", "ref", "The id of the start node.", { refers: { part: "nodes" } }),
+          field("target", "key", "ref", "The id of the end node.", { refers: { part: "nodes" } }),
+          field("weight", "number", "measure", "The weight of the edge.", { optional: true }),
+        ],
+      },
+    ],
+  },
+  {
+    id: "tree",
+    title: "Tree",
+    description: "Nodes, each with one parent or none.",
+    parts: [
+      {
+        name: "nodes",
+        description: "A node. A node with no parent is a root.",
+        fields: [
+          field("id", "key", "id", "The id of the node."),
+          field("parent", "key", "ref", "The id of the parent node.", { optional: true, refers: { part: "nodes", acyclic: true } }),
+          field("label", "text", "label", "The text of the node.", { optional: true }),
+          field("value", "number", "measure", "The value of the node.", { optional: true }),
+        ],
+      },
+    ],
+  },
+  {
+    id: "table",
+    title: "Table",
+    description: "Rows of records with any fields.",
+    parts: [{ name: "rows", description: "A record.", fields: [] }],
+  },
+  {
+    id: "lanes",
+    title: "Lanes",
+    description: "Spans of time, each in one lane.",
+    parts: [
+      {
+        name: "spans",
+        description: "One span of time.",
+        fields: [
+          field("lane", "text", "dimension", "The lane of the span."),
+          field("start", "time", "time", "The start of the span."),
+          field("end", "time", "time", "The end of the span.", { atLeast: "start" }),
+          field("label", "text", "label", "The text of the span.", { optional: true }),
+        ],
+      },
+    ],
+  },
+  {
+    id: "flow",
+    title: "Flow",
+    description: "Amounts that go from a source to a target.",
+    parts: [
+      {
+        name: "links",
+        description: "One amount from a source to a target.",
+        fields: [
+          field("source", "text", "dimension", "The name of the source."),
+          field("target", "text", "dimension", "The name of the target."),
+          field("amount", "number", "measure", "The amount.", { min: 0 }),
+        ],
+      },
+    ],
+  },
+  {
+    id: "matrix",
+    title: "Matrix",
+    description: "One value for each pair of a row and a column.",
+    parts: [
+      {
+        name: "cells",
+        description: "One cell.",
+        fields: [
+          field("row", "text", "dimension", "The row of the cell."),
+          field("column", "text", "dimension", "The column of the cell."),
+          field("value", "number", "measure", "The value of the cell."),
+        ],
+      },
+    ],
+  },
+  {
+    id: "places",
+    title: "Places",
+    description: "Values at points on the Earth.",
+    parts: [
+      {
+        name: "places",
+        description: "One value at one point.",
+        fields: [
+          field("point", "point", "position", "The point, as WGS84 latitude and longitude in degrees."),
+          field("value", "number", "measure", "The value at the point.", { optional: true }),
+          field("label", "text", "label", "The name of the place.", { optional: true }),
+        ],
+      },
+    ],
+  },
+];
+
+/** This function gives the shape of an id among `shapes`, or `undefined`. */
+export function shapeById(id: string, shapes: readonly Shape[] = SHAPES): Shape | undefined {
+  return shapes.find((shape) => shape.id === id);
+}
+
+/** This function gives the registry type of a shape: `shape:<id>`. */
+export function shapeType(id: string): DataType {
+  return `shape:${id}`;
+}
+
+/**
+ * This function gives a copy of `data` with the registry type of the shape `id` in `TYPE_SYMBOL`. `dispatch` then gives
+ * the data to the viewer of the type `shape:<id>`. The function does not check the data: call `checkShape` first.
+ */
+export function shaped<T extends object>(id: string, data: T): T & { readonly [TYPE_SYMBOL]: string } {
+  return { ...data, [TYPE_SYMBOL]: shapeType(id) };
+}
+
+const fail = (path: Path, expected: string, value: unknown): Result<never, DecodeError> => err({ path, expected, found: kindOf(value) });
+
+const KIND_TEXT: Readonly<Record<FieldKind, string>> = {
+  number: "number",
+  text: "text",
+  key: "text or number",
+  time: "ISO 8601 time or number of milliseconds",
+  point: "point { lat, lon }",
+};
+
+/** This function reads one value of a kind. It gives `undefined` for a value of a different kind. */
+function readKind(kind: FieldKind, value: unknown): unknown {
+  switch (kind) {
+    case "number":
+      return readNumber(value);
+    case "text":
+      return readText(value);
+    case "key":
+      return readNumber(value) ?? readText(value);
+    case "time":
+      return readNumber(value) ?? readTime(value);
+    case "point": {
+      const lat = readNumber(fieldOf(value, "lat"));
+      const lon = readNumber(fieldOf(value, "lon"));
+      if (lat === undefined || lon === undefined || lat < -90 || lat > 90 || lon < -180 || lon > 180) return undefined;
+      return { lat, lon };
+    }
+  }
+}
+
+/** This function checks the rows of one part, field by field, and gives the rows with their read values. */
+function checkRows(part: ShapePart, rows: unknown, at: Path): Result<readonly ShapeRow[], DecodeError> {
+  if (!Array.isArray(rows)) return fail(at, "array of rows", rows);
+  const out: ShapeRow[] = [];
+  for (let i = 0; i < rows.length; i++) {
+    const row: unknown = rows[i];
+    if (!isRecord(row)) return fail([...at, i], "record", row);
+    const read: Record<string, unknown> = { ...row };
+    for (const f of part.fields) {
+      const value = fieldOf(row, f.name);
+      const path = [...at, i, f.name];
+      if (value === undefined || value === null) {
+        if (f.optional) {
+          delete read[f.name];
+          continue;
+        }
+        return fail(path, KIND_TEXT[f.kind], value);
+      }
+      const got = readKind(f.kind, value);
+      if (got === undefined) return fail(path, KIND_TEXT[f.kind], value);
+      if (f.min !== undefined && (got as number) < f.min) return fail(path, `number of at least ${f.min}`, value);
+      read[f.name] = got;
+    }
+    for (const f of part.fields) {
+      if (f.atLeast === undefined || read[f.name] === undefined || read[f.atLeast] === undefined) continue;
+      if ((read[f.name] as number) < (read[f.atLeast] as number)) return fail([...at, i, f.name], `value not smaller than ${f.atLeast}`, row[f.name]);
+    }
+    out.push(read);
+  }
+  return ok(out);
+}
+
+/** The key of an id in a set: a number and a text of the same digits are two different ids. */
+const idKey = (value: unknown): string => `${typeof value}:${String(value)}`;
+
+/** This function checks the ids of each part and the refs to them, after the check of the rows. */
+function checkLinks(shape: Shape, data: ShapeData): Result<ShapeData, DecodeError> {
+  const ids = new Map<string, Map<string, number>>();
+  for (const part of shape.parts) {
+    const idField = part.fields.find((f) => f.role === "id");
+    const rows = data[part.name];
+    if (idField === undefined || rows === undefined) continue;
+    const seen = new Map<string, number>();
+    for (let i = 0; i < rows.length; i++) {
+      const key = idKey(rows[i]![idField.name]);
+      if (seen.has(key)) return fail([part.name, i, idField.name], "unique id", rows[i]![idField.name]);
+      seen.set(key, i);
+    }
+    ids.set(part.name, seen);
+  }
+  for (const part of shape.parts) {
+    const rows = data[part.name];
+    if (rows === undefined) continue;
+    for (const f of part.fields) {
+      if (f.refers === undefined) continue;
+      const target = ids.get(f.refers.part);
+      for (let i = 0; i < rows.length; i++) {
+        const value = rows[i]![f.name];
+        if (value === undefined) continue;
+        if (target === undefined || !target.has(idKey(value))) return fail([part.name, i, f.name], `id of a row of ${f.refers.part}`, value);
+      }
+      if (f.refers.acyclic && f.refers.part === part.name) {
+        const cycle = firstCycle(rows, f.name, target!);
+        if (cycle !== undefined) return fail([part.name, cycle, f.name], "chain that ends at a row with no " + f.name, rows[cycle]![f.name]);
+      }
+    }
+  }
+  return ok(data);
+}
+
+/** This function gives the index of the first row whose chain of `name` comes back to a row of the chain, or `undefined`. */
+function firstCycle(rows: readonly ShapeRow[], name: string, index: ReadonlyMap<string, number>): number | undefined {
+  // 0: not seen, 1: on the chain of this walk, 2: its chain ends at a root.
+  const state = new Uint8Array(rows.length);
+  for (let start = 0; start < rows.length; start++) {
+    const chain: number[] = [];
+    let at: number | undefined = start;
+    while (at !== undefined && state[at] === 0) {
+      state[at] = 1;
+      chain.push(at);
+      const next: unknown = rows[at]![name];
+      at = next === undefined ? undefined : index.get(idKey(next));
+    }
+    if (at !== undefined && state[at] === 1) return Math.min(...chain.slice(chain.indexOf(at)));
+    for (const i of chain) state[i] = 2;
+  }
+  return undefined;
+}
+
+/**
+ * This function checks data against a shape. The data is a record with one array of rows for each part. The result
+ * has the rows with their read values: a time is a number of milliseconds, and an absent optional field is gone. The
+ * error names the path of the first bad field, for example `["points", 3, "value"]`, and the expected value.
+ *
+ * The check examines, in this order: the record, each part and each row, each field of a row (its kind, `min` and
+ * `atLeast`), the unique ids of each part, and each ref (it names a row, and an `acyclic` chain ends at a root).
+ */
+export function checkShape(shape: Shape, data: unknown): Result<ShapeData, DecodeError> {
+  if (!isRecord(data)) return fail([], "record", data);
+  const out: Record<string, readonly ShapeRow[]> = {};
+  for (const part of shape.parts) {
+    const rows = fieldOf(data, part.name);
+    if (rows === undefined && part.optional) continue;
+    const result = checkRows(part, rows, [part.name]);
+    if (result.tag === "err") return result;
+    out[part.name] = result.value;
+  }
+  return checkLinks(shape, out);
+}
+
+/** This function gives the text of a check error for a person, for example `$.points[3].value: expected number, found string`. */
+export function shapeErrorText(error: DecodeError): string {
+  return `${pathText(error.path)}: expected ${error.expected}, found ${error.found}`;
+}
+
+const NAME = /^[a-z][a-z0-9-]*$/;
+const FIELD_NAME = /^[A-Za-z_][\w]*$/;
+const KINDS: readonly FieldKind[] = ["number", "text", "key", "time", "point"];
+const ROLES: readonly FieldRole[] = ["measure", "dimension", "time", "id", "ref", "position", "label"];
+
+/**
+ * This function checks a shape that is data, for example a shape of a JSON file. The error names the path of the first
+ * bad field of the shape. The rules: an id of lower case words with hyphens, one part or more, part names and field
+ * names that are unique, a known kind and role, `min` only on a number, `atLeast` that names an earlier field of the
+ * same kind, at most one `id` field in a part, and a `refers` that names a part with an `id` field of the kind `key`.
+ */
+export function checkShapeDefinition(shape: unknown): Result<Shape, DecodeError> {
+  if (!isRecord(shape)) return fail([], "record", shape);
+  const id = fieldOf(shape, "id");
+  if (typeof id !== "string" || !NAME.test(id)) return fail(["id"], "id of lower case words with hyphens", id);
+  for (const key of ["title", "description"]) {
+    if (readText(fieldOf(shape, key)) === undefined) return fail([key], "text", fieldOf(shape, key));
+  }
+  const parts = fieldOf(shape, "parts");
+  if (!Array.isArray(parts) || parts.length === 0) return fail(["parts"], "array of one part or more", parts);
+  const partNames = new Map<string, unknown>();
+  for (let p = 0; p < parts.length; p++) {
+    const part: unknown = parts[p];
+    if (!isRecord(part)) return fail(["parts", p], "record", part);
+    const name = fieldOf(part, "name");
+    if (typeof name !== "string" || !FIELD_NAME.test(name) || partNames.has(name)) return fail(["parts", p, "name"], "unique part name", name);
+    partNames.set(name, part);
+    if (readText(fieldOf(part, "description")) === undefined) return fail(["parts", p, "description"], "text", fieldOf(part, "description"));
+    const optional = fieldOf(part, "optional");
+    if (optional !== undefined && typeof optional !== "boolean") return fail(["parts", p, "optional"], "boolean", optional);
+    const fields = fieldOf(part, "fields");
+    if (!Array.isArray(fields)) return fail(["parts", p, "fields"], "array of fields", fields);
+    const seen = new Map<string, FieldKind>();
+    let idFields = 0;
+    for (let i = 0; i < fields.length; i++) {
+      const f: unknown = fields[i];
+      const at: Path = ["parts", p, "fields", i];
+      if (!isRecord(f)) return fail(at, "record", f);
+      const fname = fieldOf(f, "name");
+      if (typeof fname !== "string" || !FIELD_NAME.test(fname) || seen.has(fname)) return fail([...at, "name"], "unique field name", fname);
+      const kind = fieldOf(f, "kind");
+      if (!KINDS.includes(kind as FieldKind)) return fail([...at, "kind"], `one of ${KINDS.join(", ")}`, kind);
+      const role = fieldOf(f, "role");
+      if (!ROLES.includes(role as FieldRole)) return fail([...at, "role"], `one of ${ROLES.join(", ")}`, role);
+      if (readText(fieldOf(f, "description")) === undefined) return fail([...at, "description"], "text", fieldOf(f, "description"));
+      const fopt = fieldOf(f, "optional");
+      if (fopt !== undefined && typeof fopt !== "boolean") return fail([...at, "optional"], "boolean", fopt);
+      const min = fieldOf(f, "min");
+      if (min !== undefined && (kind !== "number" || readNumber(min) === undefined)) return fail([...at, "min"], "number on a field of the kind number", min);
+      const atLeast = fieldOf(f, "atLeast");
+      if (atLeast !== undefined && (typeof atLeast !== "string" || seen.get(atLeast) !== kind || (kind !== "number" && kind !== "time"))) {
+        return fail([...at, "atLeast"], "name of an earlier number or time field of the same kind", atLeast);
+      }
+      if (role === "id") {
+        idFields++;
+        if (kind !== "key" || idFields > 1 || fopt === true) return fail([...at, "role"], "one required id field of the kind key in a part", role);
+      }
+      seen.set(fname, kind as FieldKind);
+    }
+  }
+  for (let p = 0; p < parts.length; p++) {
+    const fields = fieldOf(parts[p], "fields") as readonly unknown[];
+    for (let i = 0; i < fields.length; i++) {
+      const refers = fieldOf(fields[i], "refers");
+      if (refers === undefined) continue;
+      const at: Path = ["parts", p, "fields", i, "refers"];
+      const target = partNames.get(fieldOf(refers, "part") as string);
+      const targetFields = fieldOf(target, "fields");
+      const hasId = Array.isArray(targetFields) && targetFields.some((f) => fieldOf(f, "role") === "id");
+      if (!isRecord(refers) || !hasId) return fail([...at, "part"], "name of a part with an id field", fieldOf(refers, "part"));
+      if (fieldOf(fields[i], "kind") !== "key") return fail(["parts", p, "fields", i, "kind"], "key on a field with refers", fieldOf(fields[i], "kind"));
+      const acyclic = fieldOf(refers, "acyclic");
+      if (acyclic !== undefined && typeof acyclic !== "boolean") return fail([...at, "acyclic"], "boolean", acyclic);
+    }
+  }
+  return ok(shape as unknown as Shape);
+}
+
+/** A viewer declaration: the id of a viewer and the shapes that it accepts. */
+export interface ViewerDeclaration {
+  /** The id of the viewer. */
+  readonly id: string;
+  /** The title for a person. */
+  readonly title: string;
+  /** The ids of the shapes that the viewer accepts. The id `*` accepts each shape. */
+  readonly accepts: readonly string[];
+}
+
+/**
+ * This function gives the viewers that accept the shape `id`, in the order of `viewers`. The viewers that name the
+ * shape come first, and the viewers that accept each shape (`*`) come after them.
+ */
+export function viewersOf<V extends ViewerDeclaration>(viewers: readonly V[], id: string): V[] {
+  const named = viewers.filter((viewer) => viewer.accepts.includes(id));
+  const any = viewers.filter((viewer) => !viewer.accepts.includes(id) && viewer.accepts.includes("*"));
+  return [...named, ...any];
+}

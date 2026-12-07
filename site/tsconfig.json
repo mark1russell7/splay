@@ -16,6 +16,9 @@
     "paths": {
       "@mark1russell7/splay": [
         "../src/index.ts"
+      ],
+      "@mark1russell7/splay/shapes": [
+        "../src/shapes.ts"
       ]
     },
     "rootDir": ".."

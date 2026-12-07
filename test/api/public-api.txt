@@ -31,6 +31,27 @@ pathDepth: dist/path.d.ts#pathDepth
 resolve: dist/resolve.d.ts#resolve
 splitLayout: dist/layout.d.ts#splitLayout
 
+## ./shapes (dist/shapes.d.ts): names
+
+type DecodeError: @mark1russell7/optional/read#DecodeError (external)
+FieldKind: dist/shapes.d.ts#FieldKind
+FieldRole: dist/shapes.d.ts#FieldRole
+type Path: @mark1russell7/optional/read#Path (external)
+SHAPES: dist/shapes.d.ts#SHAPES
+Shape: dist/shapes.d.ts#Shape
+ShapeData: dist/shapes.d.ts#ShapeData
+ShapeField: dist/shapes.d.ts#ShapeField
+ShapePart: dist/shapes.d.ts#ShapePart
+ShapeRow: dist/shapes.d.ts#ShapeRow
+ViewerDeclaration: dist/shapes.d.ts#ViewerDeclaration
+checkShape: dist/shapes.d.ts#checkShape
+checkShapeDefinition: dist/shapes.d.ts#checkShapeDefinition
+shapeById: dist/shapes.d.ts#shapeById
+shapeErrorText: dist/shapes.d.ts#shapeErrorText
+shapeType: dist/shapes.d.ts#shapeType
+shaped: dist/shapes.d.ts#shaped
+viewersOf: dist/shapes.d.ts#viewersOf
+
 ## Declarations
 
 ### dist/dispatch.d.ts#DispatchConfig
@@ -96,6 +117,82 @@ export declare function isDynamic(value: unknown): value is (ctx: ResolveContext
 
 ### dist/resolve.d.ts#resolve
 export declare function resolve<T>(value: DynamicValue<T>, context?: ResolveContext): Promise<T>;
+
+### dist/shapes.d.ts#FieldKind
+export type FieldKind = "number" | "text" | "key" | "time" | "point";
+
+### dist/shapes.d.ts#FieldRole
+export type FieldRole = "measure" | "dimension" | "time" | "id" | "ref" | "position" | "label";
+
+### dist/shapes.d.ts#SHAPES
+export declare const SHAPES: readonly Shape[];
+
+### dist/shapes.d.ts#Shape
+export interface Shape {
+    readonly id: string;
+    readonly title: string;
+    readonly description: string;
+    readonly parts: readonly ShapePart[];
+}
+
+### dist/shapes.d.ts#ShapeData
+export type ShapeData = Readonly<Record<string, readonly ShapeRow[]>>;
+
+### dist/shapes.d.ts#ShapeField
+export interface ShapeField {
+    readonly name: string;
+    readonly kind: FieldKind;
+    readonly role: FieldRole;
+    readonly optional?: boolean;
+    readonly min?: number;
+    readonly atLeast?: string;
+    readonly refers?: {
+        readonly part: string;
+        readonly acyclic?: boolean;
+    };
+    readonly description: string;
+}
+
+### dist/shapes.d.ts#ShapePart
+export interface ShapePart {
+    readonly name: string;
+    readonly fields: readonly ShapeField[];
+    readonly optional?: boolean;
+    readonly description: string;
+}
+
+### dist/shapes.d.ts#ShapeRow
+export type ShapeRow = Fields;
+
+### dist/shapes.d.ts#ViewerDeclaration
+export interface ViewerDeclaration {
+    readonly id: string;
+    readonly title: string;
+    readonly accepts: readonly string[];
+}
+
+### dist/shapes.d.ts#checkShape
+export declare function checkShape(shape: Shape, data: unknown): Result<ShapeData, DecodeError>;
+
+### dist/shapes.d.ts#checkShapeDefinition
+export declare function checkShapeDefinition(shape: unknown): Result<Shape, DecodeError>;
+
+### dist/shapes.d.ts#shapeById
+export declare function shapeById(id: string, shapes?: readonly Shape[]): Shape | undefined;
+
+### dist/shapes.d.ts#shapeErrorText
+export declare function shapeErrorText(error: DecodeError): string;
+
+### dist/shapes.d.ts#shapeType
+export declare function shapeType(id: string): DataType;
+
+### dist/shapes.d.ts#shaped
+export declare function shaped<T extends object>(id: string, data: T): T & {
+    readonly [TYPE_SYMBOL]: string;
+};
+
+### dist/shapes.d.ts#viewersOf
+export declare function viewersOf<V extends ViewerDeclaration>(viewers: readonly V[], id: string): V[];
 
 ### dist/types.d.ts#ComponentFactory
 export type ComponentFactory<T = unknown> = (ctx: RenderContext<T>) => ComponentOutput;

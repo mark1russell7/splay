@@ -77,6 +77,19 @@ check(
   boxes().map((b) => b.dataset["width"]).join(),
 );
 
+// The shapes panel.
+const shapeState = (): string | undefined => $("#shape-status")?.dataset["state"];
+const shapeViewer = (): string | undefined => $("#shape-out")?.dataset["viewer"];
+check("the shapes panel shows ten shapes", $$("#shape-kind button").length === 10, $$("#shape-kind button").length);
+check("the time series passes, and the line viewer draws two series", await until(() => shapeState() === "ok" && $$("#shape-out polyline").length === 2), $("#shape-status")?.textContent);
+click('#shape-kind [data-shape="categories"]');
+check("categories get bars first, then the table", await until(() => shapeViewer() === "bars" && $$("#shape-viewers button").map((b) => b.dataset["viewer"]).join() === "bars,table"), $$("#shape-viewers button").map((b) => b.dataset["viewer"]).join());
+type("#shape-json", '{"items": [{"name": "a", "value": 1}, {"name": "b", "value": "2"}]}');
+check("a bad value names its path", await until(() => shapeState() === "error" && ($("#shape-status")?.textContent ?? "").startsWith("$.items[1].value: expected number")), $("#shape-status")?.textContent);
+check("an error dims the drawing", $("#shape-out")?.classList.contains("stale") === true);
+click('#shape-kind [data-shape="graph"]');
+check("a graph has only the table, which accepts each shape", await until(() => shapeState() === "ok" && shapeViewer() === "table" && $$("#shape-out table").length === 2), shapeViewer());
+
 // The API list and the sample.
 const outputs = (): HTMLElement[] => $$("#api-rows output");
 check("each API example shows its live result", await until(() => outputs().length >= 12 && outputs().every((o) => o.textContent !== "…" && !(o.textContent ?? "").startsWith("Error"))), outputs().map((o) => o.textContent).join(" | "));

@@ -55,6 +55,7 @@ Splay is a framework-agnostic rendering engine that uses **type-driven dispatch*
 - **Minimal**: Only ~180 lines of TypeScript
 - **Layout Utilities**: Built-in grid, list, and split layout calculators
 - **Async Resolution**: Handle dynamic/async values with `resolve()`
+- **Data Shapes**: The entry `/shapes` names the kinds of chart data, checks data against them, and finds the viewers that accept a shape
 
 ## Architecture
 
@@ -413,6 +414,46 @@ pathDepth("$['example.com']");   // 2 (a quoted key is one level)
 - Array elements: `"$[0]"` or `"$.arr[0]"`
 - Keys with `.`, `[` or `]`: `"$['a.b']"`. A backslash escapes `'` and `\` in the key.
 
+### 7. Data Shapes
+
+The entry `@mark1russell7/splay/shapes` names the kinds of data that charts draw. A shape has parts. A part is an array of rows, and each row has typed fields with a role. A viewer declares the shapes that it accepts, so one chart plugs into each data set of that shape.
+
+```typescript
+import { createRegistry, dispatch } from "@mark1russell7/splay";
+import { checkShape, shapeById, shapeErrorText, shapeType, shaped, viewersOf } from "@mark1russell7/splay/shapes";
+
+const shape = shapeById("time-series")!;
+const result = checkShape(shape, { points: [{ time: "2026-12-01T00:00:00Z", value: 3 }, { time: 0, value: "4" }] });
+if (result.tag === "err") shapeErrorText(result.error); // "$.points[1].value: expected number, found string"
+
+// A shape is also a type of the registry.
+const registry = createRegistry<string>();
+registry.register(shapeType("categories"), (ctx) => `bars of ${(ctx.data as { items: unknown[] }).items.length}`);
+dispatch(shaped("categories", { items: [{ name: "a", value: 1 }] }), { width: 300, height: 100 }, "$", { registry });
+
+// The viewers that accept a shape: the viewers that name it, then the viewers that accept each shape ("*").
+viewersOf([{ id: "table", title: "Table", accepts: ["*"] }, { id: "bars", title: "Bars", accepts: ["categories"] }], "categories");
+```
+
+**The shapes:**
+
+| Id | Parts and fields |
+| --- | --- |
+| `time-series` | `points`: `time`, `value`, `series?` |
+| `categories` | `items`: `name`, `value` |
+| `distribution` | `values`: `value` |
+| `graph` | `nodes`: `id`, `label?`. `edges`: `source` and `target` (ids of nodes), `weight?` |
+| `tree` | `nodes`: `id`, `parent?` (an id of a node, with no cycle), `label?`, `value?` |
+| `table` | `rows`: any fields |
+| `lanes` | `spans`: `lane`, `start`, `end` (not before `start`), `label?` |
+| `flow` | `links`: `source`, `target`, `amount` (0 or more) |
+| `matrix` | `cells`: `row`, `column`, `value` |
+| `places` | `places`: `point` (`{ lat, lon }` of WGS84), `value?`, `label?` |
+
+**The check:** `checkShape` gives a `Result` of `@mark1russell7/optional`. The rows of the result have their read values: a time is a number of milliseconds, and an absent optional field is gone. The error names the path of the first bad field. The check also finds a duplicate id, a ref to a missing row and a cycle of parents. `checkShapeDefinition` checks a shape that comes from a JSON file.
+
+The root entry keeps zero dependencies. The entry `/shapes` uses `@mark1russell7/optional`.
+
 ## API Reference
 
 ### Types
@@ -697,7 +738,7 @@ export const Viewer = memo(function Viewer({
 
 ### Production
 
-None - Splay core has **zero runtime dependencies**.
+The root entry has **zero runtime dependencies**. The entry `@mark1russell7/splay/shapes` uses `@mark1russell7/optional` for its `Result` and its readers.
 
 ### Development
 

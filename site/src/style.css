@@ -1110,3 +1110,139 @@ main {
     transition: none;
   }
 }
+
+/* The shapes panel. */
+.shapes-card {
+  display: grid;
+  gap: 14px;
+}
+
+.shape-cols {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+  .shape-cols {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  }
+}
+
+.shape-edit,
+.shape-view {
+  min-width: 0;
+}
+
+.shape-part {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0.3rem 0;
+  font-size: 0.82rem;
+}
+
+.shape-part .field {
+  color: var(--muted);
+}
+
+.shape-part .field[data-role="measure"] code { color: var(--t-number); }
+.shape-part .field[data-role="time"] code { color: var(--t-date); }
+.shape-part .field[data-role="dimension"] code { color: var(--t-string); }
+.shape-part .field[data-role="id"] code,
+.shape-part .field[data-role="ref"] code { color: var(--t-object); }
+
+#shape-json {
+  width: 100%;
+  min-height: 14rem;
+  resize: vertical;
+  background: var(--sunken);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 0.6rem 0.7rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  white-space: pre;
+  overflow: auto;
+  tab-size: 2;
+}
+
+#shape-viewers {
+  margin: 0.4rem 0 0.7rem;
+}
+
+#shape-viewers .any {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.shape-out {
+  min-height: 10rem;
+  overflow-x: auto;
+  transition: opacity 0.15s;
+}
+
+.shape-out.stale {
+  opacity: 0.45;
+}
+
+.shape-svg {
+  display: block;
+  max-width: 40rem;
+  font-family: var(--font);
+}
+
+.shape-svg .sm { fill: var(--accent); }
+.shape-svg .axis { fill: var(--muted); font-size: 11px; }
+.shape-svg .val { fill: var(--ink); font-size: 11px; }
+.shape-svg .zero { stroke: var(--rule); }
+.shape-svg .series { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.shape-svg .s0 { stroke: var(--accent); }
+.shape-svg .s1 { stroke: var(--t-number); }
+.shape-svg .s2 { stroke: var(--t-string); }
+.shape-svg .s3 { stroke: var(--t-color); }
+
+.shape-table,
+.shape-heat {
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  margin-bottom: 0.8rem;
+}
+
+.shape-table caption {
+  text-align: left;
+  font-family: var(--mono);
+  color: var(--muted);
+  padding-bottom: 0.3rem;
+}
+
+.shape-table th,
+.shape-table td,
+.shape-heat th,
+.shape-heat td {
+  border: 1px solid var(--rule);
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+}
+
+.shape-heat td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--accent) calc(var(--t) * 70%), var(--surface));
+}
+
+.shape-outline ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  list-style: "– ";
+}
+
+.shape-outline .val {
+  color: var(--t-number);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.shape-empty {
+  color: var(--muted);
+}
