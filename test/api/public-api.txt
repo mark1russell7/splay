@@ -81,6 +81,38 @@ checkBinding: dist/bind.d.ts#checkBinding
 proposeBindings: dist/bind.d.ts#proposeBindings
 resolveArgs: dist/bind.d.ts#resolveArgs
 
+## ./catalog (dist/catalog.d.ts): names
+
+Accept: dist/catalog.d.ts#Accept
+ActionOut: dist/catalog.d.ts#ActionOut
+Catalog: dist/catalog.d.ts#Catalog
+CatalogProblem: dist/catalog.d.ts#CatalogProblem
+ComponentDescription: dist/catalog.d.ts#ComponentDescription
+ComponentRecord: dist/catalog.d.ts#ComponentRecord
+Fit: dist/catalog.d.ts#Fit
+Fixture: dist/catalog.d.ts#Fixture
+type JsonSchema: @mark1russell7/optional/schema#JsonSchema (external)
+ListFilter: dist/catalog.d.ts#ListFilter
+Migration: dist/catalog.d.ts#Migration
+MigrationStep: dist/catalog.d.ts#MigrationStep
+Misfit: dist/catalog.d.ts#Misfit
+ModuleAddress: dist/catalog.d.ts#ModuleAddress
+OlderMajor: dist/catalog.d.ts#OlderMajor
+RankQuery: dist/catalog.d.ts#RankQuery
+Ranked: dist/catalog.d.ts#Ranked
+ResolvedBlock: dist/catalog.d.ts#ResolvedBlock
+SHAPE_SCORE: dist/catalog.d.ts#SHAPE_SCORE
+VIEW_KINDS: dist/catalog.d.ts#VIEW_KINDS
+ViewKind: dist/catalog.d.ts#ViewKind
+checkCatalog: dist/catalog.d.ts#checkCatalog
+checkRecord: dist/catalog.d.ts#checkRecord
+checkRecordTests: dist/catalog.d.ts#checkRecordTests
+describe: dist/catalog.d.ts#describe
+list: dist/catalog.d.ts#list
+rank: dist/catalog.d.ts#rank
+resolveMajor: dist/catalog.d.ts#resolveMajor
+validate: dist/catalog.d.ts#validate
+
 ## Declarations
 
 ### dist/bind.d.ts#Arg
@@ -223,6 +255,181 @@ export declare function proposeBindings(fields: readonly SourceField[], shapes?:
 
 ### dist/bind.d.ts#resolveArgs
 export declare function resolveArgs(args: Readonly<Record<string, Arg>> | undefined, values?: ArgValues): Result<Fields, DecodeError>;
+
+### dist/catalog.d.ts#Accept
+export interface Accept {
+    readonly shape: string;
+    readonly min?: number;
+    readonly max?: number;
+}
+
+### dist/catalog.d.ts#ActionOut
+export interface ActionOut {
+    readonly event: string;
+    readonly payload: JsonSchema;
+    readonly says: string;
+}
+
+### dist/catalog.d.ts#Catalog
+export type Catalog = readonly ComponentRecord[];
+
+### dist/catalog.d.ts#CatalogProblem
+export interface CatalogProblem {
+    readonly pointer: string;
+    readonly words: string;
+}
+
+### dist/catalog.d.ts#ComponentDescription
+export interface ComponentDescription {
+    readonly record: ComponentRecord;
+    readonly props: JsonSchema;
+    readonly module: ModuleAddress;
+    readonly preview: Fixture;
+}
+
+### dist/catalog.d.ts#ComponentRecord
+export interface ComponentRecord {
+    readonly id: string;
+    readonly version: string;
+    readonly kind: ViewKind;
+    readonly places: readonly string[];
+    readonly title: string;
+    readonly hint: string;
+    readonly icon: readonly string[];
+    readonly layer: string;
+    readonly order: number;
+    readonly accepts: readonly Accept[];
+    readonly props: JsonSchema;
+    readonly actions: readonly ActionOut[];
+    readonly module: ModuleAddress;
+    readonly fits: readonly Fit[];
+    readonly reply?: {
+        readonly field: string;
+        readonly step: string;
+    };
+    readonly preview: Fixture;
+    readonly tests: {
+        readonly fit: readonly Fixture[];
+        readonly misfit: readonly Misfit[];
+    };
+    readonly majors?: readonly OlderMajor[];
+    readonly migrations?: readonly Migration[];
+}
+
+### dist/catalog.d.ts#Fit
+export interface Fit {
+    readonly words: readonly string[];
+    readonly weight: number;
+}
+
+### dist/catalog.d.ts#Fixture
+export interface Fixture {
+    readonly props?: unknown;
+    readonly rows?: unknown;
+}
+
+### dist/catalog.d.ts#ListFilter
+export interface ListFilter {
+    readonly place?: string;
+    readonly kind?: ViewKind;
+    readonly shape?: string;
+}
+
+### dist/catalog.d.ts#Migration
+export interface Migration {
+    readonly from: number;
+    readonly steps: readonly MigrationStep[];
+}
+
+### dist/catalog.d.ts#MigrationStep
+export type MigrationStep = {
+    readonly op: "add";
+    readonly path: string;
+    readonly value: unknown;
+} | {
+    readonly op: "remove";
+    readonly path: string;
+} | {
+    readonly op: "move";
+    readonly from: string;
+    readonly path: string;
+};
+
+### dist/catalog.d.ts#Misfit
+export interface Misfit extends Fixture {
+    readonly field: string;
+}
+
+### dist/catalog.d.ts#ModuleAddress
+export interface ModuleAddress {
+    readonly href: string;
+    readonly export: string;
+}
+
+### dist/catalog.d.ts#OlderMajor
+export interface OlderMajor {
+    readonly major: number;
+    readonly module: ModuleAddress;
+    readonly props: JsonSchema;
+}
+
+### dist/catalog.d.ts#RankQuery
+export interface RankQuery {
+    readonly rows?: unknown;
+    readonly shapes?: readonly string[];
+    readonly words?: readonly string[];
+    readonly place?: string;
+}
+
+### dist/catalog.d.ts#Ranked
+export interface Ranked {
+    readonly id: string;
+    readonly score: number;
+    readonly reasons: readonly string[];
+}
+
+### dist/catalog.d.ts#ResolvedBlock
+export interface ResolvedBlock {
+    readonly record: ComponentRecord;
+    readonly major: number;
+    readonly via: "current" | "kept" | "migrated";
+    readonly module: ModuleAddress;
+    readonly schema: JsonSchema;
+    readonly props: unknown;
+}
+
+### dist/catalog.d.ts#SHAPE_SCORE
+export declare const SHAPE_SCORE: number;
+
+### dist/catalog.d.ts#VIEW_KINDS
+export declare const VIEW_KINDS: readonly ViewKind[];
+
+### dist/catalog.d.ts#ViewKind
+export type ViewKind = "chart" | "table" | "diagram" | "cards" | "sequence" | "figures" | "text" | "frame";
+
+### dist/catalog.d.ts#checkCatalog
+export declare function checkCatalog(catalog: unknown, shapes?: readonly Shape[]): Result<Catalog, readonly CatalogProblem[]>;
+
+### dist/catalog.d.ts#checkRecord
+export declare function checkRecord(record: unknown, shapes?: readonly Shape[]): Result<ComponentRecord, readonly CatalogProblem[]>;
+
+### dist/catalog.d.ts#checkRecordTests
+export declare function checkRecordTests(record: ComponentRecord, shapes?: readonly Shape[]): CatalogProblem[];
+
+### dist/catalog.d.ts#describe
+export declare function describe(catalog: Catalog, id: string): ComponentDescription | undefined;
+
+### dist/catalog.d.ts#list
+export declare function list(catalog: Catalog, filter?: ListFilter): ComponentRecord[];
+
+### dist/catalog.d.ts#rank
+export declare function rank(catalog: Catalog, query?: RankQuery, shapes?: readonly Shape[]): Ranked[];
+
+### dist/catalog.d.ts#resolveMajor
+export declare function resolveMajor(catalog: Catalog, ref: string, props: unknown): Result<ResolvedBlock, readonly CatalogProblem[]>;
+
+### dist/catalog.d.ts#validate
+export declare function validate(catalog: Catalog, id: string, props: unknown, rows?: unknown, shapes?: readonly Shape[]): CatalogProblem[];
 
 ### dist/dispatch.d.ts#DispatchConfig
 export interface DispatchConfig<Output> {
