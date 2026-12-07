@@ -64,6 +64,10 @@ export interface ShapePart {
   readonly fields: readonly ShapeField[];
   /** The data can leave out an optional part. */
   readonly optional?: boolean;
+  /** The smallest count of rows of the part. The default is 0. */
+  readonly minRows?: number;
+  /** The largest count of rows of the part. The default is no limit. */
+  readonly maxRows?: number;
   /** One sentence about the part. */
   readonly description: string;
 }
@@ -233,6 +237,85 @@ export const SHAPES: readonly Shape[] = [
       },
     ],
   },
+  {
+    id: "sequence",
+    title: "Sequence",
+    description: "Rows in an order, for example the steps of a plan or the events of a day.",
+    parts: [
+      {
+        name: "items",
+        description: "One row. The order of the rows is the order of the sequence.",
+        fields: [
+          field("title", "text", "label", "The text of the row."),
+          field("at", "key", "label", "The time or the label of the row, for example a date or a step number.", { optional: true }),
+          field("state", "text", "dimension", "The state of the row, for example done.", { optional: true }),
+        ],
+      },
+    ],
+  },
+  {
+    id: "figures",
+    title: "Figures",
+    description: "From one to six values, each with a label.",
+    parts: [
+      {
+        name: "figures",
+        description: "One value and its label.",
+        minRows: 1,
+        maxRows: 6,
+        fields: [
+          field("label", "text", "label", "The label of the value."),
+          field("value", "number", "measure", "The value."),
+          field("unit", "text", "label", "The unit of the value.", { optional: true }),
+          field("lo", "number", "measure", "The low end of the interval of the value.", { optional: true }),
+          field("hi", "number", "measure", "The high end of the interval of the value.", { optional: true, atLeast: "lo" }),
+          field("tone", "text", "dimension", "The tone of the value, for example good or bad.", { optional: true }),
+        ],
+      },
+    ],
+  },
+  {
+    id: "options",
+    title: "Options",
+    description: "Choices to compare, with their measures and at most one recommended choice.",
+    parts: [
+      {
+        name: "options",
+        description: "One choice.",
+        fields: [
+          field("id", "key", "id", "The id of the choice."),
+          field("title", "text", "label", "The title of the choice."),
+          field("summary", "text", "label", "One sentence about the choice.", { optional: true }),
+        ],
+      },
+      {
+        name: "measures",
+        description: "One measure of one choice.",
+        optional: true,
+        fields: [
+          field("option", "key", "ref", "The id of the choice.", { refers: { part: "options" } }),
+          field("name", "text", "dimension", "The name of the measure."),
+          field("value", "number", "measure", "The value of the measure."),
+          field("unit", "text", "label", "The unit of the value.", { optional: true }),
+          field("lo", "number", "measure", "The low end of the interval of the value.", { optional: true }),
+          field("hi", "number", "measure", "The high end of the interval of the value.", { optional: true, atLeast: "lo" }),
+        ],
+      },
+      {
+        name: "recommended",
+        description: "The recommended choice.",
+        optional: true,
+        maxRows: 1,
+        fields: [field("option", "key", "ref", "The id of the recommended choice.", { refers: { part: "options" } })],
+      },
+    ],
+  },
+  {
+    id: "text",
+    title: "Text",
+    description: "One plain text. A viewer shows it as text and not as HTML.",
+    parts: [{ name: "text", description: "The text.", minRows: 1, maxRows: 1, fields: [field("text", "text", "label", "The text.")] }],
+  },
 ];
 
 /** This function gives the shape of an id among `shapes`, or `undefined`. */
@@ -283,9 +366,19 @@ function readKind(kind: FieldKind, value: unknown): unknown {
   }
 }
 
+/** This function gives the text of the counts of rows that a part accepts, for example `1 to 6 rows`. */
+function countText(min: number, max: number | undefined): string {
+  const rows = (count: number): string => (count === 1 ? "1 row" : `${count} rows`);
+  if (max === undefined) return `${rows(min)} or more`;
+  if (min === max) return rows(min);
+  return min === 0 ? `${rows(max)} or fewer` : `${min} to ${rows(max)}`;
+}
+
 /** This function checks the rows of one part, field by field, and gives the rows with their read values. */
 function checkRows(part: ShapePart, rows: unknown, at: Path): Result<readonly ShapeRow[], DecodeError> {
   if (!Array.isArray(rows)) return fail(at, "array of rows", rows);
+  const min = part.minRows ?? 0;
+  if (rows.length < min || rows.length > (part.maxRows ?? rows.length)) return fail(at, `array of ${countText(min, part.maxRows)} (it has ${rows.length})`, rows);
   const out: ShapeRow[] = [];
   for (let i = 0; i < rows.length; i++) {
     const row: unknown = rows[i];
@@ -377,8 +470,9 @@ function firstCycle(rows: readonly ShapeRow[], name: string, index: ReadonlyMap<
  * has the rows with their read values: a time is a number of milliseconds, and an absent optional field is gone. The
  * error names the path of the first bad field, for example `["points", 3, "value"]`, and the expected value.
  *
- * The check examines, in this order: the record, each part and each row, each field of a row (its kind, `min` and
- * `atLeast`), the unique ids of each part, and each ref (it names a row, and an `acyclic` chain ends at a root).
+ * The check examines, in this order: the record, each part (its count of rows) and each row, each field of a row (its
+ * kind, `min` and `atLeast`), the unique ids of each part, and each ref (it names a row, and an `acyclic` chain ends at
+ * a root).
  */
 export function checkShape(shape: Shape, data: unknown): Result<ShapeData, DecodeError> {
   if (!isRecord(data)) return fail([], "record", data);
@@ -408,6 +502,7 @@ const ROLES: readonly FieldRole[] = ["measure", "dimension", "time", "id", "ref"
  * bad field of the shape. The rules: an id of lower case words with hyphens, one part or more, part names and field
  * names that are unique, a known kind and role, `min` only on a number, `atLeast` that names an earlier field of the
  * same kind, at most one `id` field in a part, and a `refers` that names a part with an `id` field of the kind `key`.
+ * The `minRows` of a part is an integer of 0 or more. Its `maxRows` is an integer of 1 or more, not smaller than `minRows`.
  */
 export function checkShapeDefinition(shape: unknown): Result<Shape, DecodeError> {
   if (!isRecord(shape)) return fail([], "record", shape);
@@ -428,6 +523,12 @@ export function checkShapeDefinition(shape: unknown): Result<Shape, DecodeError>
     if (readText(fieldOf(part, "description")) === undefined) return fail(["parts", p, "description"], "text", fieldOf(part, "description"));
     const optional = fieldOf(part, "optional");
     if (optional !== undefined && typeof optional !== "boolean") return fail(["parts", p, "optional"], "boolean", optional);
+    const minRows = fieldOf(part, "minRows");
+    if (minRows !== undefined && !(Number.isInteger(minRows) && (minRows as number) >= 0)) return fail(["parts", p, "minRows"], "integer of 0 or more", minRows);
+    const maxRows = fieldOf(part, "maxRows");
+    if (maxRows !== undefined && !(Number.isInteger(maxRows) && (maxRows as number) >= Math.max(1, (minRows as number | undefined) ?? 0))) {
+      return fail(["parts", p, "maxRows"], "integer of 1 or more, not smaller than minRows", maxRows);
+    }
     const fields = fieldOf(part, "fields");
     if (!Array.isArray(fields)) return fail(["parts", p, "fields"], "array of fields", fields);
     const seen = new Map<string, FieldKind>();

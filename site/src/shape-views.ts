@@ -186,5 +186,70 @@ const table: ShapeView = {
   },
 };
 
-/** The viewers of the demo, in the order of the buttons. */
-export const SHAPE_VIEWS: readonly ShapeView[] = [line, bars, histogram, lanes, outline, heat, table];
+/** This function gives the interval of a row as text: `3.8 to 5.1`, `from 3.8` or `up to 5.1`. */
+const range = (row: ShapeRow): string => {
+  const lo = row["lo"] as number | undefined;
+  const hi = row["hi"] as number | undefined;
+  if (lo === undefined && hi === undefined) return "";
+  return `<span class="range">${lo === undefined ? `up to ${fmt(hi!)}` : hi === undefined ? `from ${fmt(lo)}` : `${fmt(lo)} to ${fmt(hi)}`}</span>`;
+};
+
+const amount = (row: ShapeRow): string => `<span class="num">${fmt(num(row, "value"))}</span>${row["unit"] === undefined ? "" : ` <span class="unit">${esc(row["unit"])}</span>`}`;
+
+/** This function gives an optional text of a row in a `span` of the class `name`. The class is not from the data. */
+const tag = (name: string, value: unknown): string => (value === undefined ? "" : `<span class="${name}">${esc(value)}</span>`);
+
+const tiles: ShapeView = {
+  id: "tiles",
+  title: "Tiles",
+  accepts: ["figures"],
+  render(data) {
+    const figures = rowsOf(data, "figures");
+    if (figures.length === 0) return empty;
+    // The tone is text in the tile. The mark beside it has a color only for the tones that the style knows.
+    return `<div class="shape-tiles">${figures.map((r) => `<div class="tile"><span class="tile-label">${esc(r["label"])}</span><span class="tile-value">${amount(r)}</span>${range(r)}${r["tone"] === undefined ? "" : `<span class="tone" data-tone="${esc(r["tone"])}">${esc(r["tone"])}</span>`}</div>`).join("")}</div>`;
+  },
+};
+
+const steps: ShapeView = {
+  id: "steps",
+  title: "Steps",
+  accepts: ["sequence"],
+  render(data) {
+    const items = rowsOf(data, "items");
+    if (items.length === 0) return empty;
+    return `<div class="shape-steps"><ol>${items.map((r) => `<li>${tag("at", r["at"])}<span class="step-title">${esc(r["title"])}</span>${tag("state", r["state"])}</li>`).join("")}</ol></div>`;
+  },
+};
+
+const cards: ShapeView = {
+  id: "cards",
+  title: "Cards",
+  accepts: ["options"],
+  render(data) {
+    const options = rowsOf(data, "options");
+    if (options.length === 0) return empty;
+    const pick = rowsOf(data, "recommended")[0]?.["option"];
+    const measures = rowsOf(data, "measures");
+    const body = options.map((o) => {
+      const own = measures.filter((m) => m["option"] === o["id"]);
+      const list = own.length === 0 ? "" : `<dl>${own.map((m) => `<div><dt>${esc(m["name"])}</dt><dd>${amount(m)}${range(m)}</dd></div>`).join("")}</dl>`;
+      const picked = pick !== undefined && o["id"] === pick;
+      return `<div class="option"${picked ? ' data-recommended="true"' : ""}><span class="option-title">${esc(o["title"])}</span>${picked ? '<span class="pick">Recommended</span>' : ""}${o["summary"] === undefined ? "" : `<p>${esc(o["summary"])}</p>`}${list}</div>`;
+    });
+    return `<div class="shape-cards">${body.join("")}</div>`;
+  },
+};
+
+const prose: ShapeView = {
+  id: "prose",
+  title: "Text",
+  accepts: ["text"],
+  render(data) {
+    const row = rowsOf(data, "text")[0];
+    return row === undefined ? empty : `<div class="shape-text">${esc(row["text"])}</div>`;
+  },
+};
+
+/** The viewers of the demo, in the order of the buttons. The table accepts each shape, so it is the last one. */
+export const SHAPE_VIEWS: readonly ShapeView[] = [line, bars, histogram, lanes, outline, heat, tiles, steps, cards, prose, table];

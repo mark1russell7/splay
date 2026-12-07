@@ -1152,7 +1152,8 @@ main {
 .shape-part .field[data-role="id"] code,
 .shape-part .field[data-role="ref"] code { color: var(--t-object); }
 
-#shape-json {
+#shape-json,
+#bind-json {
   width: 100%;
   min-height: 14rem;
   resize: vertical;
@@ -1245,4 +1246,265 @@ main {
 
 .shape-empty {
   color: var(--muted);
+}
+
+/* The tiles, the steps, the cards and the text of the shapes. A value has the color of the text, not of a series. */
+.shape-tiles {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+}
+
+.shape-tiles .tile {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  background: var(--sunken);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  min-width: 0;
+}
+
+.tile-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.tile-value {
+  font-size: 1.45rem;
+  font-weight: 650;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.shape-tiles .unit,
+.shape-cards .unit {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.shape-tiles .range,
+.shape-cards .range {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The tone is a word. Its mark adds a color and a form for the two tones that the style knows. */
+.shape-tiles .tone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+}
+
+.shape-tiles .tone::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.shape-tiles .tone[data-tone="good"]::before { background: var(--t-string); }
+.shape-tiles .tone[data-tone="bad"]::before { background: var(--error); border-radius: 1px; }
+
+.shape-steps ol {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: 0 0.7rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 40rem;
+}
+
+.shape-steps li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.shape-steps li:first-child {
+  border-top: 0;
+}
+
+.shape-steps .at {
+  grid-column: 1;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.shape-steps .step-title {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+}
+
+.shape-steps .state {
+  grid-column: 3;
+  color: var(--muted);
+  font-size: 0.78rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 0 0.5rem;
+  white-space: nowrap;
+}
+
+.shape-cards {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+}
+
+.shape-cards .option {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 0.6rem 0.7rem;
+  min-width: 0;
+}
+
+.shape-cards .option[data-recommended="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.option-title {
+  font-weight: 650;
+}
+
+.shape-cards .pick {
+  display: inline-block;
+  margin-left: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+}
+
+.shape-cards p {
+  margin: 0.3rem 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.shape-cards dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.shape-cards dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0 0.6rem;
+}
+
+.shape-cards dt {
+  color: var(--muted);
+}
+
+.shape-cards dd {
+  margin: 0;
+  text-align: right;
+}
+
+.shape-cards .num {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.shape-text {
+  max-width: 40rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The bindings panel. */
+.bind-card {
+  margin-top: 12px;
+}
+
+.bind-card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+#bind-count::before {
+  content: "· ";
+}
+
+#bind-actions {
+  margin: 0.5rem 0 0.9rem;
+}
+
+#bind-proposals {
+  margin-bottom: 0.7rem;
+}
+
+/* A narrow page hides the second line of a button of .seg. A proposal keeps its fit, on the line of its title. */
+@media (max-width: 640px) {
+  #bind-proposals button {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  #bind-proposals button code {
+    display: inline;
+  }
+}
+
+#bind-out {
+  display: grid;
+  gap: 12px;
+  transition: opacity 0.15s;
+}
+
+#bind-out.stale {
+  opacity: 0.45;
+}
+
+.bind-fig {
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.bind-fig figcaption {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+  margin-bottom: 0.5rem;
+}
+
+.bind-fig .any {
+  font-weight: 400;
+}
+
+.bind-draw {
+  overflow-x: auto;
+}
+
+.bind-draw > :last-child {
+  margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bind-out,
+  .shape-out {
+    transition: none;
+  }
 }

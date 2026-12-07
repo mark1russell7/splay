@@ -80,7 +80,7 @@ check(
 // The shapes panel.
 const shapeState = (): string | undefined => $("#shape-status")?.dataset["state"];
 const shapeViewer = (): string | undefined => $("#shape-out")?.dataset["viewer"];
-check("the shapes panel shows ten shapes", $$("#shape-kind button").length === 10, $$("#shape-kind button").length);
+check("the shapes panel shows fourteen shapes", $$("#shape-kind button").length === 14, $$("#shape-kind button").length);
 check("the time series passes, and the line viewer draws two series", await until(() => shapeState() === "ok" && $$("#shape-out polyline").length === 2), $("#shape-status")?.textContent);
 click('#shape-kind [data-shape="categories"]');
 check("categories get bars first, then the table", await until(() => shapeViewer() === "bars" && $$("#shape-viewers button").map((b) => b.dataset["viewer"]).join() === "bars,table"), $$("#shape-viewers button").map((b) => b.dataset["viewer"]).join());
@@ -89,6 +89,120 @@ check("a bad value names its path", await until(() => shapeState() === "error" &
 check("an error dims the drawing", $("#shape-out")?.classList.contains("stale") === true);
 click('#shape-kind [data-shape="graph"]');
 check("a graph has only the table, which accepts each shape", await until(() => shapeState() === "ok" && shapeViewer() === "table" && $$("#shape-out table").length === 2), shapeViewer());
+click('#shape-kind [data-shape="figures"]');
+check("figures get tiles first, then the table", await until(() => shapeViewer() === "tiles" && $$("#shape-out .tile").length === 3), shapeViewer());
+
+// A drawing fits when no element of it goes past the right edge of its box. The text is empty for a drawing that fits.
+const past = (outer: string): string => {
+  const edge = ($(outer)?.getBoundingClientRect().right ?? 0) + 1;
+  const wide = $$(`${outer} *`).find((e) => e.getBoundingClientRect().right > edge);
+  return wide === undefined ? "" : `${wide.className || wide.tagName} goes ${Math.round(wide.getBoundingClientRect().right - edge)} px past ${outer}`;
+};
+
+// The layout of each new drawing, as numbers. The site check takes its screenshots before the probe, so no screenshot
+// shows these drawings. The detail of each check keeps the numbers in the report.
+const box = (e: Element): DOMRect => e.getBoundingClientRect();
+const columnsOf = (selector: string): number => new Set($$(selector).map((e) => Math.round(box(e).left))).size;
+const overlaps = (selector: string): boolean => {
+  const boxes = $$(selector).map(box);
+  return boxes.some((p, i) => boxes.some((q, j) => j > i && p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1));
+};
+const sizeOf = (selector: string): string => {
+  const first = $(selector);
+  return first === null ? "no box" : `${Math.round(box(first).width)} x ${Math.round(box(first).height)} px`;
+};
+const markOf = (tone: string): CSSStyleDeclaration | undefined => {
+  const e = $(`#shape-out .tone[data-tone="${tone}"]`);
+  return e === null ? undefined : getComputedStyle(e, "::before");
+};
+const borderOf = (selector: string): string => {
+  const e = $(selector);
+  return e === null ? "no box" : getComputedStyle(e).borderTopColor;
+};
+const drawings = [
+  {
+    shape: "figures",
+    viewer: "tiles",
+    mark: ".tile",
+    name: "the tiles do not overlap, and the two tones have marks of two forms",
+    layout: (): { ok: boolean; detail: string } => {
+      const good = markOf("good");
+      const bad = markOf("bad");
+      const marks = good !== undefined && bad !== undefined && parseFloat(good.width) > 0 && parseFloat(bad.width) > 0 && good.borderTopLeftRadius !== bad.borderTopLeftRadius && good.backgroundColor !== bad.backgroundColor;
+      const detail = `${$$("#shape-out .tile").length} tiles in ${columnsOf("#shape-out .tile")} columns, the first ${sizeOf("#shape-out .tile")}, marks ${good?.borderTopLeftRadius} ${good?.backgroundColor} and ${bad?.borderTopLeftRadius} ${bad?.backgroundColor}`;
+      return { ok: marks && !overlaps("#shape-out .tile"), detail };
+    },
+  },
+  {
+    shape: "sequence",
+    viewer: "steps",
+    mark: "li",
+    name: "the rows of the steps are in order, and they share their columns",
+    layout: (): { ok: boolean; detail: string } => {
+      const tops = $$("#shape-out li").map((e) => box(e).top);
+      const inOrder = tops.every((top, i) => i === 0 || top > tops[i - 1]!);
+      const shared = columnsOf("#shape-out .at") === 1 && columnsOf("#shape-out .step-title") === 1 && columnsOf("#shape-out .state") === 1;
+      const lefts = [".at", ".step-title", ".state"].map((part) => Math.round(box($(`#shape-out ${part}`) ?? document.body).left));
+      return { ok: inOrder && shared && !overlaps("#shape-out li span"), detail: `${tops.length} rows, the list ${sizeOf("#shape-out ol")}, the columns start at x ${lefts.join(", ")}` };
+    },
+  },
+  {
+    shape: "options",
+    viewer: "cards",
+    mark: ".option",
+    name: "the cards do not overlap, and only the recommended card has the accent border",
+    layout: (): { ok: boolean; detail: string } => {
+      const picked = borderOf('#shape-out .option[data-recommended="true"]');
+      const other = borderOf("#shape-out .option:not([data-recommended])");
+      const label = $$("#shape-out .pick");
+      const ok = !overlaps("#shape-out .option") && picked !== other && label.length === 1 && box(label[0]!).height > 0;
+      return { ok, detail: `${$$("#shape-out .option").length} cards in ${columnsOf("#shape-out .option")} columns, the first ${sizeOf("#shape-out .option")}, borders ${picked} and ${other}` };
+    },
+  },
+  {
+    shape: "text",
+    viewer: "prose",
+    mark: ".shape-text",
+    name: "the text has a box with lines",
+    layout: (): { ok: boolean; detail: string } => {
+      const text = $("#shape-out .shape-text");
+      return { ok: text !== null && box(text).width > 0 && box(text).height > 0, detail: sizeOf("#shape-out .shape-text") };
+    },
+  },
+];
+for (const { shape, viewer, mark, name, layout } of drawings) {
+  click(`#shape-kind [data-shape="${shape}"]`);
+  const drawn = await until(() => shapeState() === "ok" && shapeViewer() === viewer && $$(`#shape-out ${mark}`).length > 0);
+  check(`the ${viewer} of the shape ${shape} fit the width of the page`, drawn && past("#shape-out") === "", `${shapeViewer()}: ${past("#shape-out")}`);
+  const read = layout();
+  check(name, read.ok, read.detail);
+}
+
+// The bindings panel. The source is a list of five rows in memory.
+const bindState = (): string | undefined => $("#bind-status")?.dataset["state"];
+const bindText = (): string => $("#bind-status")?.textContent ?? "";
+const bindViewers = (): string => $$("#bind-out figure").map((f) => f.dataset["viewer"]).join();
+const bindRows = (): number => $$('#bind-out figure[data-viewer="table"] tr').length - 1;
+const proposed = (): string[] => $$("#bind-proposals button").map((b) => b.dataset["shape"] ?? "");
+check("the fields of the source get proposals, the time series first", proposed().length >= 5 && proposed()[0] === "time-series" && proposed().at(-1) === "table", proposed().join());
+check("the first proposal draws in each viewer of its shape", await until(() => bindState() === "ok" && bindViewers() === "line,table" && $$("#bind-out polyline").length === 1 && bindRows() === 5), `${bindViewers()}: ${bindText()}`);
+click("#bind-add");
+check("a new row of the source draws at once", await until(() => bindRows() === 6 && ($("#bind-count")?.textContent ?? "") === "6 rows"), `${bindRows()} rows, ${$("#bind-count")?.textContent}`);
+click('#bind-proposals [data-shape="figures"]');
+check("a second binding puts the same rows into six tiles", await until(() => bindState() === "ok" && bindViewers() === "tiles,table" && $$("#bind-out .tile").length === 6), `${bindViewers()}: ${bindText()}`);
+check("the six tiles fit the width of the page", past('#bind-out [data-viewer="tiles"]') === "" && !overlaps("#bind-out .tile"), past('#bind-out [data-viewer="tiles"]') || `${columnsOf("#bind-out .tile")} columns, the first ${sizeOf("#bind-out .tile")}`);
+click("#bind-add");
+check("a seventh row does not fit the figures, and the check names the part", await until(() => bindState() === "error" && bindText().startsWith("$.figures: expected array of 1 to 6 rows (it has 7)")), bindText());
+check("a mismatch dims the drawings", $("#bind-out")?.classList.contains("stale") === true);
+click("#bind-reset");
+click('#bind-proposals [data-shape="time-series"]');
+click("#bind-bad");
+check("a bad row names its path and its source field", await until(() => bindState() === "error" && bindText().startsWith('$.points[5].value (source field "visits"): expected number, found string')), bindText());
+type("#bind-json", '{"source": {"kind": "list", "name": "visits"}, "shape": "categories", "map": {"items": {"fields": {"name": "weekday"}}}}');
+check("a binding with no map of a required field names the path in the binding", await until(() => bindState() === "error" && bindText().startsWith("binding $.map.items.fields.value:")), bindText());
+click("#bind-reset");
+click('#bind-proposals [data-shape="time-series"]');
+check("after the reset, the binding draws five rows again", await until(() => bindState() === "ok" && bindRows() === 5), bindText());
 
 // The API list and the sample.
 const outputs = (): HTMLElement[] => $$("#api-rows output");

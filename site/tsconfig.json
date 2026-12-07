@@ -19,6 +19,9 @@
       ],
       "@mark1russell7/splay/shapes": [
         "../src/shapes.ts"
+      ],
+      "@mark1russell7/splay/bind": [
+        "../src/bind.ts"
       ]
     },
     "rootDir": ".."

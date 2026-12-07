@@ -1,8 +1,9 @@
-// The start of the page: the theme, the playground, the layout panel, the shapes panel, the API list, the code sample and the build line.
+// The start of the page: the theme, the playground, the layout panel, the shapes panel, the bindings panel, the API list, the code sample and the build line.
 import "@mark1russell7/site-pages/scroll-cue.css";
 import { dispatch } from "@mark1russell7/splay";
 import { API, result } from "./api.ts";
 import { byId, copyText, h, setupTheme } from "@mark1russell7/site-pages/chrome";
+import { BindPanel } from "./bind-panel.ts";
 import { LayoutPanel } from "./layout-panel.ts";
 import { Playground } from "./playground.ts";
 import { ShapesPanel } from "./shapes-panel.ts";
@@ -14,6 +15,7 @@ setupTheme(byId<HTMLButtonElement>("theme"), "splay-theme");
 new Playground();
 new LayoutPanel();
 new ShapesPanel();
+new BindPanel();
 
 byId("api-rows").replaceChildren(
   ...API.map((row) => {
