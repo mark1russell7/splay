@@ -24,6 +24,11 @@
       "import": "./dist/bind.js",
       "default": "./dist/bind.js"
     },
+    "./catalog": {
+      "types": "./dist/catalog.d.ts",
+      "import": "./dist/catalog.js",
+      "default": "./dist/catalog.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -123,6 +128,6 @@
     }
   },
   "dependencies": {
-    "@mark1russell7/optional": "^1.6.0"
+    "@mark1russell7/optional": "^1.7.0"
   }
 }

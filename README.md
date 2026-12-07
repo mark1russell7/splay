@@ -529,6 +529,81 @@ stop();
 
 The entry `/bind` uses `@mark1russell7/optional`, as the entry `/shapes` does.
 
+### 9. The Catalog
+
+The entry `@mark1russell7/splay/catalog` holds a catalog of view components. Pages and replies pick a component from it. A component is one record and one module. The record is plain data: it has no function.
+
+```typescript
+import { checkCatalog, list, rank, resolveMajor, validate, type ComponentRecord } from "@mark1russell7/splay/catalog";
+
+const timeline: ComponentRecord = {
+  id: "timeline",
+  version: "1.2.0",
+  kind: "sequence",
+  places: ["reply", "page"],
+  title: "Timeline",
+  hint: "What happens when: a plan, a history or a rollout.",
+  icon: ["M1 7 H17", "M3 4 V10 M9 4 V10 M15 4 V10"],
+  layer: "reply",
+  order: 10,
+  accepts: [{ shape: "sequence", min: 1, max: 50 }],
+  props: { type: "object", properties: { title: { type: "string" } } },
+  actions: [{ event: "pick", payload: { type: "object", properties: { index: { type: "integer" } } }, says: "The reader picks one row." }],
+  module: { href: "/shared/components/timeline.js", export: "mount" },
+  fits: [{ words: ["plan", "when", "schedule"], weight: 2 }],
+  preview: { props: { title: "Plan" }, rows: { items: [{ title: "Order" }, { title: "Ship" }] } },
+  tests: { fit: [{ props: {}, rows: { items: [{ title: "One step" }] } }], misfit: [{ props: {}, rows: { items: [{}] }, field: "/rows/items/0/title" }] },
+};
+
+checkCatalog([timeline]).tag; // "ok"
+checkCatalog([{ ...timeline, module: { href: "https://example.com/x.js", export: "mount" } }]);
+// { tag: "err", error: [{ pointer: "/0/module/href", words: "expected a path under /shared/ with no . or .. segment, no query and no origin" }] }
+
+list([timeline], { place: "reply" }); // the records, by order and then by id
+rank([timeline], { rows: { items: [{ title: "a" }] }, words: ["plan"] }); // [{ id: "timeline", score: 3, reasons: [...] }]
+validate([timeline], "timeline", { title: 3 }, { items: [] }); // problems at "/props/title" and "/rows/items"
+resolveMajor([timeline], "timeline@1", { title: "Plan" }); // the module and the props for a block that names a major
+```
+
+**The record (version 1):**
+
+| Field | What it holds |
+| --- | --- |
+| `id`, `version` | The id, and the SemVer of the record. A breaking change of the props raises the MAJOR |
+| `kind`, `places`, `layer`, `order` | The kind of the view, the places that list it, its layer, and its order in a list |
+| `title`, `hint`, `icon` | The name on a chip, one line about it, and SVG path data |
+| `accepts` | The shapes of the registry of `/shapes`. `min` and `max` limit the rows of the first part. An empty list takes no data |
+| `props` | The JSON Schema (draft 2020-12) of the options of the view |
+| `actions` | The events that the component emits, each with the JSON Schema of its payload and one sentence |
+| `module` | `{ href, export }`. The `href` is a path under `/shared/` |
+| `fits` | Lists of fit words, each with a weight |
+| `reply?` | `{ field, step }`, only with the place `reply` |
+| `preview`, `tests` | One sample input, and the `fit` and `misfit` fixtures of the generic test |
+| `majors?`, `migrations?` | The modules of older majors, and the migrations of their props |
+
+**The functions:**
+
+| Function | What it does |
+| --- | --- |
+| `checkRecord(record, shapes?)` | It checks a record, and gives each problem with its JSON Pointer |
+| `checkCatalog(catalog, shapes?)` | It checks each record, and refuses two records with one id |
+| `list(catalog, { place?, kind?, shape? })` | It gives the records that match, in catalog order: the field `order`, then the id |
+| `describe(catalog, id)` | It gives the record, its props schema, its module address and its preview |
+| `rank(catalog, { rows?, shapes?, words?, place? }, shapes?)` | It gives the ids with a score and the reasons, the best first |
+| `validate(catalog, id, props, rows?, shapes?)` | It checks the props and the rows, and gives each problem with its JSON Pointer |
+| `checkRecordTests(record, shapes?)` | It runs the `fit` and `misfit` fixtures of a record |
+| `resolveMajor(catalog, ref, props)` | It gives the module and the props for a block that names `id` or `id@major` |
+
+**The record check:** The check refuses a function and each other value that JSON cannot hold. It also refuses an `href` outside `/shared/` and a shape that is not in the registry. A bad version and a bad props schema fail too. It refuses a field that version 1 does not have, for example `static`. The preview must pass `validate`.
+
+**The rank:** A fit list adds its weight when the question has one of its words. With `rows` or `shapes`, only a record with a fit is a candidate. The data must fit one of its shapes, within its counts. That fit adds `SHAPE_SCORE`. Records of an equal score keep the catalog order.
+
+**The validation:** The props go through the JSON Schema of the record. The rows go through the check of each accepted shape and its counts. One shape that passes is enough. A problem names its field, for example `/props/slots` or `/rows/points/1/value`.
+
+**An older major:** A block names `id@major`. The major of the record uses the module of the record. An older major in `majors` uses its kept module, with its props schema. Else a migration of that major changes a copy of the props. Its steps are `add`, `remove` and `move` of JSON Patch. Else the result is a problem.
+
+The entry `/catalog` uses the entry `/schema` of `@mark1russell7/optional` for each JSON Schema. It has no JSON Schema code of its own.
+
 ## API Reference
 
 ### Types
@@ -813,7 +888,7 @@ export const Viewer = memo(function Viewer({
 
 ### Production
 
-The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes` and `@mark1russell7/splay/bind` use `@mark1russell7/optional` for its `Result` and its readers.
+The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes` and `@mark1russell7/splay/bind` use `@mark1russell7/optional` for its `Result` and its readers. The entry `@mark1russell7/splay/catalog` also uses its entry `/schema`.
 
 ### Development
 
@@ -841,6 +916,7 @@ splay/
 │   ├── path.ts           # Path utilities (arrayPath, objectPath, pathDepth)
 │   ├── shapes.ts         # The entry /shapes (SHAPES, checkShape, viewersOf)
 │   ├── bind.ts           # The entry /bind (checkBinding, bindRows, proposeBindings, bindLive)
+│   ├── catalog.ts        # The entry /catalog (checkCatalog, list, describe, rank, validate)
 │   └── __tests__/        # Unit tests
 ├── dist/                 # Compiled output
 ├── package.json
