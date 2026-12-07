@@ -94,7 +94,7 @@ const line: ShapeView = {
         const sorted = [...rows].sort((a, b) => num(a, "time") - num(b, "time"));
         const path = sorted.map((r) => `${x(num(r, "time")).toFixed(1)},${y(num(r, "value")).toFixed(1)}`).join(" ");
         const last = sorted.at(-1)!;
-        return `<polyline class="series s${i % 4}" data-series="${esc(name)}" points="${path}"/><text x="${Math.min(x(num(last, "time")), width - 40)}" y="${y(num(last, "value")) - 6}" class="val">${esc(name)}</text>`;
+        return `<polyline class="series s${i % 4}" data-series="${esc(name)}" points="${path}"/><text x="${x(num(last, "time"))}" y="${y(num(last, "value")) - 6}" text-anchor="end" class="val">${esc(name)}</text>`;
       })
       .join("");
     return svg(width, h + 18, `${body}<text x="12" y="${h + 14}" class="axis">${day(t0)}</text><text x="${width - 12}" y="${h + 14}" text-anchor="end" class="axis">${day(t1)}</text>`, `Line chart of ${series.size} series`);
