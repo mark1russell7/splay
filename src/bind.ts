@@ -9,7 +9,7 @@
  */
 
 import { err, ok, type Result } from "@mark1russell7/optional";
-import { fieldOf, isPlainObject, isRecord, kindOf, pathText, type DecodeError, type Fields, type Path } from "@mark1russell7/optional/read";
+import { decodeFields, fieldOf, isPlainObject, isRecord, kindOf, pathText, type DecodeError, type Decoder, type Fields, type Path } from "@mark1russell7/optional/read";
 import { SHAPES, checkShape, shapeById, type FieldKind, type FieldRole, type Shape, type ShapeData, type ShapeField, type ShapePart } from "./shapes.js";
 
 /** A reference of an argument: the name of a field of the page state, or of the payload of an event. */
@@ -143,10 +143,15 @@ const fail = (path: Path, expected: string, value: unknown): Result<never, Decod
 const bindFail = (stage: BindStage, path: Path, expected: string, value: unknown): Result<never, BindError> => err({ stage, path, expected, found: kindOf(value) });
 const isName = (value: unknown): value is string => typeof value === "string" && value.trim() !== "";
 
-/** This function refuses the first own field of a record that `keys` does not name. */
-function refuseOthers(record: Fields, keys: readonly string[], at: Path): Result<true, DecodeError> {
-  const other = Object.keys(record).find((key) => !keys.includes(key));
-  return other === undefined ? ok(true) : fail([...at, other], `one of the fields ${keys.join(", ")}`, record[other]);
+const anyValue: Decoder<unknown> = (value) => ok(value);
+
+/**
+ * This function refuses the first own field of a record that `keys` does not name. The refusal is the one of
+ * `decodeFields`, with the path below `at`.
+ */
+function refuseOthers(record: Fields, keys: readonly string[], at: Path): Result<unknown, DecodeError> {
+  const checked = decodeFields(Object.fromEntries(keys.map((key) => [key, anyValue])), { unknown: "refuse" })(record);
+  return checked.tag === "err" ? err({ ...checked.error, path: [...at, ...checked.error.path] }) : checked;
 }
 
 const REFERENCE = "reference { $state: name } or { $event: name }";
