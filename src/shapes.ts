@@ -7,6 +7,7 @@
 
 import { err, ok, type Result } from "@mark1russell7/optional";
 import { fieldOf, isRecord, kindOf, pathText, readNumber, readText, readTime, type DecodeError, type Fields, type Path } from "@mark1russell7/optional/read";
+import { SAFE_FIELD_NAME, SAFE_PART_NAME, isUnsafeName, unsafeNameOf } from "./names.js";
 import { TYPE_SYMBOL, type DataType } from "./types.js";
 
 export type { DecodeError, Path } from "@mark1russell7/optional/read";
@@ -38,7 +39,7 @@ export type FieldRole = "measure" | "dimension" | "time" | "id" | "ref" | "posit
 
 /** A field of the rows of a part. */
 export interface ShapeField {
-  /** The name of the field in each row. */
+  /** The name of the field in each row. It is not `__proto__`, `constructor` or `prototype`. */
   readonly name: string;
   /** The kind of the value. */
   readonly kind: FieldKind;
@@ -58,7 +59,7 @@ export interface ShapeField {
 
 /** A part of the data of a shape: one array of rows. A part with no fields accepts each record. */
 export interface ShapePart {
-  /** The key of the array in the data. */
+  /** The key of the array in the data. It is not `__proto__`, `constructor` or `prototype`. */
   readonly name: string;
   /** The fields of each row. A row can have more fields. The check keeps them. */
   readonly fields: readonly ShapeField[];
@@ -383,13 +384,15 @@ function checkRows(part: ShapePart, rows: unknown, at: Path): Result<readonly Sh
   for (let i = 0; i < rows.length; i++) {
     const row: unknown = rows[i];
     if (!isRecord(row)) return fail([...at, i], "record", row);
-    const read: Record<string, unknown> = { ...row };
+    // The name of a field is data, so it is not the key of a write to a record: the read values go to a map.
+    const values = new Map<string, unknown>();
+    const absent: string[] = [];
     for (const f of part.fields) {
       const value = fieldOf(row, f.name);
       const path = [...at, i, f.name];
       if (value === undefined || value === null) {
         if (f.optional) {
-          delete read[f.name];
+          absent.push(f.name);
           continue;
         }
         return fail(path, KIND_TEXT[f.kind], value);
@@ -397,11 +400,18 @@ function checkRows(part: ShapePart, rows: unknown, at: Path): Result<readonly Sh
       const got = readKind(f.kind, value);
       if (got === undefined) return fail(path, KIND_TEXT[f.kind], value);
       if (f.min !== undefined && (got as number) < f.min) return fail(path, `number of at least ${f.min}`, value);
-      read[f.name] = got;
+      values.set(f.name, got);
     }
+    // A spread and `Object.fromEntries` make an own field for each key, also for the key `__proto__`. The spread
+    // keeps the fields of the row with a symbol key. A delete removes only an own field.
+    const read: Record<string, unknown> = { ...row, ...Object.fromEntries(values) };
+    for (const name of absent) delete read[name];
     for (const f of part.fields) {
-      if (f.atLeast === undefined || read[f.name] === undefined || read[f.atLeast] === undefined) continue;
-      if ((read[f.name] as number) < (read[f.atLeast] as number)) return fail([...at, i, f.name], `value not smaller than ${f.atLeast}`, row[f.name]);
+      if (f.atLeast === undefined) continue;
+      const value = fieldOf(read, f.name);
+      const least = fieldOf(read, f.atLeast);
+      if (value === undefined || least === undefined) continue;
+      if ((value as number) < (least as number)) return fail([...at, i, f.name], `value not smaller than ${f.atLeast}`, fieldOf(row, f.name));
     }
     out.push(read);
   }
@@ -411,39 +421,43 @@ function checkRows(part: ShapePart, rows: unknown, at: Path): Result<readonly Sh
 /** The key of an id in a set: a number and a text of the same digits are two different ids. */
 const idKey = (value: unknown): string => `${typeof value}:${String(value)}`;
 
-/** This function checks the ids of each part and the refs to them, after the check of the rows. */
-function checkLinks(shape: Shape, data: ShapeData): Result<ShapeData, DecodeError> {
+/**
+ * This function checks the ids of each part and the refs to them, after the check of the rows. It reads only the own
+ * fields of a row: a row does not have the field `valueOf` because its prototype has a function of that name.
+ */
+function checkLinks(shape: Shape, data: ReadonlyMap<string, readonly ShapeRow[]>): Result<true, DecodeError> {
   const ids = new Map<string, Map<string, number>>();
   for (const part of shape.parts) {
     const idField = part.fields.find((f) => f.role === "id");
-    const rows = data[part.name];
+    const rows = data.get(part.name);
     if (idField === undefined || rows === undefined) continue;
     const seen = new Map<string, number>();
     for (let i = 0; i < rows.length; i++) {
-      const key = idKey(rows[i]![idField.name]);
-      if (seen.has(key)) return fail([part.name, i, idField.name], "unique id", rows[i]![idField.name]);
+      const id = fieldOf(rows[i], idField.name);
+      const key = idKey(id);
+      if (seen.has(key)) return fail([part.name, i, idField.name], "unique id", id);
       seen.set(key, i);
     }
     ids.set(part.name, seen);
   }
   for (const part of shape.parts) {
-    const rows = data[part.name];
+    const rows = data.get(part.name);
     if (rows === undefined) continue;
     for (const f of part.fields) {
       if (f.refers === undefined) continue;
       const target = ids.get(f.refers.part);
       for (let i = 0; i < rows.length; i++) {
-        const value = rows[i]![f.name];
+        const value = fieldOf(rows[i], f.name);
         if (value === undefined) continue;
         if (target === undefined || !target.has(idKey(value))) return fail([part.name, i, f.name], `id of a row of ${f.refers.part}`, value);
       }
       if (f.refers.acyclic && f.refers.part === part.name) {
         const cycle = firstCycle(rows, f.name, target!);
-        if (cycle !== undefined) return fail([part.name, cycle, f.name], "chain that ends at a row with no " + f.name, rows[cycle]![f.name]);
+        if (cycle !== undefined) return fail([part.name, cycle, f.name], "chain that ends at a row with no " + f.name, fieldOf(rows[cycle], f.name));
       }
     }
   }
-  return ok(data);
+  return ok(true);
 }
 
 /** This function gives the index of the first row whose chain of `name` comes back to a row of the chain, or `undefined`. */
@@ -456,7 +470,7 @@ function firstCycle(rows: readonly ShapeRow[], name: string, index: ReadonlyMap<
     while (at !== undefined && state[at] === 0) {
       state[at] = 1;
       chain.push(at);
-      const next: unknown = rows[at]![name];
+      const next = fieldOf(rows[at], name);
       at = next === undefined ? undefined : index.get(idKey(next));
     }
     if (at !== undefined && state[at] === 1) return Math.min(...chain.slice(chain.indexOf(at)));
@@ -473,18 +487,27 @@ function firstCycle(rows: readonly ShapeRow[], name: string, index: ReadonlyMap<
  * The check examines, in this order: the record, each part (its count of rows) and each row, each field of a row (its
  * kind, `min` and `atLeast`), the unique ids of each part, and each ref (it names a row, and an `acyclic` chain ends at
  * a root).
+ *
+ * Before the data, the check refuses a shape with a part or a field of the name `__proto__`, `constructor` or
+ * `prototype`, because a write of such a key can change the prototype of a record. The path of that error is the name
+ * of the part, and then the name of the field. `checkShapeDefinition` refuses the same names in a shape that is data.
  */
 export function checkShape(shape: Shape, data: unknown): Result<ShapeData, DecodeError> {
+  const unsafe = unsafeNameOf(shape);
+  if (unsafe !== undefined) return fail(unsafe, unsafe.length === 1 ? SAFE_PART_NAME : SAFE_FIELD_NAME, unsafe[unsafe.length - 1]);
   if (!isRecord(data)) return fail([], "record", data);
-  const out: Record<string, readonly ShapeRow[]> = {};
+  // The name of a part is data, so it is not the key of a write to a record: the rows of each part go to a map.
+  const parts = new Map<string, readonly ShapeRow[]>();
   for (const part of shape.parts) {
     const rows = fieldOf(data, part.name);
     if (rows === undefined && part.optional) continue;
     const result = checkRows(part, rows, [part.name]);
     if (result.tag === "err") return result;
-    out[part.name] = result.value;
+    parts.set(part.name, result.value);
   }
-  return checkLinks(shape, out);
+  const links = checkLinks(shape, parts);
+  // `Object.fromEntries` makes an own field for each key.
+  return links.tag === "err" ? links : ok(Object.fromEntries(parts));
 }
 
 /** This function gives the text of a check error for a person, for example `$.points[3].value: expected number, found string`. */
@@ -503,6 +526,9 @@ const ROLES: readonly FieldRole[] = ["measure", "dimension", "time", "id", "ref"
  * names that are unique, a known kind and role, `min` only on a number, `atLeast` that names an earlier field of the
  * same kind, at most one `id` field in a part, and a `refers` that names a part with an `id` field of the kind `key`.
  * The `minRows` of a part is an integer of 0 or more. Its `maxRows` is an integer of 1 or more, not smaller than `minRows`.
+ *
+ * A part name and a field name are not `__proto__`, `constructor` or `prototype`. The names become the keys of the
+ * records of the data, and a write of such a key can change the prototype of a record.
  */
 export function checkShapeDefinition(shape: unknown): Result<Shape, DecodeError> {
   if (!isRecord(shape)) return fail([], "record", shape);
@@ -519,6 +545,7 @@ export function checkShapeDefinition(shape: unknown): Result<Shape, DecodeError>
     if (!isRecord(part)) return fail(["parts", p], "record", part);
     const name = fieldOf(part, "name");
     if (typeof name !== "string" || !FIELD_NAME.test(name) || partNames.has(name)) return fail(["parts", p, "name"], "unique part name", name);
+    if (isUnsafeName(name)) return fail(["parts", p, "name"], SAFE_PART_NAME, name);
     partNames.set(name, part);
     if (readText(fieldOf(part, "description")) === undefined) return fail(["parts", p, "description"], "text", fieldOf(part, "description"));
     const optional = fieldOf(part, "optional");
@@ -539,6 +566,7 @@ export function checkShapeDefinition(shape: unknown): Result<Shape, DecodeError>
       if (!isRecord(f)) return fail(at, "record", f);
       const fname = fieldOf(f, "name");
       if (typeof fname !== "string" || !FIELD_NAME.test(fname) || seen.has(fname)) return fail([...at, "name"], "unique field name", fname);
+      if (isUnsafeName(fname)) return fail([...at, "name"], SAFE_FIELD_NAME, fname);
       const kind = fieldOf(f, "kind");
       if (!KINDS.includes(kind as FieldKind)) return fail([...at, "kind"], `one of ${KINDS.join(", ")}`, kind);
       const role = fieldOf(f, "role");

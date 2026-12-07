@@ -14,6 +14,18 @@ describe("read", () => {
     expect(Object.keys(value.m)).toEqual(["amount", "currency"]);
   });
 
+  it("makes an own field for the key __proto__ of a JSON text", () => {
+    const result = read('{"a": {"__proto__": {"polluted": true}, "b": 1, "$type": "money"}}');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const a = (result.value as { a: Record<string | symbol, unknown> }).a;
+    expect(Object.getPrototypeOf(a)).toBe(Object.prototype);
+    expect(Object.keys(a)).toEqual(["__proto__", "b"]);
+    expect(Object.getOwnPropertyDescriptor(a, "__proto__")?.value).toEqual({ polluted: true });
+    expect(a["polluted"]).toBeUndefined();
+    expect(a[TYPE_SYMBOL]).toBe("money");
+  });
+
   it("keeps an object with a $date that is not a date", () => {
     const result = read('{"$date": "no"}');
     expect(result.ok && inferType(result.value)).toBe("object");

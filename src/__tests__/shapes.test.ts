@@ -101,6 +101,15 @@ describe("checkShape", () => {
     expect(errorOf("tree", { nodes: [{ id: "r" }, { id: "b", parent: "c" }, { id: "c", parent: "b" }] }).path).toEqual(["nodes", 1, "parent"]);
   });
 
+  it("refuses a shape with a part or a field of the name __proto__, constructor or prototype", () => {
+    const unsafe = (part: string, name: string): Shape => ({ id: "unsafe", title: "Unsafe", description: "A shape.", parts: [{ name: part, description: "A part.", fields: [{ name, kind: "number", role: "measure", description: "A value." }] }] });
+    // `JSON.parse` gives the data an own field `__proto__`. The old check wrote the rows to the prototype of its result.
+    const ofPart = checkShape(unsafe("__proto__", "value"), JSON.parse('{ "__proto__": [{ "value": 1 }] }'));
+    expect(ofPart).toEqual({ tag: "err", error: { path: ["__proto__"], expected: "part name other than __proto__, constructor and prototype", found: "string" } });
+    const ofField = checkShape(unsafe("rows", "constructor"), { rows: [] });
+    expect(ofField.tag === "err" && shapeErrorText(ofField.error)).toBe("$.rows.constructor: expected field name other than __proto__, constructor and prototype, found string");
+  });
+
   it("accepts the absence of an optional part", () => {
     const withOptional: Shape = { ...shape("graph"), parts: shape("graph").parts.map((p) => (p.name === "edges" ? { ...p, optional: true } : p)) };
     expect(checkShape(withOptional, { nodes: [{ id: 1 }] })).toEqual({ tag: "ok", value: { nodes: [{ id: 1 }] } });
@@ -222,6 +231,17 @@ describe("checkShapeDefinition", () => {
       const result = checkShapeDefinition(input);
       expect(result.tag === "err" ? result.error.path : "ok", JSON.stringify(input)).toEqual(path);
     }
+  });
+
+  it("refuses the part names and the field names __proto__, constructor and prototype", () => {
+    for (const name of ["__proto__", "constructor", "prototype"]) {
+      const ofPart = { path: ["parts", 0, "name"], expected: "part name other than __proto__, constructor and prototype", found: "string" };
+      expect(checkShapeDefinition(withPart({ name })), name).toEqual({ tag: "err", error: ofPart });
+      const ofField = { path: ["parts", 0, "fields", 1, "name"], expected: "field name other than __proto__, constructor and prototype", found: "string" };
+      expect(checkShapeDefinition(withField({ name })), name).toEqual({ tag: "err", error: ofField });
+    }
+    // A name that only has an unsafe name in it is a good name.
+    expect(checkShapeDefinition(withField({ name: "prototype_id" })).tag).toBe("ok");
   });
 });
 

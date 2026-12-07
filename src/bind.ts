@@ -10,6 +10,7 @@
 
 import { err, ok, type Result } from "@mark1russell7/optional";
 import { decodeFields, fieldOf, isPlainObject, isRecord, kindOf, pathText, type DecodeError, type Decoder, type Fields, type Path } from "@mark1russell7/optional/read";
+import { SAFE_FIELD_NAME, UNSAFE_NAMES_TEXT, isUnsafeName, unsafeNameOf } from "./names.js";
 import { SHAPES, checkShape, shapeById, type FieldKind, type FieldRole, type Shape, type ShapeData, type ShapeField, type ShapePart } from "./shapes.js";
 
 /** A reference of an argument: the name of a field of the page state, or of the payload of an event. */
@@ -38,6 +39,7 @@ export interface PartMap {
   /**
    * The name of the field of a source row, for each field of the part. A name is one key of the row: a dot does not
    * split it. The mapped row has only these fields. A part with no fields keeps each row as it is when the map is empty.
+   * The name of a field of the part is not `__proto__`, `constructor` or `prototype`. The name of a source field can be.
    */
   readonly fields: Readonly<Record<string, string>>;
 }
@@ -221,9 +223,11 @@ export function resolveArgs(args: Readonly<Record<string, Arg>> | undefined, val
  *
  * - The binding has only the fields `source`, `shape`, `map` and `steps`.
  * - The source has a kind and a name. Each argument is a JSON literal or a reference, with no expression.
- * - The shape is the id of a shape of `shapes`.
+ * - The shape is the id of a shape of `shapes`. No part and no field of the shape has the name `__proto__`,
+ *   `constructor` or `prototype`.
  * - The map names only parts of the shape, and each required part has a map.
- * - The map of a part names only fields of the part, and each required field has the name of a source field.
+ * - The map of a part names only fields of the part, and each required field has the name of a source field. The map
+ *   of a part with no fields names each field other than `__proto__`, `constructor` and `prototype`.
  * - A step has a program that is a record, and a row limit of 1 or more. Its time budget is above 0.
  * - A step names a mapped part. A binding that maps one part can leave out the name.
  */
@@ -245,6 +249,8 @@ export function checkBinding(definition: unknown, shapes: readonly Shape[] = SHA
   const id = fieldOf(definition, "shape");
   const shape = typeof id === "string" ? shapeById(id, shapes) : undefined;
   if (shape === undefined) return fail(["shape"], `id of a shape: ${shapes.map((s) => s.id).join(", ")}`, id);
+  // The names of a shape become the keys of the records of its data. A write of an unsafe key can change a prototype.
+  if (unsafeNameOf(shape) !== undefined) return fail(["shape"], `id of a shape with part names and field names other than ${UNSAFE_NAMES_TEXT}`, id);
 
   const map = fieldOf(definition, "map");
   if (!isRecord(map)) return fail(["map"], "record", map);
@@ -265,6 +271,7 @@ export function checkBinding(definition: unknown, shapes: readonly Shape[] = SHA
     if (!isRecord(fields)) return fail([...at, "fields"], "record", fields);
     const fieldNames = part.fields.map((f) => f.name);
     for (const [name, sourceField] of Object.entries(fields)) {
+      if (isUnsafeName(name)) return fail([...at, "fields", name], SAFE_FIELD_NAME, sourceField);
       if (fieldNames.length > 0 && !fieldNames.includes(name)) return fail([...at, "fields", name], `field of the part ${part.name}: ${fieldNames.join(", ")}`, sourceField);
       if (!isName(sourceField)) return fail([...at, "fields", name], "name of a source field", sourceField);
     }
@@ -300,7 +307,8 @@ export function checkBinding(definition: unknown, shapes: readonly Shape[] = SHA
 function bindChecked(binding: Binding, shape: Shape, output: unknown, options: BindOptions): Result<Bound, BindError> {
   const steps = binding.steps ?? [];
   const only = Object.keys(binding.map)[0];
-  const data: Record<string, readonly unknown[]> = {};
+  // The name of a part is data, so it is not the key of a write to a record: the rows of each part go to a list.
+  const parts: [string, readonly unknown[]][] = [];
   const cuts: StepCut[] = [];
   for (const part of shape.parts) {
     const partMap = fieldOf(binding.map, part.name) as PartMap | undefined;
@@ -343,10 +351,11 @@ function bindChecked(binding: Binding, shape: Shape, output: unknown, options: B
       // `Object.fromEntries` makes an own field also for the key `__proto__`.
       mapped.push(Object.fromEntries(entries));
     }
-    data[part.name] = mapped;
+    parts.push([part.name, mapped]);
   }
 
-  const result = checkShape(shape, data);
+  // `Object.fromEntries` makes an own field for each key.
+  const result = checkShape(shape, Object.fromEntries(parts));
   if (result.tag === "ok") return ok({ shape, data: result.value, cuts });
   const [partName, , fieldName] = result.error.path;
   const sourceField = typeof partName === "string" && typeof fieldName === "string" ? fieldOf(fieldOf(fieldOf(binding.map, partName), "fields"), fieldName) : undefined;
@@ -504,12 +513,14 @@ function proposePart(shape: Shape, part: ShapePart, fields: readonly SourceField
  *   has that role.
  * - The function finds a map when one is possible: a required field can take the source field of another field.
  * - A shape with two required parts needs two lists of rows, so the function does not propose it.
+ * - `checkBinding` refuses a shape with a part or a field of the name `__proto__`, `constructor` or `prototype`, so the
+ *   function does not propose it.
  */
 export function proposeBindings(fields: readonly SourceField[], shapes: readonly Shape[] = SHAPES): BindingProposal[] {
   const proposals: (BindingProposal & { readonly at: number })[] = [];
   shapes.forEach((shape, at) => {
     const required = shape.parts.filter((part) => !part.optional);
-    if (required.length !== 1) return;
+    if (required.length !== 1 || unsafeNameOf(shape) !== undefined) return;
     const proposal = proposePart(shape, required[0]!, fields);
     if (proposal !== undefined) proposals.push({ ...proposal, at });
   });

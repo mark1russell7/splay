@@ -102,10 +102,15 @@ describe("bindRows: a fit", () => {
     expect(boundOf(bindRows(table({ Team: "team", Cost: "cost" }), COSTS.slice(2, 3))).data).toEqual({ rows: [{ Team: "docs", Cost: 3 }] });
   });
 
-  it("makes an own field for the name __proto__", () => {
+  it("refuses the field name __proto__ in the map of a table, and reads a source field of that name", () => {
     const binding: Binding = { source: { kind: "query", name: "costs" }, shape: "table", map: { rows: { fields: { ["__proto__"]: "team" } } } };
-    const row = boundOf(bindRows(binding, COSTS.slice(0, 1))).data["rows"]![0]!;
-    expect(Object.getOwnPropertyDescriptor(row, "__proto__")?.value).toBe("build");
+    const error = errorOf(bindRows(binding, COSTS.slice(0, 1)));
+    expect(error).toEqual({ stage: "binding", path: ["map", "rows", "fields", "__proto__"], expected: "field name other than __proto__, constructor and prototype", found: "string" });
+    expect(bindErrorText(error)).toBe("binding $.map.rows.fields.__proto__: expected field name other than __proto__, constructor and prototype, found string");
+    // The name of a source field is data of the source. The row of the shape gets its value under a safe name.
+    const renamed: Binding = { ...binding, map: { rows: { fields: { Team: "__proto__" } } } };
+    const row = boundOf(bindRows(renamed, [JSON.parse('{ "__proto__": "build" }')])).data["rows"]![0]!;
+    expect(row).toEqual({ Team: "build" });
     expect(Object.getPrototypeOf(row)).toBe(Object.prototype);
   });
 });
