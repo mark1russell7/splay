@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package",
   "name": "@mark1russell7/splay",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "Type-driven recursive renderer for any data: register a viewer per type and dispatch renders nested values with React, Vue, Solid, Svelte or plain strings. Data shapes let a viewer declare the data it accepts, and a binding maps a source to a shape as data. Framework-agnostic core with zero dependencies.",
   "license": "MIT",
   "author": "Mark Russell (https://github.com/mark1russell7)",
