@@ -89,10 +89,12 @@ function revive(value: unknown): unknown {
     const parsed = new Date(date);
     if (!Number.isNaN(parsed.getTime())) return parsed;
   }
-  const out: Record<string | symbol, unknown> = {};
+  // A key of the JSON text is data, so it is not the key of a write to a record: a write of `__proto__` changes the
+  // prototype. `Object.fromEntries` makes an own field for each key.
+  const entries: [string | symbol, unknown][] = [];
   for (const key of keys) {
-    if (key === "$type" && typeof record[key] === "string") out[TYPE_SYMBOL] = record[key];
-    else out[key] = revive(record[key]);
+    if (key === "$type" && typeof record[key] === "string") entries.push([TYPE_SYMBOL, record[key]]);
+    else entries.push([key, revive(record[key])]);
   }
-  return out;
+  return Object.fromEntries(entries);
 }

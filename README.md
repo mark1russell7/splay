@@ -457,6 +457,8 @@ viewersOf([{ id: "table", title: "Table", accepts: ["*"] }, { id: "bars", title:
 
 **The check:** `checkShape` gives a `Result` of `@mark1russell7/optional`. The rows of the result have their read values: a time is a number of milliseconds, and an absent optional field is gone. The error names the path of the first bad field. The check also finds a duplicate id, a ref to a missing row and a cycle of parents. A part can limit the count of its rows with `minRows` and `maxRows`. `checkShapeDefinition` checks a shape that comes from a JSON file.
 
+**The names:** A part and a field cannot have the name `__proto__`, `constructor` or `prototype`. The names of a shape become the keys of the records of its data, and a write of such a key can change the prototype of a record. `checkShapeDefinition`, `checkShape` and `checkBinding` refuse these names, with the path of the name.
+
 The root entry keeps zero dependencies. The entry `/shapes` uses `@mark1russell7/optional`.
 
 ### 8. Bindings
