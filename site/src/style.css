@@ -1452,6 +1452,19 @@ main {
   margin-bottom: 0.7rem;
 }
 
+/* A narrow page hides the second line of a button of .seg. A proposal keeps its fit, on the line of its title. */
+@media (max-width: 640px) {
+  #bind-proposals button {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  #bind-proposals button code {
+    display: inline;
+  }
+}
+
 #bind-out {
   display: grid;
   gap: 12px;

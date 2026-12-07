@@ -92,6 +92,24 @@ check("a graph has only the table, which accepts each shape", await until(() => 
 click('#shape-kind [data-shape="figures"]');
 check("figures get tiles first, then the table", await until(() => shapeViewer() === "tiles" && $$("#shape-out .tile").length === 3), shapeViewer());
 
+// A drawing fits when no element of it goes past the right edge of its box. The text is empty for a drawing that fits.
+const past = (box: string): string => {
+  const edge = ($(box)?.getBoundingClientRect().right ?? 0) + 1;
+  const wide = $$(`${box} *`).find((e) => e.getBoundingClientRect().right > edge);
+  return wide === undefined ? "" : `${wide.className || wide.tagName} goes ${Math.round(wide.getBoundingClientRect().right - edge)} px past ${box}`;
+};
+const drawings = [
+  { shape: "figures", viewer: "tiles", mark: ".tile" },
+  { shape: "sequence", viewer: "steps", mark: "li" },
+  { shape: "options", viewer: "cards", mark: ".option" },
+  { shape: "text", viewer: "prose", mark: ".shape-text" },
+];
+for (const { shape, viewer, mark } of drawings) {
+  click(`#shape-kind [data-shape="${shape}"]`);
+  const drawn = await until(() => shapeState() === "ok" && shapeViewer() === viewer && $$(`#shape-out ${mark}`).length > 0);
+  check(`the ${viewer} of the shape ${shape} fit the width of the page`, drawn && past("#shape-out") === "", `${shapeViewer()}: ${past("#shape-out")}`);
+}
+
 // The bindings panel. The source is a list of five rows in memory.
 const bindState = (): string | undefined => $("#bind-status")?.dataset["state"];
 const bindText = (): string => $("#bind-status")?.textContent ?? "";
@@ -104,6 +122,7 @@ click("#bind-add");
 check("a new row of the source draws at once", await until(() => bindRows() === 6 && ($("#bind-count")?.textContent ?? "") === "6 rows"), `${bindRows()} rows, ${$("#bind-count")?.textContent}`);
 click('#bind-proposals [data-shape="figures"]');
 check("a second binding puts the same rows into six tiles", await until(() => bindState() === "ok" && bindViewers() === "tiles,table" && $$("#bind-out .tile").length === 6), `${bindViewers()}: ${bindText()}`);
+check("the six tiles fit the width of the page", past('#bind-out [data-viewer="tiles"]') === "", past('#bind-out [data-viewer="tiles"]'));
 click("#bind-add");
 check("a seventh row does not fit the figures, and the check names the part", await until(() => bindState() === "error" && bindText().startsWith("$.figures: expected array of 1 to 6 rows (it has 7)")), bindText());
 check("a mismatch dims the drawings", $("#bind-out")?.classList.contains("stale") === true);
