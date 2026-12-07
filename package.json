@@ -110,7 +110,6 @@
           "dist/path.js",
           "dist/registry.js",
           "dist/resolve.js",
-          "dist/shapes.js",
           "dist/types.js"
         ],
         "reason": "The files are the build output of src/. A dependent installs this package from git at a commit, so git keeps the built files in dist/. It ends with roadmap item C2: the dependent moves to the npm release, and dist/ leaves git."
