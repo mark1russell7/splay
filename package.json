@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/package",
   "name": "@mark1russell7/splay",
   "version": "0.2.4",
-  "description": "Type-driven recursive renderer for any data: register a viewer per type and dispatch renders nested values with React, Vue, Solid, Svelte or plain strings. Framework-agnostic core, zero dependencies.",
+  "description": "Type-driven recursive renderer for any data: register a viewer per type and dispatch renders nested values with React, Vue, Solid, Svelte or plain strings. Data shapes let a viewer declare the data it accepts. Framework-agnostic core with zero dependencies.",
   "license": "MIT",
   "author": "Mark Russell (https://github.com/mark1russell7)",
   "type": "module",
@@ -13,6 +13,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./shapes": {
+      "types": "./dist/shapes.d.ts",
+      "import": "./dist/shapes.js",
+      "default": "./dist/shapes.js"
     },
     "./package.json": "./package.json"
   },
@@ -46,7 +51,8 @@
     "layout",
     "visualization",
     "typescript",
-    "zero-dependency"
+    "zero-dependency",
+    "data-shapes"
   ],
   "repository": {
     "type": "git",
@@ -71,6 +77,7 @@
     "@mark1russell7/cue": "^2.0.0",
     "@mark1russell7/test": "github:mark1russell7/test#1a420a6ee70dcf40e612300ca497a22ed92d5843",
     "@vitest/coverage-v8": "^5.1.0",
+    "fast-check": "^4.11.0",
     "typescript": "^5.9.3",
     "vitest": "^5.0.0"
   },
@@ -103,10 +110,14 @@
           "dist/path.js",
           "dist/registry.js",
           "dist/resolve.js",
+          "dist/shapes.js",
           "dist/types.js"
         ],
         "reason": "The files are the build output of src/. A dependent installs this package from git at a commit, so git keeps the built files in dist/. It ends with roadmap item C2: the dependent moves to the npm release, and dist/ leaves git."
       }
     }
+  },
+  "dependencies": {
+    "@mark1russell7/optional": "^1.6.0"
   }
 }
