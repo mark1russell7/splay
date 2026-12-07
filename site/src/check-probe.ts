@@ -80,7 +80,7 @@ check(
 // The shapes panel.
 const shapeState = (): string | undefined => $("#shape-status")?.dataset["state"];
 const shapeViewer = (): string | undefined => $("#shape-out")?.dataset["viewer"];
-check("the shapes panel shows ten shapes", $$("#shape-kind button").length === 10, $$("#shape-kind button").length);
+check("the shapes panel shows fourteen shapes", $$("#shape-kind button").length === 14, $$("#shape-kind button").length);
 check("the time series passes, and the line viewer draws two series", await until(() => shapeState() === "ok" && $$("#shape-out polyline").length === 2), $("#shape-status")?.textContent);
 click('#shape-kind [data-shape="categories"]');
 check("categories get bars first, then the table", await until(() => shapeViewer() === "bars" && $$("#shape-viewers button").map((b) => b.dataset["viewer"]).join() === "bars,table"), $$("#shape-viewers button").map((b) => b.dataset["viewer"]).join());
@@ -89,6 +89,33 @@ check("a bad value names its path", await until(() => shapeState() === "error" &
 check("an error dims the drawing", $("#shape-out")?.classList.contains("stale") === true);
 click('#shape-kind [data-shape="graph"]');
 check("a graph has only the table, which accepts each shape", await until(() => shapeState() === "ok" && shapeViewer() === "table" && $$("#shape-out table").length === 2), shapeViewer());
+click('#shape-kind [data-shape="figures"]');
+check("figures get tiles first, then the table", await until(() => shapeViewer() === "tiles" && $$("#shape-out .tile").length === 3), shapeViewer());
+
+// The bindings panel. The source is a list of five rows in memory.
+const bindState = (): string | undefined => $("#bind-status")?.dataset["state"];
+const bindText = (): string => $("#bind-status")?.textContent ?? "";
+const bindViewers = (): string => $$("#bind-out figure").map((f) => f.dataset["viewer"]).join();
+const bindRows = (): number => $$('#bind-out figure[data-viewer="table"] tr').length - 1;
+const proposed = (): string[] => $$("#bind-proposals button").map((b) => b.dataset["shape"] ?? "");
+check("the fields of the source get proposals, the time series first", proposed().length >= 5 && proposed()[0] === "time-series" && proposed().at(-1) === "table", proposed().join());
+check("the first proposal draws in each viewer of its shape", await until(() => bindState() === "ok" && bindViewers() === "line,table" && $$("#bind-out polyline").length === 1 && bindRows() === 5), `${bindViewers()}: ${bindText()}`);
+click("#bind-add");
+check("a new row of the source draws at once", await until(() => bindRows() === 6 && ($("#bind-count")?.textContent ?? "") === "6 rows"), `${bindRows()} rows, ${$("#bind-count")?.textContent}`);
+click('#bind-proposals [data-shape="figures"]');
+check("a second binding puts the same rows into six tiles", await until(() => bindState() === "ok" && bindViewers() === "tiles,table" && $$("#bind-out .tile").length === 6), `${bindViewers()}: ${bindText()}`);
+click("#bind-add");
+check("a seventh row does not fit the figures, and the check names the part", await until(() => bindState() === "error" && bindText().startsWith("$.figures: expected array of 1 to 6 rows (it has 7)")), bindText());
+check("a mismatch dims the drawings", $("#bind-out")?.classList.contains("stale") === true);
+click("#bind-reset");
+click('#bind-proposals [data-shape="time-series"]');
+click("#bind-bad");
+check("a bad row names its path and its source field", await until(() => bindState() === "error" && bindText().startsWith('$.points[5].value (source field "visits"): expected number, found string')), bindText());
+type("#bind-json", '{"source": {"kind": "list", "name": "visits"}, "shape": "categories", "map": {"items": {"fields": {"name": "weekday"}}}}');
+check("a binding with no map of a required field names the path in the binding", await until(() => bindState() === "error" && bindText().startsWith("binding $.map.items.fields.value:")), bindText());
+click("#bind-reset");
+click('#bind-proposals [data-shape="time-series"]');
+check("after the reset, the binding draws five rows again", await until(() => bindState() === "ok" && bindRows() === 5), bindText());
 
 // The API list and the sample.
 const outputs = (): HTMLElement[] => $$("#api-rows output");

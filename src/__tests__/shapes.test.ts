@@ -20,6 +20,14 @@ const SAMPLES: Readonly<Record<string, unknown>> = {
   flow: { links: [{ source: "a", target: "b", amount: 0 }] },
   matrix: { cells: [{ row: "r", column: "c", value: -1 }] },
   places: { places: [{ point: { lat: 40.7, lon: -74 }, value: 1 }, { point: { lat: -90, lon: 180 }, label: "pole" }] },
+  sequence: { items: [{ title: "Order the parts", at: 1, state: "done" }, { title: "Build", at: "2026-12-08" }, { title: "Ship" }] },
+  figures: { figures: [{ label: "Cost", value: 120, unit: "USD", lo: 100, hi: 150, tone: "good" }, { label: "Runs", value: 7 }] },
+  options: {
+    options: [{ id: "buy", title: "Buy", summary: "Pay one time." }, { id: "rent", title: "Rent" }],
+    measures: [{ option: "buy", name: "cost", value: 900, unit: "USD", lo: 800, hi: 1000 }, { option: "rent", name: "cost", value: 40 }],
+    recommended: [{ option: "rent" }],
+  },
+  text: { text: [{ text: "One plain text." }] },
 };
 
 const errorOf = (id: string, data: unknown) => {
@@ -96,6 +104,43 @@ describe("checkShape", () => {
   it("accepts the absence of an optional part", () => {
     const withOptional: Shape = { ...shape("graph"), parts: shape("graph").parts.map((p) => (p.name === "edges" ? { ...p, optional: true } : p)) };
     expect(checkShape(withOptional, { nodes: [{ id: 1 }] })).toEqual({ tag: "ok", value: { nodes: [{ id: 1 }] } });
+    expect(checkShape(shape("options"), { options: [{ id: "a", title: "A" }] })).toEqual({ tag: "ok", value: { options: [{ id: "a", title: "A" }] } });
+  });
+
+  it("checks the count of the rows of a part", () => {
+    const figures = (count: number) => ({ figures: Array.from({ length: count }, (_, i) => ({ label: `f${i}`, value: i })) });
+    expect(errorOf("figures", figures(0))).toEqual({ path: ["figures"], expected: "array of 1 to 6 rows (it has 0)", found: "array" });
+    expect(errorOf("figures", figures(7))).toEqual({ path: ["figures"], expected: "array of 1 to 6 rows (it has 7)", found: "array" });
+    expect(checkShape(shape("figures"), figures(1)).tag).toBe("ok");
+    expect(checkShape(shape("figures"), figures(6)).tag).toBe("ok");
+    expect(errorOf("text", { text: [] })).toMatchObject({ path: ["text"], expected: "array of 1 row (it has 0)" });
+    expect(errorOf("text", { text: [{ text: "a" }, { text: "b" }] })).toMatchObject({ path: ["text"], expected: "array of 1 row (it has 2)" });
+    const options = [{ id: 1, title: "a" }, { id: 2, title: "b" }];
+    expect(errorOf("options", { options, recommended: [{ option: 1 }, { option: 2 }] })).toMatchObject({ path: ["recommended"], expected: "array of 1 row or fewer (it has 2)" });
+    expect(checkShape(shape("options"), { options, recommended: [] }).tag).toBe("ok");
+
+    const withCounts = (minRows: number, maxRows?: number): Shape => ({ ...shape("distribution"), parts: [{ ...shape("distribution").parts[0]!, minRows, ...(maxRows === undefined ? {} : { maxRows }) }] });
+    const values = (count: number) => ({ values: Array.from({ length: count }, (_, i) => ({ value: i })) });
+    const expected = (s: Shape, count: number): string => {
+      const result = checkShape(s, values(count));
+      return result.tag === "err" ? result.error.expected : "ok";
+    };
+    expect(expected(withCounts(2), 1)).toBe("array of 2 rows or more (it has 1)");
+    expect(expected(withCounts(1), 0)).toBe("array of 1 row or more (it has 0)");
+    expect(expected(withCounts(2), 50)).toBe("ok");
+    expect(expected(withCounts(2, 2), 3)).toBe("array of 2 rows (it has 3)");
+    expect(expected(withCounts(0, 3), 4)).toBe("array of 3 rows or fewer (it has 4)");
+    expect(expected(withCounts(0, 3), 0)).toBe("ok");
+  });
+
+  it("checks the interval of a figure, the choice of a measure and the recommended choice", () => {
+    expect(errorOf("figures", { figures: [{ label: "a", value: 1, lo: 2, hi: 1 }] })).toMatchObject({ path: ["figures", 0, "hi"], expected: "value not smaller than lo" });
+    expect(checkShape(shape("figures"), { figures: [{ label: "a", value: 1, hi: 1 }] }).tag).toBe("ok");
+    const options = [{ id: "a", title: "A" }];
+    expect(errorOf("options", { options, measures: [{ option: "b", name: "cost", value: 1 }] })).toMatchObject({ path: ["measures", 0, "option"], expected: "id of a row of options" });
+    expect(errorOf("options", { options, recommended: [{ option: "b" }] }).path).toEqual(["recommended", 0, "option"]);
+    expect(errorOf("options", { options: [...options, ...options] }).path).toEqual(["options", 1, "id"]);
+    expect(errorOf("sequence", { items: [{ title: "a", at: {} }] }).path).toEqual(["items", 0, "at"]);
   });
 });
 
@@ -140,9 +185,14 @@ describe("checkShapeDefinition", () => {
   const base = { id: "pairs", title: "Pairs", description: "Two values.", parts: [{ name: "rows", description: "A row.", fields: [{ name: "a", kind: "number", role: "measure", description: "A." }] }] };
   const withField = (more: object) => ({ ...base, parts: [{ ...base.parts[0], fields: [...base.parts[0]!.fields, { name: "b", kind: "number", role: "measure", description: "B.", ...more }] }] });
 
+  const withPart = (more: object) => ({ ...base, parts: [{ ...base.parts[0], ...more }] });
+
   it("accepts a good shape", () => {
     expect(checkShapeDefinition(base).tag).toBe("ok");
     expect(checkShapeDefinition(withField({ atLeast: "a", min: 0 })).tag).toBe("ok");
+    for (const counts of [{ minRows: 0 }, { minRows: 3 }, { maxRows: 1 }, { minRows: 2, maxRows: 2 }, { minRows: 0, maxRows: 6 }]) {
+      expect(checkShapeDefinition(withPart(counts)).tag, JSON.stringify(counts)).toBe("ok");
+    }
   });
 
   it("names the bad field of a bad shape", () => {
@@ -152,6 +202,12 @@ describe("checkShapeDefinition", () => {
       [{ ...base, title: "" }, ["title"]],
       [{ ...base, parts: [] }, ["parts"]],
       [{ ...base, parts: [base.parts[0], base.parts[0]] }, ["parts", 1, "name"]],
+      [withPart({ minRows: -1 }), ["parts", 0, "minRows"]],
+      [withPart({ minRows: 1.5 }), ["parts", 0, "minRows"]],
+      [withPart({ minRows: "1" }), ["parts", 0, "minRows"]],
+      [withPart({ maxRows: 0 }), ["parts", 0, "maxRows"]],
+      [withPart({ maxRows: 2.5 }), ["parts", 0, "maxRows"]],
+      [withPart({ minRows: 3, maxRows: 2 }), ["parts", 0, "maxRows"]],
       [withField({ name: "a" }), ["parts", 0, "fields", 1, "name"]],
       [withField({ kind: "date" }), ["parts", 0, "fields", 1, "kind"]],
       [withField({ role: "size" }), ["parts", 0, "fields", 1, "role"]],

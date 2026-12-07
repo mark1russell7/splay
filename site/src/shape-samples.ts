@@ -61,4 +61,36 @@ export const SHAPE_SAMPLES: Readonly<Record<string, unknown>> = {
       { point: { lat: -33.8688, lon: 151.2093 }, value: 5.3, label: "Sydney" },
     ],
   },
+  sequence: {
+    items: [
+      { at: 1, title: "A viewer declares the shapes that it accepts", state: "done" },
+      { at: 2, title: "A binding maps a source to a shape", state: "done" },
+      { at: 3, title: "The check reads each row", state: "now" },
+      { at: 4, title: "Each viewer of the shape draws the rows", state: "next" },
+    ],
+  },
+  figures: {
+    figures: [
+      { label: "Median build", value: 4.2, unit: "min", lo: 3.8, hi: 5.1, tone: "good" },
+      { label: "Failed runs", value: 3, tone: "bad" },
+      { label: "Tests", value: 1284 },
+    ],
+  },
+  options: {
+    options: [
+      { id: "small", title: "Small", summary: "One worker. A job waits at the peak of the day." },
+      { id: "medium", title: "Medium", summary: "Two workers. They hold the peak of a usual day." },
+      { id: "large", title: "Large", summary: "Four workers. Two of them have no work on most days." },
+    ],
+    measures: [
+      { option: "small", name: "cost", value: 20, unit: "USD each month" },
+      { option: "small", name: "wait", value: 9, unit: "min", lo: 4, hi: 21 },
+      { option: "medium", name: "cost", value: 40, unit: "USD each month" },
+      { option: "medium", name: "wait", value: 2, unit: "min", lo: 1, hi: 5 },
+      { option: "large", name: "cost", value: 80, unit: "USD each month" },
+      { option: "large", name: "wait", value: 1, unit: "min", lo: 1, hi: 2 },
+    ],
+    recommended: [{ option: "medium" }],
+  },
+  text: { text: [{ text: "A viewer shows this text as text.\nA tag such as <b>bold</b> stays text." }] },
 };

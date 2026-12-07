@@ -12,6 +12,7 @@ const pkg = JSON.parse(readFileSync(fileURLToPath(new URL("../package.json", imp
 export const alias = [
   { find: /^@mark1russell7\/splay$/, replacement: fileURLToPath(new URL("../src/index.ts", import.meta.url)) },
   { find: /^@mark1russell7\/splay\/shapes$/, replacement: fileURLToPath(new URL("../src/shapes.ts", import.meta.url)) },
+  { find: /^@mark1russell7\/splay\/bind$/, replacement: fileURLToPath(new URL("../src/bind.ts", import.meta.url)) },
 ];
 
 // The site has one page: the playground, the layout panel, the steps and the API. The deploy adds `status/` and `releases/`.

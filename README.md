@@ -56,6 +56,7 @@ Splay is a framework-agnostic rendering engine that uses **type-driven dispatch*
 - **Layout Utilities**: Built-in grid, list, and split layout calculators
 - **Async Resolution**: Handle dynamic/async values with `resolve()`
 - **Data Shapes**: The entry `/shapes` names the kinds of chart data, checks data against them, and finds the viewers that accept a shape
+- **Bindings**: The entry `/bind` maps a source of rows to a shape with data, checks the rows, and follows a live source
 
 ## Architecture
 
@@ -449,10 +450,82 @@ viewersOf([{ id: "table", title: "Table", accepts: ["*"] }, { id: "bars", title:
 | `flow` | `links`: `source`, `target`, `amount` (0 or more) |
 | `matrix` | `cells`: `row`, `column`, `value` |
 | `places` | `places`: `point` (`{ lat, lon }` of WGS84), `value?`, `label?` |
+| `sequence` | `items`: `title`, `at?`, `state?`. The order of the rows is the order of the sequence |
+| `figures` | `figures` (1 to 6 rows): `label`, `value`, `unit?`, `lo?`, `hi?` (not below `lo`), `tone?` |
+| `options` | `options`: `id`, `title`, `summary?`. `measures?`: `option` (an id of an option), `name`, `value`, `unit?`, `lo?`, `hi?`. `recommended?` (at most 1 row): `option` |
+| `text` | `text` (1 row): `text`. A viewer shows it as text and not as HTML |
 
-**The check:** `checkShape` gives a `Result` of `@mark1russell7/optional`. The rows of the result have their read values: a time is a number of milliseconds, and an absent optional field is gone. The error names the path of the first bad field. The check also finds a duplicate id, a ref to a missing row and a cycle of parents. `checkShapeDefinition` checks a shape that comes from a JSON file.
+**The check:** `checkShape` gives a `Result` of `@mark1russell7/optional`. The rows of the result have their read values: a time is a number of milliseconds, and an absent optional field is gone. The error names the path of the first bad field. The check also finds a duplicate id, a ref to a missing row and a cycle of parents. A part can limit the count of its rows with `minRows` and `maxRows`. `checkShapeDefinition` checks a shape that comes from a JSON file.
 
 The root entry keeps zero dependencies. The entry `/shapes` uses `@mark1russell7/optional`.
+
+### 8. Bindings
+
+The entry `@mark1russell7/splay/bind` connects a source of rows to a shape with data, and not with code. A binding names a source, a shape and the source field for each field of the shape. One binding draws in each viewer that accepts the shape, so no code knows a pair of a source and a viewer.
+
+```typescript
+import { bindErrorText, bindLive, bindRows, checkBinding, proposeBindings, type Binding, type SourceAdapters } from "@mark1russell7/splay/bind";
+import { viewersOf } from "@mark1russell7/splay/shapes";
+
+const binding: Binding = {
+  source: { kind: "collection", name: "costs", args: { team: { $state: "team" } } },
+  shape: "time-series",
+  map: { points: { from: "rows", fields: { time: "day", value: "cost" } } },
+};
+checkBinding(binding).tag; // "ok"
+
+// The output of the source becomes the data of the shape, after the check.
+const bound = bindRows(binding, { rows: [{ day: "2026-12-01T00:00:00Z", cost: 12 }, { day: "2026-12-02T00:00:00Z", cost: "13" }] });
+if (bound.tag === "err") bindErrorText(bound.error); // '$.points[1].value (source field "cost"): expected number, found string'
+
+// The fields of a source give the bindings that are possible, the best fit first.
+proposeBindings([{ name: "day", kind: "time", role: "time" }, { name: "cost", kind: "number", role: "measure" }])[0]?.map;
+// { points: { fields: { time: "day", value: "cost" } } }
+
+// The host gives one adapter for each kind of source. bindLive follows the source, and gives each change.
+const adapters: SourceAdapters = {
+  collection: {
+    read: ({ name, args }) => store.read(name, args),
+    subscribe: ({ name, args }, emit, fail) => store.watch(name, args, emit, fail),
+  },
+};
+const stop = bindLive(binding, adapters, { state: { team: "web" } }, (result) => {
+  if (result.tag === "err") return showError(bindErrorText(result.error));
+  for (const viewer of viewersOf(viewers, result.value.shape.id)) viewer.draw(result.value.data);
+});
+stop();
+```
+
+**The binding:**
+
+| Field | What it holds |
+| --- | --- |
+| `source` | `{ kind, name, args? }`. The kind names the adapter of the host. An argument is a JSON literal, `{ $state: name }` or `{ $event: name }` |
+| `shape` | The id of a shape |
+| `map` | For each part of the shape: `from?`, the key of the rows in the output, and `fields`, the source field for each field of the part |
+| `steps?` | The steps, in their order. Each step has a `program`, a row `limit`, and the optional `budgetMs` and `part` |
+
+**The functions:**
+
+| Function | What it does |
+| --- | --- |
+| `checkBinding(definition, shapes?)` | It checks a binding document. The error names the path of the first bad field |
+| `bindRows(binding, output, options?)` | It finds the rows of each part, runs the steps, maps each row and checks the data against the shape |
+| `bindErrorText(error)` | It gives the text of a bind error for a person |
+| `proposeBindings(fields, shapes?)` | It gives the bindings that the fields of a source can fill, with a score. The best fit comes first |
+| `resolveArgs(args, values?)` | It gives the arguments of a source with the value of each reference |
+| `bindOnce(binding, adapters, options?)` | It reads the source one time through the adapter of its kind, then does `bindRows` |
+| `bindLive(binding, adapters, options, onResult)` | It follows the source, and calls `onResult` for each output. It gives the function that stops the follow |
+
+**The source:** The entry names no kind of source. The host writes one adapter for each kind that it has, for example a collection, a saved query or a topic of events. An adapter has a `read`, and a `subscribe` when the source is live. An argument holds no expression: a reference reads one field of the page state or of the event.
+
+**The map:** The name of a source field is one key of a row. A dot does not split it. A record in the place of an array is one row, so a source can give one record by its id.
+
+**The steps:** A step is a program as data, for example a filter. The entry has no program language: the option `runStep` of the host runs each step. A step runs on the source rows of its part before the map, so its program reads the fields of the source. `bindRows` cuts the rows of a step to its `limit`, and `cuts` of the result names each cut.
+
+**The errors:** A `BindError` has a `stage`: `binding`, `args`, `source`, `step` or `shape`. An error of the stage `shape` names the path in the data of the shape, and the source field of the bad value.
+
+The entry `/bind` uses `@mark1russell7/optional`, as the entry `/shapes` does.
 
 ## API Reference
 
@@ -738,7 +811,7 @@ export const Viewer = memo(function Viewer({
 
 ### Production
 
-The root entry has **zero runtime dependencies**. The entry `@mark1russell7/splay/shapes` uses `@mark1russell7/optional` for its `Result` and its readers.
+The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes` and `@mark1russell7/splay/bind` use `@mark1russell7/optional` for its `Result` and its readers.
 
 ### Development
 
@@ -764,6 +837,8 @@ splay/
 │   ├── resolve.ts        # Async resolution (resolve, isDynamic)
 │   ├── layout.ts         # Layout utilities (grid, list, split)
 │   ├── path.ts           # Path utilities (arrayPath, objectPath, pathDepth)
+│   ├── shapes.ts         # The entry /shapes (SHAPES, checkShape, viewersOf)
+│   ├── bind.ts           # The entry /bind (checkBinding, bindRows, proposeBindings, bindLive)
 │   └── __tests__/        # Unit tests
 ├── dist/                 # Compiled output
 ├── package.json

@@ -52,7 +52,177 @@ shapeType: dist/shapes.d.ts#shapeType
 shaped: dist/shapes.d.ts#shaped
 viewersOf: dist/shapes.d.ts#viewersOf
 
+## ./bind (dist/bind.d.ts): names
+
+Arg: dist/bind.d.ts#Arg
+ArgReference: dist/bind.d.ts#ArgReference
+ArgValues: dist/bind.d.ts#ArgValues
+BindError: dist/bind.d.ts#BindError
+BindOptions: dist/bind.d.ts#BindOptions
+BindStage: dist/bind.d.ts#BindStage
+Binding: dist/bind.d.ts#Binding
+BindingProposal: dist/bind.d.ts#BindingProposal
+Bound: dist/bind.d.ts#Bound
+PartMap: dist/bind.d.ts#PartMap
+Source: dist/bind.d.ts#Source
+SourceAdapter: dist/bind.d.ts#SourceAdapter
+SourceAdapters: dist/bind.d.ts#SourceAdapters
+SourceField: dist/bind.d.ts#SourceField
+SourceRequest: dist/bind.d.ts#SourceRequest
+Step: dist/bind.d.ts#Step
+StepContext: dist/bind.d.ts#StepContext
+StepCut: dist/bind.d.ts#StepCut
+StepRunner: dist/bind.d.ts#StepRunner
+bindErrorText: dist/bind.d.ts#bindErrorText
+bindLive: dist/bind.d.ts#bindLive
+bindOnce: dist/bind.d.ts#bindOnce
+bindRows: dist/bind.d.ts#bindRows
+checkBinding: dist/bind.d.ts#checkBinding
+proposeBindings: dist/bind.d.ts#proposeBindings
+resolveArgs: dist/bind.d.ts#resolveArgs
+
 ## Declarations
+
+### dist/bind.d.ts#Arg
+export type Arg = string | number | boolean | null | ArgReference | readonly Arg[] | {
+    readonly [key: string]: Arg;
+};
+
+### dist/bind.d.ts#ArgReference
+export type ArgReference = {
+    readonly $state: string;
+} | {
+    readonly $event: string;
+};
+
+### dist/bind.d.ts#ArgValues
+export interface ArgValues {
+    readonly state?: Fields;
+    readonly event?: Fields;
+}
+
+### dist/bind.d.ts#BindError
+export interface BindError extends DecodeError {
+    readonly stage: BindStage;
+    readonly sourceField?: string;
+    readonly cause?: unknown;
+}
+
+### dist/bind.d.ts#BindOptions
+export interface BindOptions extends ArgValues {
+    readonly shapes?: readonly Shape[];
+    readonly runStep?: StepRunner;
+}
+
+### dist/bind.d.ts#BindStage
+export type BindStage = "binding" | "args" | "source" | "step" | "shape";
+
+### dist/bind.d.ts#Binding
+export interface Binding {
+    readonly source: Source;
+    readonly shape: string;
+    readonly map: Readonly<Record<string, PartMap>>;
+    readonly steps?: readonly Step[];
+}
+
+### dist/bind.d.ts#BindingProposal
+export interface BindingProposal {
+    readonly shape: string;
+    readonly part: string;
+    readonly score: number;
+    readonly map: Readonly<Record<string, PartMap>>;
+    readonly choices: Readonly<Record<string, readonly string[]>>;
+}
+
+### dist/bind.d.ts#Bound
+export interface Bound {
+    readonly shape: Shape;
+    readonly data: ShapeData;
+    readonly cuts: readonly StepCut[];
+}
+
+### dist/bind.d.ts#PartMap
+export interface PartMap {
+    readonly from?: string;
+    readonly fields: Readonly<Record<string, string>>;
+}
+
+### dist/bind.d.ts#Source
+export interface Source {
+    readonly kind: string;
+    readonly name: string;
+    readonly args?: Readonly<Record<string, Arg>>;
+}
+
+### dist/bind.d.ts#SourceAdapter
+export interface SourceAdapter {
+    readonly read: (request: SourceRequest) => unknown;
+    readonly subscribe?: (request: SourceRequest, emit: (output: unknown) => void, fail: (cause: unknown) => void) => () => void;
+}
+
+### dist/bind.d.ts#SourceAdapters
+export type SourceAdapters = Readonly<Record<string, SourceAdapter>>;
+
+### dist/bind.d.ts#SourceField
+export interface SourceField {
+    readonly name: string;
+    readonly kind: FieldKind;
+    readonly role?: FieldRole;
+    readonly optional?: boolean;
+}
+
+### dist/bind.d.ts#SourceRequest
+export interface SourceRequest {
+    readonly kind: string;
+    readonly name: string;
+    readonly args: Fields;
+}
+
+### dist/bind.d.ts#Step
+export interface Step {
+    readonly program: Fields;
+    readonly limit: number;
+    readonly budgetMs?: number;
+    readonly part?: string;
+}
+
+### dist/bind.d.ts#StepContext
+export interface StepContext {
+    readonly state: Fields;
+    readonly part: string;
+}
+
+### dist/bind.d.ts#StepCut
+export interface StepCut {
+    readonly step: number;
+    readonly part: string;
+    readonly limit: number;
+    readonly total: number;
+}
+
+### dist/bind.d.ts#StepRunner
+export type StepRunner = (step: Step, rows: readonly unknown[], context: StepContext) => Result<readonly unknown[], string>;
+
+### dist/bind.d.ts#bindErrorText
+export declare function bindErrorText(error: BindError): string;
+
+### dist/bind.d.ts#bindLive
+export declare function bindLive(binding: Binding, adapters: SourceAdapters, options: BindOptions, onResult: (result: Result<Bound, BindError>) => void): () => void;
+
+### dist/bind.d.ts#bindOnce
+export declare function bindOnce(binding: Binding, adapters: SourceAdapters, options?: BindOptions): Promise<Result<Bound, BindError>>;
+
+### dist/bind.d.ts#bindRows
+export declare function bindRows(binding: Binding, output: unknown, options?: BindOptions): Result<Bound, BindError>;
+
+### dist/bind.d.ts#checkBinding
+export declare function checkBinding(definition: unknown, shapes?: readonly Shape[]): Result<Binding, DecodeError>;
+
+### dist/bind.d.ts#proposeBindings
+export declare function proposeBindings(fields: readonly SourceField[], shapes?: readonly Shape[]): BindingProposal[];
+
+### dist/bind.d.ts#resolveArgs
+export declare function resolveArgs(args: Readonly<Record<string, Arg>> | undefined, values?: ArgValues): Result<Fields, DecodeError>;
 
 ### dist/dispatch.d.ts#DispatchConfig
 export interface DispatchConfig<Output> {
@@ -158,6 +328,8 @@ export interface ShapePart {
     readonly name: string;
     readonly fields: readonly ShapeField[];
     readonly optional?: boolean;
+    readonly minRows?: number;
+    readonly maxRows?: number;
     readonly description: string;
 }
 

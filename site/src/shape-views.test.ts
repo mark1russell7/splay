@@ -24,6 +24,47 @@ describe("the shapes demo", () => {
     expect(viewersOf(SHAPE_VIEWS, "graph").map((v) => v.id)).toEqual(["table"]);
   });
 
+  it("gives the figures, the sequence, the options and the text their viewers", () => {
+    const first = (id: string): string[] => viewersOf(SHAPE_VIEWS, id).map((v) => v.id);
+    expect([first("figures"), first("sequence"), first("options"), first("text")]).toEqual([["tiles", "table"], ["steps", "table"], ["cards", "table"], ["prose", "table"]]);
+  });
+
+  const drawn = (id: string, data: unknown = SHAPE_SAMPLES[id]): string => {
+    const shape = shapeById(id)!;
+    const result = checkShape(shape, data);
+    if (result.tag !== "ok") throw new Error(id);
+    return viewersOf(SHAPE_VIEWS, id)[0]!.render(result.value, 480, shape);
+  };
+
+  it("shows the interval, the unit and the tone of a figure as text", () => {
+    const html = drawn("figures");
+    expect(html).toContain('<span class="num">4.20</span> <span class="unit">min</span>');
+    expect(html).toContain('<span class="range">3.80 to 5.10</span>');
+    expect(html).toContain('<span class="tone" data-tone="good">good</span>');
+    expect(drawn("figures", { figures: [{ label: "a", value: 1, lo: 0 }, { label: "b", value: 1, hi: 2 }] })).toMatch(/from 0<.*up to 2</);
+  });
+
+  it("marks the recommended choice, and gives each choice its measures", () => {
+    const html = drawn("options");
+    expect(html.match(/data-recommended="true"/g)).toHaveLength(1);
+    expect(html).toContain('data-recommended="true"><span class="option-title">Medium</span><span class="pick">Recommended</span>');
+    expect(html.match(/<dt>wait<\/dt>/g)).toHaveLength(3);
+    expect(drawn("options", { options: [{ id: 1, title: "One" }] })).toBe('<div class="shape-cards"><div class="option"><span class="option-title">One</span></div></div>');
+  });
+
+  it("shows the label, the title and the state of each row of a sequence", () => {
+    expect(drawn("sequence", { items: [{ title: "First", at: "09:00", state: "done" }, { title: "Then" }] })).toBe(
+      '<div class="shape-steps"><ol><li><span class="at">09:00</span><span class="step-title">First</span><span class="state">done</span></li><li><span class="step-title">Then</span></li></ol></div>',
+    );
+  });
+
+  it("shows a text as text and not as HTML", () => {
+    const html = drawn("text");
+    expect(html).toContain("&lt;b&gt;bold&lt;/b&gt;");
+    expect(html).not.toContain("<b>");
+    expect(drawn("figures", { figures: [{ label: "<i>x</i>", value: 1, tone: '"><i>' }] })).not.toContain("<i>");
+  });
+
   it("escapes the text of the data", () => {
     const shape = shapeById("categories")!;
     const result = checkShape(shape, { items: [{ name: "<b>x</b>", value: 1 }] });

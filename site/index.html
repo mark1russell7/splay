@@ -133,6 +133,32 @@
             </div>
           </div>
         </div>
+        <div class="card shapes-card bind-card" id="bind" role="group" aria-labelledby="bind-title">
+          <div>
+            <h3 id="bind-title">A binding puts a source into a shape</h3>
+            <p class="hint">A binding is data: a source, a shape and the source field for each field of the shape. <code>proposeBindings</code> reads the fields of the source and gives the bindings that they can fill. <code>bindLive</code> follows the source: it checks each change, and each viewer that accepts the shape draws the same rows.</p>
+          </div>
+          <div class="shape-cols">
+            <div class="shape-edit">
+              <span class="label">Source <code>list: visits</code><span class="hint" id="bind-count"></span></span>
+              <p class="shape-part" id="bind-fields"></p>
+              <div class="chips" id="bind-actions" role="group" aria-label="Changes of the source">
+                <button type="button" class="chip" id="bind-add">Add a row</button>
+                <button type="button" class="chip" id="bind-bad">Add a bad row</button>
+                <button type="button" class="chip" id="bind-reset">Reset</button>
+              </div>
+              <span class="label" id="bind-proposals-label">Proposed bindings<span class="hint">the best fit first</span></span>
+              <div class="seg wrap" id="bind-proposals" role="radiogroup" aria-labelledby="bind-proposals-label"></div>
+              <label class="sr" for="bind-json">The binding, as JSON</label>
+              <textarea id="bind-json" class="mono" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="bind-status"></textarea>
+              <p class="status" id="bind-status" role="status" aria-live="polite" data-state="ok"></p>
+            </div>
+            <div class="shape-view">
+              <span class="label">Each viewer that accepts the shape</span>
+              <div id="bind-out" aria-label="The rows of the source, drawn by each viewer"></div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section id="how" class="section" aria-labelledby="how-title">
@@ -179,7 +205,7 @@
         <div class="package card">
           <code class="pkg-name">@mark1russell7/splay</code>
           <span class="pill">v<span class="version"></span></span>
-          <span class="pill" title="The entry /shapes uses @mark1russell7/optional">core: 0 dependencies</span>
+          <span class="pill" title="The entries /shapes and /bind use @mark1russell7/optional">core: 0 dependencies</span>
           <span class="pill">MIT</span>
           <span class="pkg-links">
             <a href="https://www.npmjs.com/package/@mark1russell7/splay">npm</a>
