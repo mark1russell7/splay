@@ -113,6 +113,28 @@ rank: dist/catalog.d.ts#rank
 resolveMajor: dist/catalog.d.ts#resolveMajor
 validate: dist/catalog.d.ts#validate
 
+## ./chart (dist/chart.d.ts): names
+
+BarsChoice: dist/chart.d.ts#BarsChoice
+CHART_FORMAT: dist/chart.d.ts#CHART_FORMAT
+CHOICE_VIEWERS: dist/chart.d.ts#CHOICE_VIEWERS
+ChartCheckOptions: dist/chart.d.ts#ChartCheckOptions
+ChartChoice: dist/chart.d.ts#ChartChoice
+ChartDoc: dist/chart.d.ts#ChartDoc
+ChartLimit: dist/chart.d.ts#ChartLimit
+ChartView: dist/chart.d.ts#ChartView
+ChoiceOptions: dist/chart.d.ts#ChoiceOptions
+ChoiceViewers: dist/chart.d.ts#ChoiceViewers
+type DecodeError: @mark1russell7/optional/read#DecodeError (external)
+FormulaColumn: dist/chart.d.ts#FormulaColumn
+LineChoice: dist/chart.d.ts#LineChoice
+type Path: @mark1russell7/optional/read#Path (external)
+chartOfChoice: dist/chart.d.ts#chartOfChoice
+checkChart: dist/chart.d.ts#checkChart
+checkChoice: dist/chart.d.ts#checkChoice
+choiceOfChart: dist/chart.d.ts#choiceOfChart
+proposeCharts: dist/chart.d.ts#proposeCharts
+
 ## Declarations
 
 ### dist/bind.d.ts#Arg
@@ -430,6 +452,90 @@ export declare function resolveMajor(catalog: Catalog, ref: string, props: unkno
 
 ### dist/catalog.d.ts#validate
 export declare function validate(catalog: Catalog, id: string, props: unknown, rows?: unknown, shapes?: readonly Shape[]): CatalogProblem[];
+
+### dist/chart.d.ts#BarsChoice
+export interface BarsChoice {
+    readonly kind: "bars";
+    readonly shape: "categories";
+    readonly x: string;
+    readonly y: string;
+}
+
+### dist/chart.d.ts#CHART_FORMAT
+export declare const CHART_FORMAT = "chart/1";
+
+### dist/chart.d.ts#CHOICE_VIEWERS
+export declare const CHOICE_VIEWERS: ChoiceViewers;
+
+### dist/chart.d.ts#ChartCheckOptions
+export interface ChartCheckOptions {
+    readonly shapes?: readonly Shape[];
+    readonly catalog?: Catalog;
+}
+
+### dist/chart.d.ts#ChartChoice
+export type ChartChoice = BarsChoice | LineChoice;
+
+### dist/chart.d.ts#ChartDoc
+export interface ChartDoc {
+    readonly format: typeof CHART_FORMAT;
+    readonly title: string;
+    readonly bind: Binding;
+    readonly compute?: readonly FormulaColumn[];
+    readonly view: ChartView;
+    readonly limits?: readonly ChartLimit[];
+}
+
+### dist/chart.d.ts#ChartLimit
+export interface ChartLimit {
+    readonly value: number;
+    readonly label: string;
+}
+
+### dist/chart.d.ts#ChartView
+export interface ChartView {
+    readonly viewer: string;
+    readonly options?: Fields;
+}
+
+### dist/chart.d.ts#ChoiceOptions
+export interface ChoiceOptions {
+    readonly title?: string;
+    readonly viewers?: ChoiceViewers;
+}
+
+### dist/chart.d.ts#ChoiceViewers
+export type ChoiceViewers = Readonly<Record<ChartChoice["kind"], string>>;
+
+### dist/chart.d.ts#FormulaColumn
+export interface FormulaColumn {
+    readonly name: string;
+    readonly program: Fields;
+}
+
+### dist/chart.d.ts#LineChoice
+export interface LineChoice {
+    readonly kind: "line";
+    readonly shape: "time-series";
+    readonly x: string;
+    readonly y: string;
+    readonly series?: string;
+}
+
+### dist/chart.d.ts#chartOfChoice
+export declare function chartOfChoice(choice: unknown, source: Source, options?: ChoiceOptions): Result<ChartDoc, DecodeError>;
+
+### dist/chart.d.ts#checkChart
+export declare function checkChart(definition: unknown, options?: ChartCheckOptions): Result<ChartDoc, DecodeError>;
+
+### dist/chart.d.ts#checkChoice
+export declare function checkChoice(choice: unknown): Result<ChartChoice, DecodeError>;
+
+### dist/chart.d.ts#choiceOfChart
+export declare function choiceOfChart(doc: ChartDoc, options?: ChoiceOptions): Result<ChartChoice, DecodeError>;
+
+### dist/chart.d.ts#proposeCharts
+export declare function proposeCharts(source: Source, fields: readonly SourceField[], catalog: Catalog, shapes?: readonly Shape[]): ChartDoc[];
 
 ### dist/dispatch.d.ts#DispatchConfig
 export interface DispatchConfig<Output> {
