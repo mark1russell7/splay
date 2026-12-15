@@ -9,7 +9,8 @@
  */
 
 import { err, ok, type Result } from "@mark1russell7/optional";
-import { decodeFields, fieldOf, isPlainObject, isRecord, kindOf, pathText, type DecodeError, type Decoder, type Fields, type Path } from "@mark1russell7/optional/read";
+import { fieldOf, isPlainObject, isRecord, kindOf, pathText, type DecodeError, type Fields, type Path } from "@mark1russell7/optional/read";
+import { isName, refuseOthers } from "./fields.js";
 import { SAFE_FIELD_NAME, UNSAFE_NAMES_TEXT, isUnsafeName, unsafeNameOf } from "./names.js";
 import { SHAPES, checkShape, shapeById, type FieldKind, type FieldRole, type Shape, type ShapeData, type ShapeField, type ShapePart } from "./shapes.js";
 
@@ -143,19 +144,6 @@ export interface BindOptions extends ArgValues {
 
 const fail = (path: Path, expected: string, value: unknown): Result<never, DecodeError> => err({ path, expected, found: kindOf(value) });
 const bindFail = (stage: BindStage, path: Path, expected: string, value: unknown): Result<never, BindError> => err({ stage, path, expected, found: kindOf(value) });
-const isName = (value: unknown): value is string => typeof value === "string" && value.trim() !== "";
-
-const anyValue: Decoder<unknown> = (value) => ok(value);
-
-/**
- * This function refuses the first own field of a record that `keys` does not name. The refusal is the one of
- * `decodeFields`, with the path below `at`.
- */
-function refuseOthers(record: Fields, keys: readonly string[], at: Path): Result<unknown, DecodeError> {
-  const checked = decodeFields(Object.fromEntries(keys.map((key) => [key, anyValue])), { unknown: "refuse" })(record);
-  return checked.tag === "err" ? err({ ...checked.error, path: [...at, ...checked.error.path] }) : checked;
-}
-
 const REFERENCE = "reference { $state: name } or { $event: name }";
 
 /**

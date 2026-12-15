@@ -20,5 +20,7 @@ site/dist/
 dist/shapes.*
 dist/bind.*
 dist/catalog.*
+dist/chart.*
 # The build output of a module of these entries
 dist/names.*
+dist/fields.*

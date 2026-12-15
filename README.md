@@ -57,6 +57,7 @@ Splay is a framework-agnostic rendering engine that uses **type-driven dispatch*
 - **Async Resolution**: Handle dynamic/async values with `resolve()`
 - **Data Shapes**: The entry `/shapes` names the kinds of chart data, checks data against them, and finds the viewers that accept a shape
 - **Bindings**: The entry `/bind` maps a source of rows to a shape with data, checks the rows, and follows a live source
+- **Chart documents**: The entry `/chart` holds a chart as data: a title, a binding, formula columns, a viewer and limit lines
 
 ## Architecture
 
@@ -603,6 +604,41 @@ resolveMajor([timeline], "timeline@1", { title: "Plan" }); // the module and the
 **An older major:** A block names `id@major`. The major of the record uses the module of the record. An older major in `majors` uses its kept module, with its props schema. Else a migration of that major changes a copy of the props. Its steps are `add`, `remove` and `move` of JSON Patch. Else the result is a problem.
 
 The entry `/catalog` uses the entry `/schema` of `@mark1russell7/optional` for each JSON Schema. It has no JSON Schema code of its own.
+
+### 10. Chart Documents
+
+The entry `@mark1russell7/splay/chart` holds a chart as data, in the format `chart/1`. A chart of a table and a chart of a page are the same kind of document. The entry draws nothing and runs no formula.
+
+```ts
+import { chartOfChoice, checkChart, choiceOfChart, proposeCharts, type ChartDoc } from "@mark1russell7/splay/chart";
+
+const chart: ChartDoc = {
+  format: "chart/1",
+  title: "Cost by day",
+  bind: { source: { kind: "query", name: "costs" }, shape: "time-series", map: { points: { fields: { time: "day", value: "cost per run" } } } },
+  compute: [{ name: "cost per run", program: { tag: "app", op: "divide", args: [{ tag: "ref", path: ["cost"] }, { tag: "ref", path: ["runs"] }] } }],
+  view: { viewer: "chart.line", options: { unit: "USD" } },
+  limits: [{ value: 100, label: "Budget" }],
+};
+
+const checked = checkChart(chart, { catalog });
+// With an error, checked.error.path names the first bad field, for example ["view", "options", "unit"].
+```
+
+**The fields:**
+
+- `bind` is a binding of the entry `/bind`. `checkBinding` checks it.
+- `compute` holds the formula columns. Each column has a name and a program as JSON data, for example a Vex program. The host runs the program on each source row. A field of the binding can name the column.
+- `view` names the viewer, a component of the catalog, and its options. With a catalog, `checkChart` checks that the viewer accepts the shape of the binding, and that its JSON Schema accepts the options.
+- `limits` holds the limit lines. Each line has a finite value and a label. An alert can use the same value.
+
+**The check:** `checkChart` gives a `Result`. The error names the path of the first bad field, as the entry `/read` of `@mark1russell7/optional` does.
+
+**The proposals:** `proposeCharts(source, fields, catalog)` gives a chart for each binding of `proposeBindings` and each chart viewer of the catalog that accepts its shape. Each proposal passes `checkChart`.
+
+**The older choices:** `chartOfChoice(choice, source)` changes an older chart choice into a chart document. A choice is plain JSON: `kind` (`bars` or `line`), `shape`, `x`, `y` and `series`. `choiceOfChart` gives the same choice back, so the change keeps each value.
+
+The entry `/chart` uses `@mark1russell7/optional`, as the entry `/bind` does. It does no I/O.
 
 ## API Reference
 
