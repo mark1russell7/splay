@@ -101,11 +101,24 @@ Migration: dist/catalog.d.ts#Migration
 MigrationStep: dist/catalog.d.ts#MigrationStep
 Misfit: dist/catalog.d.ts#Misfit
 ModuleAddress: dist/catalog.d.ts#ModuleAddress
+type Mount: dist/mount.d.ts#Mount
+type MountAttributes: dist/mount.d.ts#MountAttributes
+type MountCounter: dist/mount.d.ts#MountCounter
+type MountHistogram: dist/mount.d.ts#MountHistogram
+type MountInput: dist/mount.d.ts#MountInput
+type MountLogger: dist/mount.d.ts#MountLogger
+type MountMeter: dist/mount.d.ts#MountMeter
+type MountMetricOptions: dist/mount.d.ts#MountMetricOptions
+type MountSpan: dist/mount.d.ts#MountSpan
+type MountTelemetry: dist/mount.d.ts#MountTelemetry
+type MountTracer: dist/mount.d.ts#MountTracer
+type Mounted: dist/mount.d.ts#Mounted
 OlderMajor: dist/catalog.d.ts#OlderMajor
 RankQuery: dist/catalog.d.ts#RankQuery
 Ranked: dist/catalog.d.ts#Ranked
 ResolvedBlock: dist/catalog.d.ts#ResolvedBlock
 SHAPE_SCORE: dist/catalog.d.ts#SHAPE_SCORE
+TextFunction: dist/catalog.d.ts#TextFunction
 VIEW_KINDS: dist/catalog.d.ts#VIEW_KINDS
 ViewKind: dist/catalog.d.ts#ViewKind
 checkCatalog: dist/catalog.d.ts#checkCatalog
@@ -116,6 +129,7 @@ list: dist/catalog.d.ts#list
 rank: dist/catalog.d.ts#rank
 resolveMajor: dist/catalog.d.ts#resolveMajor
 validate: dist/catalog.d.ts#validate
+wordsOf: dist/catalog.d.ts#wordsOf
 
 ## ./chart (dist/chart.d.ts): names
 
@@ -347,6 +361,7 @@ export interface ComponentRecord {
     readonly props: JsonSchema;
     readonly actions: readonly ActionOut[];
     readonly module: ModuleAddress;
+    readonly text?: ModuleAddress;
     readonly fits: readonly Fit[];
     readonly reply?: {
         readonly field: string;
@@ -446,6 +461,9 @@ export interface ResolvedBlock {
 ### dist/catalog.d.ts#SHAPE_SCORE
 export declare const SHAPE_SCORE: number;
 
+### dist/catalog.d.ts#TextFunction
+export type TextFunction<Props = unknown, Rows = unknown> = (props: Props | null | undefined, rows: Rows | null | undefined) => readonly string[];
+
 ### dist/catalog.d.ts#VIEW_KINDS
 export declare const VIEW_KINDS: readonly ViewKind[];
 
@@ -475,6 +493,9 @@ export declare function resolveMajor(catalog: Catalog, ref: string, props: unkno
 
 ### dist/catalog.d.ts#validate
 export declare function validate(catalog: Catalog, id: string, props: unknown, rows?: unknown, shapes?: readonly Shape[]): CatalogProblem[];
+
+### dist/catalog.d.ts#wordsOf
+export declare function wordsOf(record: ComponentRecord, load: (href: string) => Promise<unknown>, props: unknown, rows?: unknown): Promise<Result<readonly string[], readonly CatalogProblem[]>>;
 
 ### dist/chart.d.ts#BarsChoice
 export interface BarsChoice {
@@ -590,6 +611,82 @@ export declare function splitLayout(container: Size, ratio?: number): {
     left: Size;
     right: Size;
 };
+
+### dist/mount.d.ts#Mount
+export type Mount<Props = unknown, Rows = unknown, El = unknown> = (el: El, input: MountInput<Props, Rows>) => Mounted<Props, Rows>;
+
+### dist/mount.d.ts#MountAttributes
+export type MountAttributes = Readonly<Record<string, string | number>>;
+
+### dist/mount.d.ts#MountCounter
+export interface MountCounter {
+    add(value: number, attributes?: MountAttributes): void;
+}
+
+### dist/mount.d.ts#MountHistogram
+export interface MountHistogram {
+    record(value: number, attributes?: MountAttributes): void;
+}
+
+### dist/mount.d.ts#MountInput
+export interface MountInput<Props = unknown, Rows = unknown> {
+    readonly props?: Props | null | undefined;
+    readonly rows?: Rows | null | undefined;
+    readonly emit: (event: string, payload?: unknown) => void;
+    readonly theme: "light" | "dark";
+    readonly logger?: MountLogger | undefined;
+    readonly telemetry?: MountTelemetry | undefined;
+}
+
+### dist/mount.d.ts#MountLogger
+export interface MountLogger {
+    warn(message: string, attributes: Readonly<Record<string, string>>): void;
+}
+
+### dist/mount.d.ts#MountMeter
+export interface MountMeter {
+    createCounter(name: string, options?: MountMetricOptions): MountCounter;
+    createHistogram(name: string, options?: MountMetricOptions): MountHistogram;
+}
+
+### dist/mount.d.ts#MountMetricOptions
+export interface MountMetricOptions {
+    readonly unit?: string;
+    readonly description?: string;
+    readonly advice?: {
+        readonly explicitBucketBoundaries?: number[];
+    };
+}
+
+### dist/mount.d.ts#MountSpan
+export interface MountSpan {
+    setAttributes(attributes: MountAttributes): unknown;
+    setStatus(status: {
+        readonly code: number;
+        readonly message?: string;
+    }): unknown;
+    recordException(exception: Error | string): unknown;
+    end(): void;
+}
+
+### dist/mount.d.ts#MountTelemetry
+export interface MountTelemetry {
+    readonly tracer?: MountTracer | undefined;
+    readonly meter?: MountMeter | undefined;
+}
+
+### dist/mount.d.ts#MountTracer
+export interface MountTracer {
+    startSpan(name: string, options?: {
+        readonly attributes?: MountAttributes;
+    }): MountSpan;
+}
+
+### dist/mount.d.ts#Mounted
+export interface Mounted<Props = unknown, Rows = unknown> {
+    update(rows: Rows | null | undefined, props?: Props | null): void;
+    destroy(): void;
+}
 
 ### dist/path.d.ts#arrayPath
 export declare function arrayPath(parent: string, index: number): string;

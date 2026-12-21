@@ -1,10 +1,11 @@
 /**
  * The catalog of view components: a list of component records, as data. Pages and replies pick a component from it.
  * A record names its data shapes, the JSON Schema of its props, its events, its module and its fit words. A record
- * holds no function: the module address names the live component.
+ * holds no function: the module address names the live component. The type `Mount` is the contract of that component.
  *
  * `checkRecord` and `checkCatalog` check records. `list`, `describe`, `rank` and `validate` read a catalog.
- * `resolveMajor` applies the rule of an older major. The functions do no I/O.
+ * `resolveMajor` applies the rule of an older major. These functions do no I/O. `wordsOf` gives the words of a
+ * component for a search. Its only I/O is the load function of the host.
  *
  * This entry has one dependency, `@mark1russell7/optional`. Its entry `/schema` checks each JSON Schema. The root entry
  * keeps no dependency.
@@ -17,6 +18,20 @@ import { isUnsafeName } from "./names.js";
 import { SHAPES, checkShape, shapeById, shapeErrorText, type Shape } from "./shapes.js";
 
 export type { JsonSchema } from "@mark1russell7/optional/schema";
+export type {
+  Mount,
+  MountAttributes,
+  MountCounter,
+  MountHistogram,
+  MountInput,
+  MountLogger,
+  MountMeter,
+  MountMetricOptions,
+  MountSpan,
+  MountTelemetry,
+  MountTracer,
+  Mounted,
+} from "./mount.js";
 
 /** The kind of a view. It tells the readers of the catalog how the component shows its data. */
 export type ViewKind = "chart" | "table" | "diagram" | "cards" | "sequence" | "figures" | "text" | "frame";
@@ -51,6 +66,12 @@ export interface ModuleAddress {
   /** The name of the export of the module. */
   readonly export: string;
 }
+
+/**
+ * The function of the field `text` of a record: it gives the words of a component for a search. It is pure, and it
+ * needs no DOM, so a host can start it in Node.js with no browser.
+ */
+export type TextFunction<Props = unknown, Rows = unknown> = (props: Props | null | undefined, rows: Rows | null | undefined) => readonly string[];
 
 /** A list of fit words and its weight. A list matches a question when the question has one of its words. */
 export interface Fit {
@@ -129,6 +150,8 @@ export interface ComponentRecord {
   readonly actions: readonly ActionOut[];
   /** The live component. */
   readonly module: ModuleAddress;
+  /** The address of the `TextFunction` of the component. A record with no such field gives no words. */
+  readonly text?: ModuleAddress;
   /** The fit words and their weights. */
   readonly fits: readonly Fit[];
   /** The field and the step of a reply. Only a record with the place `reply` has it. */
@@ -179,6 +202,7 @@ const RECORD_KEYS: ReadonlySet<string> = new Set([
   "props",
   "actions",
   "module",
+  "text",
   "fits",
   "reply",
   "preview",
@@ -371,6 +395,8 @@ function checkFields(record: Fields, shapes: readonly Shape[], out: CatalogProbl
   });
 
   checkModule(own(record, "module"), ["module"], out);
+  const text = own(record, "text");
+  if (text !== undefined) checkModule(text, ["text"], out);
 
   checkList(own(record, "fits"), ["fits"], "a list of fit word lists", out, (fit, at) => {
     if (!isPlainObject(fit)) {
@@ -796,4 +822,54 @@ export function resolveMajor(catalog: Catalog, ref: string, props: unknown): Res
     return ok({ record, major, via: "migrated", module: record.module, schema: record.props, props: migrated });
   }
   return err([problem([], `the catalog keeps no module and no migration for major ${major} of ${id}`)]);
+}
+
+/** This function gives the text of a thrown value. It never throws. */
+function thrownText(error: unknown): string {
+  try {
+    return error instanceof Error ? error.message : String(error);
+  } catch {
+    return "a value with no text";
+  }
+}
+
+/**
+ * This function gives the words of a component for a search. It loads the module of the field `text` of the record,
+ * and it starts the export on the props and the rows. A record with no field `text` gives an empty list, and no load.
+ *
+ * The function does not throw, and the promise does not reject. A failed load, an absent export, a function that
+ * throws and a result that is not a list of texts each give a problem. The pointer names the field of the record.
+ * The function does not check the props and the rows: call `validate` before it.
+ *
+ * @param record - The record of the component.
+ * @param load - The function of the host that gives the module of an `href`, for example with `import()`.
+ * @param props - The props of the block.
+ * @param rows - The rows of the block.
+ */
+export async function wordsOf(
+  record: ComponentRecord,
+  load: (href: string) => Promise<unknown>,
+  props: unknown,
+  rows?: unknown,
+): Promise<Result<readonly string[], readonly CatalogProblem[]>> {
+  const address = record.text;
+  if (address === undefined) return ok([]);
+  const fail = (field: "href" | "export", words: string): Result<readonly string[], readonly CatalogProblem[]> => err([problem(["text", field], words)]);
+  let module: unknown;
+  try {
+    module = await load(address.href);
+  } catch (error) {
+    return fail("href", `the module ${address.href} did not load: ${thrownText(error)}`);
+  }
+  try {
+    const run = typeof module === "object" && module !== null && Object.hasOwn(module, address.export) ? (module as Fields)[address.export] : undefined;
+    if (typeof run !== "function") return fail("export", `the module ${address.href} has no function ${address.export}`);
+    const words: unknown = (run as TextFunction)(props, rows);
+    // A copy of the list: a hole of a sparse list becomes `undefined`, which is not a text.
+    const list: unknown[] = Array.isArray(words) ? Array.from(words as readonly unknown[]) : [undefined];
+    if (!list.every((word) => typeof word === "string")) return fail("export", `the function ${address.export} did not give a list of texts`);
+    return ok(list);
+  } catch (error) {
+    return fail("export", `the function ${address.export} failed: ${thrownText(error)}`);
+  }
 }
