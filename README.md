@@ -485,6 +485,15 @@ if (bound.tag === "err") bindErrorText(bound.error); // '$.points[1].value (sour
 proposeBindings([{ name: "day", kind: "time", role: "time" }, { name: "cost", kind: "number", role: "measure" }])[0]?.map;
 // { points: { fields: { time: "day", value: "cost" } } }
 
+// A list with the hint "many" gets no shape of one row. A schema with two lists fills a shape with two parts.
+proposeBindings({
+  lists: [
+    { from: "nodes", rows: "many", fields: [{ name: "id", kind: "text", role: "id" }] },
+    { from: "edges", rows: "many", fields: [{ name: "from", kind: "text", role: "ref" }, { name: "to", kind: "text", role: "ref" }] },
+  ],
+}).find((p) => p.shape === "graph")?.map;
+// { nodes: { from: "nodes", fields: { id: "id" } }, edges: { from: "edges", fields: { source: "from", target: "to" } } }
+
 // The host gives one adapter for each kind of source. bindLive follows the source, and gives each change.
 const adapters: SourceAdapters = {
   collection: {
@@ -515,7 +524,7 @@ stop();
 | `checkBinding(definition, shapes?)` | It checks a binding document. The error names the path of the first bad field |
 | `bindRows(binding, output, options?)` | It finds the rows of each part, runs the steps, maps each row and checks the data against the shape |
 | `bindErrorText(error)` | It gives the text of a bind error for a person |
-| `proposeBindings(fields, shapes?)` | It gives the bindings that the fields of a source can fill, with a score. The best fit comes first |
+| `proposeBindings(source, shapes?)` | It gives the bindings that the lists of a source can fill, with a score. The best fit comes first |
 | `resolveArgs(args, values?)` | It gives the arguments of a source with the value of each reference |
 | `bindOnce(binding, adapters, options?)` | It reads the source one time through the adapter of its kind, then does `bindRows` |
 | `bindLive(binding, adapters, options, onResult)` | It follows the source, and calls `onResult` for each output. It gives the function that stops the follow |
@@ -523,6 +532,8 @@ stop();
 **The source:** The entry names no kind of source. The host writes one adapter for each kind that it has, for example a collection, a saved query or a topic of events. An adapter has a `read`, and a `subscribe` when the source is live. An argument holds no expression: a reference reads one field of the page state or of the event.
 
 **The map:** The name of a source field is one key of a row. A dot does not split it. A record in the place of an array is one row, so a source can give one record by its id.
+
+**The proposals:** The source of `proposeBindings` is the fields of one list of rows, one list `{ from?, rows?, fields }`, or a schema `{ lists }`. The hint `rows` is `one` or `many`. A list of many rows fills no part of one row, for example the shape `text`. Each part of a proposal takes a different list, so a schema with a list of nodes and a list of edges gives a `graph`.
 
 **The steps:** A step is a program as data, for example a filter. The entry has no program language: the option `runStep` of the host runs each step. A step runs on the source rows of its part before the map, so its program reads the fields of the source. `bindRows` cuts the rows of a step to its `limit`, and `cuts` of the result names each cut.
 

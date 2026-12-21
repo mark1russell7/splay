@@ -394,17 +394,60 @@ export interface SourceField {
   readonly optional?: boolean;
 }
 
+/** A hint of the count of the rows of a list: `one` row, or `many` rows (two or more). */
+export type RowCount = "one" | "many";
+
+/** A list of rows of a source, for `proposeBindings`: the key of the rows, a hint of their count and their fields. */
+export interface SourceList {
+  /**
+   * The key of the rows in the output of the source. With no `from`, the output is the rows. A proposal puts it in the
+   * map of the part. A list whose `from` is not a text with a character other than a space gives no proposal.
+   */
+  readonly from?: string;
+  /**
+   * A hint of the count of the rows. With `one`, the list fills only a part that accepts one row. With `many`, the list
+   * fills only a part that accepts two rows or more. With no hint, the list fills a part of each count.
+   */
+  readonly rows?: RowCount;
+  /** The fields of each row. */
+  readonly fields: readonly SourceField[];
+}
+
+/** The schema of a source, for `proposeBindings`: the lists of rows in its output. */
+export interface SourceSchema {
+  /** The lists. Two parts of one proposal take two lists with a different `from`. */
+  readonly lists: readonly SourceList[];
+}
+
+/**
+ * The description of a source that `proposeBindings` reads: the fields of one list of rows, one list, or a schema with
+ * one or more lists.
+ */
+export type SourceDescription = readonly SourceField[] | SourceList | SourceSchema;
+
 /** A proposal of `proposeBindings`: a shape that the fields of a source can fill, and the map that fills it. */
 export interface BindingProposal {
   /** The id of the shape. */
   readonly shape: string;
-  /** The name of the part that the map fills. */
+  /** The name of the first required part that the map fills. */
   readonly part: string;
-  /** The fit of the map. A field with the same name counts 4, with the same role 2 and with the same kind 1. */
+  /**
+   * The fit of the map. A field with the same name counts 4, with the same role 2 and with the same kind 1. The fit of
+   * a map of two parts or more is the sum of the fits of its parts.
+   */
   readonly score: number;
   /** The map of a binding of the shape. A binding is this map with the shape and a source. */
   readonly map: Readonly<Record<string, PartMap>>;
-  /** For each field of the part, the names of the source fields that fit, the best first. */
+  /** For each field of the part `part`, the names of the source fields that fit, the best first. */
+  readonly choices: Readonly<Record<string, readonly string[]>>;
+  /** For each part of the map, the choices of each field of the part, as in `choices`. */
+  readonly partChoices: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
+}
+
+/** The proposal of one part from one list: its fit, the source field of each filled field and the choices. */
+interface PartProposal {
+  readonly score: number;
+  readonly fields: Readonly<Record<string, string>>;
   readonly choices: Readonly<Record<string, readonly string[]>>;
 }
 
@@ -419,8 +462,15 @@ function kindFits(s: SourceField, kind: FieldKind): boolean {
 const fits = (s: SourceField, f: ShapeField): boolean => (f.optional === true || s.optional !== true) && kindFits(s, f.kind);
 const pairScore = (s: SourceField, f: ShapeField): number => (s.name === f.name ? 4 : 0) + (s.role === f.role ? 2 : 0) + (s.kind === f.kind ? 1 : 0);
 
+/** This function tells if a part accepts the count of rows of a hint. With no hint, each count fits. */
+function rowsFit(count: RowCount | undefined, part: ShapePart): boolean {
+  if (count === undefined) return true;
+  const max = part.maxRows ?? Number.POSITIVE_INFINITY;
+  return count === "one" ? (part.minRows ?? 0) <= 1 && max >= 1 : max >= 2;
+}
+
 /** This function gives the proposal of one part, or `undefined` when the source fields cannot fill each required field. */
-function proposePart(shape: Shape, part: ShapePart, fields: readonly SourceField[]): BindingProposal | undefined {
+function proposePart(part: ShapePart, fields: readonly SourceField[]): PartProposal | undefined {
   const holder = new Map<SourceField, ShapeField>();
   const taken = new Map<string, SourceField>();
   const give = (f: ShapeField, s: SourceField): void => {
@@ -472,10 +522,8 @@ function proposePart(shape: Shape, part: ShapePart, fields: readonly SourceField
 
   const filled = part.fields.filter((f) => taken.has(f.name));
   return {
-    shape: shape.id,
-    part: part.name,
     score: filled.reduce((sum, f) => sum + pairScore(taken.get(f.name)!, f), 0),
-    map: { [part.name]: { fields: Object.fromEntries(filled.map((f) => [f.name, taken.get(f.name)!.name])) } },
+    fields: Object.fromEntries(filled.map((f) => [f.name, taken.get(f.name)!.name])),
     choices: Object.fromEntries(
       part.fields.map((f) => [
         f.name,
@@ -489,10 +537,66 @@ function proposePart(shape: Shape, part: ShapePart, fields: readonly SourceField
   };
 }
 
+/** The list that fills one part of a proposal, and the proposal of the part from that list. */
+interface PartPick {
+  readonly part: ShapePart;
+  readonly list: SourceList;
+  readonly proposal: PartProposal;
+}
+
 /**
- * This function proposes the bindings that are possible for a source, from the fields of its rows. It gives each shape
- * with one required part whose required fields the source fields can fill, with the map and the other choices of each
- * field. The best fit comes first, and shapes with the same fit keep the order of `shapes`.
+ * This function gives the proposal of one shape, or `undefined`. Each required part takes a list, and an optional part
+ * takes a list only when its fit is above 0. Two parts take two lists with a different `from`. The function gives the
+ * map with the highest fit. Of two maps with the same fit, it gives the one with the earlier lists.
+ */
+function proposeShape(shape: Shape, lists: readonly SourceList[]): BindingProposal | undefined {
+  if (shape.parts.every((part) => part.optional) || unsafeNameOf(shape) !== undefined) return undefined;
+  const byPart = shape.parts.map((part) => lists.map((list) => (rowsFit(list.rows, part) ? proposePart(part, list.fields) : undefined)));
+  let best: { readonly score: number; readonly picks: readonly PartPick[] } | undefined;
+  const picks: PartPick[] = [];
+  const search = (at: number, score: number): void => {
+    if (at === shape.parts.length) {
+      if (best === undefined || score > best.score) best = { score, picks: [...picks] };
+      return;
+    }
+    const part = shape.parts[at]!;
+    if (part.optional) search(at + 1, score);
+    lists.forEach((list, index) => {
+      const proposal = byPart[at]![index];
+      if (proposal === undefined || picks.some((pick) => pick.list.from === list.from)) return;
+      picks.push({ part, list, proposal });
+      search(at + 1, score + proposal.score);
+      picks.pop();
+    });
+  };
+  search(0, 0);
+  if (best === undefined) return undefined;
+  const found: { readonly score: number; readonly picks: readonly PartPick[] } = best;
+  const first = found.picks.find((pick) => !pick.part.optional)!;
+  return {
+    shape: shape.id,
+    part: first.part.name,
+    score: found.score,
+    // `unsafeNameOf` refused each unsafe name of a part, so each key of the map is a safe key.
+    map: Object.fromEntries(found.picks.map(({ part, list, proposal }) => [part.name, list.from === undefined ? { fields: proposal.fields } : { from: list.from, fields: proposal.fields }])),
+    choices: first.proposal.choices,
+    partChoices: Object.fromEntries(found.picks.map(({ part, proposal }) => [part.name, proposal.choices])),
+  };
+}
+
+/** This function gives the lists of a description of a source. It leaves out a list with a bad `from`. */
+function listsOf(source: SourceDescription): readonly SourceList[] {
+  const lists: readonly SourceList[] = isFieldList(source) ? [{ fields: source }] : "lists" in source ? source.lists : [source];
+  return lists.filter((list) => list.from === undefined || isName(list.from));
+}
+
+const isFieldList = (source: SourceDescription): source is readonly SourceField[] => Array.isArray(source);
+
+/**
+ * This function proposes the bindings that are possible for a source, from the fields of its rows. The source is the
+ * fields of one list of rows, one list (`SourceList`) or a schema with more lists (`SourceSchema`). The function gives
+ * each shape whose required parts the lists can fill, with the map and the other choices of each field. The best fit
+ * comes first, and shapes with the same fit keep the order of `shapes`.
  *
  * - A source field fits a field of a shape of the same kind. A text or a number also fits a `key`. A number with the
  *   role `time` also fits a `time`.
@@ -500,16 +604,19 @@ function proposePart(shape: Shape, part: ShapePart, fields: readonly SourceField
  * - An optional field of a shape gets a source field only by its name, or by its role when no other field of the part
  *   has that role.
  * - The function finds a map when one is possible: a required field can take the source field of another field.
- * - A shape with two required parts needs two lists of rows, so the function does not propose it.
+ * - A list with the hint `one` fills only a part that accepts one row. A list with the hint `many` fills only a part
+ *   that accepts two rows or more.
+ * - Each part takes a different list. A shape with two required parts needs two lists, for example the nodes and the
+ *   edges of a graph. An optional part takes a list when the fit of the part is above 0.
+ * - The function gives one proposal for each shape: the map with the highest fit.
  * - `checkBinding` refuses a shape with a part or a field of the name `__proto__`, `constructor` or `prototype`, so the
  *   function does not propose it.
  */
-export function proposeBindings(fields: readonly SourceField[], shapes: readonly Shape[] = SHAPES): BindingProposal[] {
+export function proposeBindings(source: SourceDescription, shapes: readonly Shape[] = SHAPES): BindingProposal[] {
+  const lists = listsOf(source);
   const proposals: (BindingProposal & { readonly at: number })[] = [];
   shapes.forEach((shape, at) => {
-    const required = shape.parts.filter((part) => !part.optional);
-    if (required.length !== 1 || unsafeNameOf(shape) !== undefined) return;
-    const proposal = proposePart(shape, required[0]!, fields);
+    const proposal = proposeShape(shape, lists);
     if (proposal !== undefined) proposals.push({ ...proposal, at });
   });
   return proposals.sort((a, b) => b.score - a.score || a.at - b.at).map(({ at: _at, ...proposal }) => proposal);
