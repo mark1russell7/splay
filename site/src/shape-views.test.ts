@@ -73,6 +73,21 @@ describe("the shapes demo", () => {
     expect(esc(`<a href="x">'&`)).toBe("&lt;a href=&quot;x&quot;&gt;&#39;&amp;");
   });
 
+  it("shows the text tables of each document, and escapes the text of a page", () => {
+    const captions = (id: string, data: unknown): string[] => {
+      const shape = shapeById(id)!;
+      const result = checkShape(shape, data);
+      if (result.tag === "err") throw new Error(`the data of ${id} does not pass`);
+      const html = SHAPE_VIEWS.find((v) => v.id === "table")!.render(result.value, 480, shape);
+      expect(html).not.toContain("<script");
+      return [...html.matchAll(/<caption>(.*?)<\/caption>/g)].map((m) => m[1]!);
+    };
+    expect(captions("board", SHAPE_SAMPLES["board"])).toEqual(["Shapes (4)"]);
+    expect(captions("room", SHAPE_SAMPLES["room"])).toEqual(["Objects (1)", "Walls (4)", "Openings (2)"]);
+    expect(captions("geo-map", SHAPE_SAMPLES["geo-map"])).toEqual(["Features (2)", "Sources (2)"]);
+    expect(captions("page", { pages: [{ title: "<script>", text: "<script>alert(1)</script>" }] })).toEqual(["Page (1)"]);
+  });
+
   it("shows a time of the table as an ISO text", () => {
     const shape = shapeById("lanes")!;
     const result = checkShape(shape, { spans: [{ lane: "a", start: "2026-12-01T09:00:00Z", end: "2026-12-01T09:30:00Z" }] });
