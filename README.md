@@ -587,7 +587,8 @@ resolveMajor([timeline], "timeline@1", { title: "Plan" }); // the module and the
 | `accepts` | The shapes of the registry of `/shapes`. `min` and `max` limit the rows of the first part. An empty list takes no data |
 | `props` | The JSON Schema (draft 2020-12) of the options of the view |
 | `actions` | The events that the component emits, each with the JSON Schema of its payload and one sentence |
-| `module` | `{ href, export }`. The `href` is a path under `/shared/` |
+| `module` | `{ href, export }`. The `href` is a path under `/shared/`. The export is a `Mount` |
+| `text?` | `{ href, export }` of a pure function that gives the words of the component for a search |
 | `fits` | Lists of fit words, each with a weight |
 | `reply?` | `{ field, step }`, only with the place `reply` |
 | `preview`, `tests` | One sample input, and the `fit` and `misfit` fixtures of the generic test |
@@ -605,6 +606,7 @@ resolveMajor([timeline], "timeline@1", { title: "Plan" }); // the module and the
 | `validate(catalog, id, props, rows?, shapes?)` | It checks the props and the rows, and gives each problem with its JSON Pointer |
 | `checkRecordTests(record, shapes?)` | It runs the `fit` and `misfit` fixtures of a record |
 | `resolveMajor(catalog, ref, props)` | It gives the module and the props for a block that names `id` or `id@major` |
+| `wordsOf(record, load, props, rows?)` | It loads the function of the field `text` and gives its words |
 
 **The record check:** The check refuses a function and each other value that JSON cannot hold. It also refuses an `href` outside `/shared/` and a shape that is not in the registry. A bad version and a bad props schema fail too. It refuses a field that version 1 does not have, for example `static`. The preview must pass `validate`.
 
@@ -613,6 +615,46 @@ resolveMajor([timeline], "timeline@1", { title: "Plan" }); // the module and the
 **The validation:** The props go through the JSON Schema of the record. The rows go through the check of each accepted shape and its counts. One shape that passes is enough. A problem names its field, for example `/props/slots` or `/rows/points/1/value`.
 
 **An older major:** A block names `id@major`. The major of the record uses the module of the record. An older major in `majors` uses its kept module, with its props schema. Else a migration of that major changes a copy of the props. Its steps are `add`, `remove` and `move` of JSON Patch. Else the result is a problem.
+
+**The mount contract:** The export that `module` names is a `Mount`. A host gives it an element and the input. The function draws at once, and it gives `update` and `destroy`. A mount with no `destroy` fails the type check.
+
+```typescript
+import type { Mount } from "@mark1russell7/splay/catalog";
+
+export const mount: Mount<{ title?: string }, { items: { title: string }[] }, HTMLElement> = (el, { props, rows, emit, theme }) => {
+  const list = el.appendChild(document.createElement("ul"));
+  list.style.colorScheme = theme;
+  list.addEventListener("click", () => emit("pick", { index: 0 }));
+  const show = (data: typeof rows, label: string | undefined): void => {
+    list.title = label ?? "";
+    list.replaceChildren(...(data?.items ?? []).map((item) => Object.assign(document.createElement("li"), { textContent: item.title })));
+  };
+  show(rows, props?.title);
+  return { update: (data, next) => show(data, next?.title), destroy: () => list.remove() };
+};
+```
+
+| Input | What the host gives |
+| --- | --- |
+| `props`, `rows` | The props of the block and the data of a shape |
+| `emit(event, payload)` | The function that gets the events of `actions` |
+| `theme` | `light` or `dark` |
+| `logger?` | A logger with `warn(message, attributes)` |
+| `telemetry?` | An OpenTelemetry `tracer` and `meter` |
+
+The third type parameter is the type of the element. The entry needs no DOM types, so the default is `unknown`, and a module that needs an element names it.
+
+The browser runtime of `@mark1russell7/render-page` has a different contract today: it gives a shadow root and `data`, and it takes `unmount`. A module of that runtime is not a `Mount`.
+
+**The words:** A record holds no function, so the field `text` names one. The function is a `TextFunction`: it takes the props and the rows and gives a list of texts. It needs no DOM, so a search can start it in Node.js. `wordsOf` takes the load function of the host. A record with no field `text` gives no words. A failed load or a bad result gives a problem, and the promise does not reject.
+
+```typescript
+import { wordsOf } from "@mark1russell7/splay/catalog";
+
+const searched: ComponentRecord = { ...timeline, text: { href: "/shared/components/timeline-words.js", export: "words" } };
+await wordsOf(searched, (href) => import(base + href), { title: "Plan" }, { items: [{ title: "Order" }] });
+// { tag: "ok", value: [...] }
+```
 
 The entry `/catalog` uses the entry `/schema` of `@mark1russell7/optional` for each JSON Schema. It has no JSON Schema code of its own.
 
@@ -963,7 +1005,8 @@ splay/
 │   ├── path.ts           # Path utilities (arrayPath, objectPath, pathDepth)
 │   ├── shapes.ts         # The entry /shapes (SHAPES, checkShape, viewersOf)
 │   ├── bind.ts           # The entry /bind (checkBinding, bindRows, proposeBindings, bindLive)
-│   ├── catalog.ts        # The entry /catalog (checkCatalog, list, describe, rank, validate)
+│   ├── catalog.ts        # The entry /catalog (checkCatalog, list, describe, rank, validate, wordsOf)
+│   ├── mount.ts          # The types of the mount contract, part of /catalog
 │   └── __tests__/        # Unit tests
 ├── dist/                 # Compiled output
 ├── package.json
