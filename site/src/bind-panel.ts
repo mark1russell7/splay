@@ -5,13 +5,13 @@
 import { byId, h } from "@mark1russell7/site-pages/chrome";
 import { bindErrorText, bindLive, proposeBindings, type Binding, type Bound, type SourceAdapters } from "@mark1russell7/splay/bind";
 import { shapeById, viewersOf } from "@mark1russell7/splay/shapes";
-import { RowList, VISITS, VISIT_FIELDS, VISIT_ROWS, badVisitRow, bindingOf, listAdapter, visitRow } from "./bind-demo.ts";
+import { RowList, VISITS, VISIT_FIELDS, VISIT_LIST, VISIT_ROWS, badVisitRow, bindingOf, drawWidth, listAdapter, visitRow } from "./bind-demo.ts";
 import { SHAPE_VIEWS } from "./shape-views.ts";
 
 export class BindPanel {
   private readonly list = new RowList(VISIT_ROWS);
   private readonly adapters: SourceAdapters = { list: listAdapter({ visits: this.list }) };
-  private readonly proposals = proposeBindings(VISIT_FIELDS);
+  private readonly proposals = proposeBindings(VISIT_LIST);
   private readonly json = byId<HTMLTextAreaElement>("bind-json");
   private readonly status = byId("bind-status");
   private readonly out = byId("bind-out");
@@ -90,8 +90,7 @@ export class BindPanel {
     const bound = this.bound;
     if (bound === undefined) return;
     this.width = this.out.clientWidth;
-    // A figure has a border of 1 px and a padding of 12 px at each side.
-    const width = Math.max(240, Math.min(640, (this.width || 506) - 26));
+    const width = drawWidth(this.width);
     this.out.dataset["shape"] = bound.shape.id;
     this.out.replaceChildren(
       ...viewersOf(SHAPE_VIEWS, bound.shape.id).map((view) => {

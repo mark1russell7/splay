@@ -13,7 +13,7 @@
 
 import { err, ok, type Result } from "@mark1russell7/optional";
 import { fieldOf, isPlainObject, isRecord, kindOf, type DecodeError, type Fields, type Path } from "@mark1russell7/optional/read";
-import { checkBinding, proposeBindings, type Binding, type PartMap, type Source, type SourceField } from "./bind.js";
+import { checkBinding, proposeBindings, type Binding, type PartMap, type Source, type SourceDescription } from "./bind.js";
 import { list, validate, type Catalog } from "./catalog.js";
 import { firstNonJson, isName, refuseOthers } from "./fields.js";
 import { SAFE_FIELD_NAME, isUnsafeName } from "./names.js";
@@ -209,7 +209,7 @@ function titleOf(shape: Shape, map: Readonly<Record<string, PartMap>>, source: S
 }
 
 /**
- * This function proposes the charts that fit a source, from the fields of its rows. Each binding of `proposeBindings`
+ * This function proposes the charts that fit a source, from the lists of its rows. Each binding of `proposeBindings`
  * gets one chart for each viewer of the catalog of the kind `chart` that accepts its shape. The best binding comes
  * first, and the viewers of one binding keep the order of the catalog. The title names the measures and the fields by
  * which they go, for example `cost by day and team`.
@@ -217,7 +217,7 @@ function titleOf(shape: Shape, map: Readonly<Record<string, PartMap>>, source: S
  * A chart has no options, no formula column and no limit. A viewer whose JSON Schema refuses empty options is not in
  * the result. Each chart passes `checkChart` with the same catalog and shapes.
  */
-export function proposeCharts(source: Source, fields: readonly SourceField[], catalog: Catalog, shapes: readonly Shape[] = SHAPES): ChartDoc[] {
+export function proposeCharts(source: Source, fields: SourceDescription, catalog: Catalog, shapes: readonly Shape[] = SHAPES): ChartDoc[] {
   const charts: ChartDoc[] = [];
   for (const proposal of proposeBindings(fields, shapes)) {
     const shape = shapeById(proposal.shape, shapes)!;

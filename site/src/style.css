@@ -1252,7 +1252,8 @@ main {
 .shape-tiles {
   display: grid;
   gap: 8px;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  /* A tile of 8rem gives two columns on a page of 360 px. */
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
 }
 
 .shape-tiles .tile {
@@ -1500,6 +1501,11 @@ main {
 
 .bind-draw > :last-child {
   margin-bottom: 0;
+}
+
+/* The panel draws each chart at the width of its figure, so a chart fills its figure also on a wide page. */
+.bind-draw .shape-svg {
+  max-width: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

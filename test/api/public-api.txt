@@ -64,11 +64,15 @@ Binding: dist/bind.d.ts#Binding
 BindingProposal: dist/bind.d.ts#BindingProposal
 Bound: dist/bind.d.ts#Bound
 PartMap: dist/bind.d.ts#PartMap
+RowCount: dist/bind.d.ts#RowCount
 Source: dist/bind.d.ts#Source
 SourceAdapter: dist/bind.d.ts#SourceAdapter
 SourceAdapters: dist/bind.d.ts#SourceAdapters
+SourceDescription: dist/bind.d.ts#SourceDescription
 SourceField: dist/bind.d.ts#SourceField
+SourceList: dist/bind.d.ts#SourceList
 SourceRequest: dist/bind.d.ts#SourceRequest
+SourceSchema: dist/bind.d.ts#SourceSchema
 Step: dist/bind.d.ts#Step
 StepContext: dist/bind.d.ts#StepContext
 StepCut: dist/bind.d.ts#StepCut
@@ -186,6 +190,7 @@ export interface BindingProposal {
     readonly score: number;
     readonly map: Readonly<Record<string, PartMap>>;
     readonly choices: Readonly<Record<string, readonly string[]>>;
+    readonly partChoices: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
 }
 
 ### dist/bind.d.ts#Bound
@@ -200,6 +205,9 @@ export interface PartMap {
     readonly from?: string;
     readonly fields: Readonly<Record<string, string>>;
 }
+
+### dist/bind.d.ts#RowCount
+export type RowCount = "one" | "many";
 
 ### dist/bind.d.ts#Source
 export interface Source {
@@ -217,6 +225,9 @@ export interface SourceAdapter {
 ### dist/bind.d.ts#SourceAdapters
 export type SourceAdapters = Readonly<Record<string, SourceAdapter>>;
 
+### dist/bind.d.ts#SourceDescription
+export type SourceDescription = readonly SourceField[] | SourceList | SourceSchema;
+
 ### dist/bind.d.ts#SourceField
 export interface SourceField {
     readonly name: string;
@@ -225,11 +236,23 @@ export interface SourceField {
     readonly optional?: boolean;
 }
 
+### dist/bind.d.ts#SourceList
+export interface SourceList {
+    readonly from?: string;
+    readonly rows?: RowCount;
+    readonly fields: readonly SourceField[];
+}
+
 ### dist/bind.d.ts#SourceRequest
 export interface SourceRequest {
     readonly kind: string;
     readonly name: string;
     readonly args: Fields;
+}
+
+### dist/bind.d.ts#SourceSchema
+export interface SourceSchema {
+    readonly lists: readonly SourceList[];
 }
 
 ### dist/bind.d.ts#Step
@@ -273,7 +296,7 @@ export declare function bindRows(binding: Binding, output: unknown, options?: Bi
 export declare function checkBinding(definition: unknown, shapes?: readonly Shape[]): Result<Binding, DecodeError>;
 
 ### dist/bind.d.ts#proposeBindings
-export declare function proposeBindings(fields: readonly SourceField[], shapes?: readonly Shape[]): BindingProposal[];
+export declare function proposeBindings(source: SourceDescription, shapes?: readonly Shape[]): BindingProposal[];
 
 ### dist/bind.d.ts#resolveArgs
 export declare function resolveArgs(args: Readonly<Record<string, Arg>> | undefined, values?: ArgValues): Result<Fields, DecodeError>;
@@ -535,7 +558,7 @@ export declare function checkChoice(choice: unknown): Result<ChartChoice, Decode
 export declare function choiceOfChart(doc: ChartDoc, options?: ChoiceOptions): Result<ChartChoice, DecodeError>;
 
 ### dist/chart.d.ts#proposeCharts
-export declare function proposeCharts(source: Source, fields: readonly SourceField[], catalog: Catalog, shapes?: readonly Shape[]): ChartDoc[];
+export declare function proposeCharts(source: Source, fields: SourceDescription, catalog: Catalog, shapes?: readonly Shape[]): ChartDoc[];
 
 ### dist/dispatch.d.ts#DispatchConfig
 export interface DispatchConfig<Output> {

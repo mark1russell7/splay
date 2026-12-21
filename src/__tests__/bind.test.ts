@@ -16,6 +16,7 @@ import {
   type Bound,
   type SourceAdapter,
   type SourceField,
+  type SourceList,
   type SourceRequest,
   type StepRunner,
 } from "../bind.js";
@@ -509,7 +510,7 @@ describe("proposeBindings", () => {
     // The field `value` has the name, so it comes before the field `amount`, which has only the role.
     expect(mapOf(named, "categories")).toEqual({ items: { fields: { name: "name", value: "value" } } });
     expect(shapesOf(named).slice(0, 4)).toEqual(["categories:10", "tree:10", "figures:10", "flow:9"]);
-    expect(proposeBindings(named)[0]).toEqual({ shape: "categories", part: "items", score: 10, map: { items: { fields: { name: "name", value: "value" } } }, choices: { name: ["name", "label"], value: ["value", "amount"] } });
+    expect(proposeBindings(named)[0]).toEqual({ shape: "categories", part: "items", score: 10, map: { items: { fields: { name: "name", value: "value" } } }, choices: { name: ["name", "label"], value: ["value", "amount"] }, partChoices: { items: { name: ["name", "label"], value: ["value", "amount"] } } });
   });
 
   it("gives an optional field of a shape only a field of its name or its role", () => {
@@ -613,6 +614,127 @@ describe("proposeBindings", () => {
   });
 });
 
+describe("proposeBindings: the hints of a list", () => {
+  const visits: readonly SourceField[] = [{ name: "day", kind: "time", role: "time" }, { name: "visits", kind: "number", role: "measure" }, { name: "weekday", kind: "text", role: "label" }];
+  const shapesOf = (source: Parameters<typeof proposeBindings>[0], shapes?: readonly Shape[]): string[] => proposeBindings(source, shapes).map((p) => p.shape);
+
+  it("does not propose a part of one row for a list of many rows", () => {
+    expect(shapesOf(visits)).toContain("text");
+    const many = shapesOf({ rows: "many", fields: visits });
+    expect(many).not.toContain("text");
+    expect(many).toEqual(shapesOf(visits).filter((shape) => shape !== "text"));
+  });
+
+  it("does not propose a part of two rows or more for a list of one row", () => {
+    const pairs: Shape = { id: "pairs", title: "Pairs", description: "A shape of a test.", parts: [{ name: "rows", description: "A row.", minRows: 2, fields: [{ name: "text", kind: "text", role: "label", description: "A field." }] }] };
+    const fields: SourceField[] = [{ name: "text", kind: "text" }];
+    expect(shapesOf(fields, [pairs, shapeById("text")!])).toEqual(["pairs", "text"]);
+    expect(shapesOf({ rows: "one", fields }, [pairs, shapeById("text")!])).toEqual(["text"]);
+    expect(shapesOf({ rows: "many", fields }, [pairs, shapeById("text")!])).toEqual(["pairs"]);
+  });
+
+  it("puts the key of the rows of the list into the map", () => {
+    const proposal = proposeBindings({ from: "rows", rows: "many", fields: visits })[0]!;
+    expect(proposal.map).toEqual({ points: { from: "rows", fields: { time: "day", value: "visits" } } });
+    const bound = bindRows({ source: { kind: "any", name: "any" }, shape: proposal.shape, map: proposal.map }, { rows: [{ day: 0, visits: 3 }] });
+    expect(boundOf(bound).data).toEqual({ points: [{ time: 0, value: 3 }] });
+  });
+
+  it("gives the same proposals for the fields of a list, the list and a schema of the list", () => {
+    const list: SourceList = { fields: visits };
+    expect(proposeBindings(list)).toEqual(proposeBindings(visits));
+    expect(proposeBindings({ lists: [list] })).toEqual(proposeBindings(visits));
+  });
+
+  it("gives no proposal from a list whose key is not a name", () => {
+    expect(proposeBindings({ from: " ", fields: visits })).toEqual([]);
+  });
+});
+
+describe("proposeBindings: a source with more than one list", () => {
+  const nodes: SourceList = { from: "nodes", rows: "many", fields: [{ name: "id", kind: "text", role: "id" }, { name: "name", kind: "text", role: "label" }] };
+  const edges: SourceList = { from: "edges", rows: "many", fields: [{ name: "from", kind: "text", role: "ref" }, { name: "to", kind: "text", role: "ref" }, { name: "calls", kind: "number", role: "measure" }] };
+
+  it("proposes a graph from a list of nodes and a list of edges", () => {
+    const proposal = proposeBindings({ lists: [nodes, edges] }).find((p) => p.shape === "graph")!;
+    expect(proposal.map).toEqual({
+      nodes: { from: "nodes", fields: { id: "id", label: "name" } },
+      edges: { from: "edges", fields: { source: "from", target: "to", weight: "calls" } },
+    });
+    expect(proposal.part).toBe("nodes");
+    // The nodes: id 6 (name, role) and label 3 (role, kind). The edges: source 2 and target 2 (role), weight 3.
+    expect(proposal.score).toBe(6 + 3 + 2 + 2 + 3);
+    expect(Object.keys(proposal.partChoices)).toEqual(["nodes", "edges"]);
+    const output = { nodes: [{ id: "a", name: "A" }, { id: "b", name: "B" }], edges: [{ from: "a", to: "b", calls: 4 }] };
+    const bound = boundOf(bindRows({ source: { kind: "any", name: "any" }, shape: "graph", map: proposal.map }, output));
+    expect(bound.data["edges"]).toEqual([{ source: "a", target: "b", weight: 4 }]);
+  });
+
+  it("does not propose a graph from one list, or from two lists with the same key", () => {
+    expect(proposeBindings(nodes).map((p) => p.shape)).not.toContain("graph");
+    expect(proposeBindings({ lists: [nodes, { ...edges, from: "nodes" }] }).map((p) => p.shape)).not.toContain("graph");
+  });
+
+  it("fills the measures of the options from a second list", () => {
+    const options: SourceList = { from: "plans", fields: [{ name: "id", kind: "text", role: "id" }, { name: "title", kind: "text", role: "label" }] };
+    const measures: SourceList = { from: "costs", fields: [{ name: "plan", kind: "text", role: "ref" }, { name: "name", kind: "text", role: "dimension" }, { name: "value", kind: "number", role: "measure" }] };
+    const proposal = proposeBindings({ lists: [options, measures] }).find((p) => p.shape === "options")!;
+    expect(proposal.map).toEqual({ options: { from: "plans", fields: { id: "id", title: "title" } }, measures: { from: "costs", fields: { option: "plan", name: "name", value: "value" } } });
+    // With one list, the measures stay out of the map.
+    expect(proposeBindings(options).find((p) => p.shape === "options")!.map).toEqual({ options: { from: "plans", fields: { id: "id", title: "title" } } });
+  });
+
+  it("gives one proposal for each shape, from the list with the best fit", () => {
+    const plain: SourceList = { from: "a", fields: [{ name: "t", kind: "time" }, { name: "n", kind: "number" }] };
+    const named: SourceList = { from: "b", fields: [{ name: "time", kind: "time", role: "time" }, { name: "value", kind: "number" }] };
+    const series = proposeBindings({ lists: [plain, named] }).filter((p) => p.shape === "time-series");
+    expect(series.map((p) => p.map)).toEqual([{ points: { from: "b", fields: { time: "time", value: "value" } } }]);
+  });
+
+  const kinds: readonly FieldKind[] = ["number", "text", "key", "time"];
+  const roles: readonly FieldRole[] = ["measure", "dimension", "time", "id", "ref", "label"];
+  const list = (from: string): fc.Arbitrary<SourceList> =>
+    fc
+      .record({
+        rows: fc.constantFrom(undefined, "one", "many"),
+        fields: fc.uniqueArray(fc.record({ name: fc.constantFrom("id", "time", "value", "name", "source", "target", "option", "a"), kind: fc.constantFrom(...kinds), role: fc.option(fc.constantFrom(...roles), { nil: undefined }) }), {
+          maxLength: 5,
+          selector: (field) => field.name,
+        }),
+      })
+      .map(({ rows, fields }) => ({ from, ...(rows === undefined ? {} : { rows }), fields: fields.map(({ role, ...field }) => ({ ...field, ...(role === undefined ? {} : { role }) })) }));
+  const schemas = fc.tuple(list("x"), list("y"), fc.constantFrom("y", "x")).map(([x, y, key]) => ({ lists: [x, { ...y, from: key }] }));
+
+  it("gives maps that pass the check, with a different key for each part and the rows that each part accepts", () => {
+    fc.assert(
+      fc.property(schemas, ({ lists }) => {
+        const proposals = proposeBindings({ lists });
+        return proposals.every((proposal, i) => {
+          const shape = shapeById(proposal.shape)!;
+          const keys = Object.values(proposal.map).map((partMap) => partMap.from);
+          const rows = Object.entries(proposal.map).every(([name, partMap]) => {
+            const part = shape.parts.find((p) => p.name === name)!;
+            // Two lists can have the same key. One of them fills the part.
+            return lists.some(({ from, rows: hint }) => from === partMap.from && (hint === undefined || (hint === "one" ? (part.maxRows ?? 1) >= 1 && (part.minRows ?? 0) <= 1 : (part.maxRows ?? 2) >= 2)));
+          });
+          const sorted = i === 0 || proposals[i - 1]!.score >= proposal.score;
+          const required = shape.parts.every((part) => part.optional || proposal.map[part.name] !== undefined);
+          return sorted && rows && required && new Set(keys).size === keys.length && checkBinding({ source: { kind: "any", name: "any" }, shape: proposal.shape, map: proposal.map }).tag === "ok";
+        });
+      }),
+    );
+  });
+
+  it("gives the proposals of one list among the proposals of the schema, with a fit as high or higher", () => {
+    fc.assert(
+      fc.property(schemas, ({ lists }) => {
+        const all = proposeBindings({ lists });
+        return lists.every((one) => proposeBindings(one).every((proposal) => (all.find((p) => p.shape === proposal.shape)?.score ?? -1) >= proposal.score));
+      }),
+    );
+  });
+});
+
 describe("the example of the README", () => {
   const binding: Binding = {
     source: { kind: "collection", name: "costs", args: { team: { $state: "team" } } },
@@ -626,6 +748,13 @@ describe("the example of the README", () => {
     expect(bindErrorText(errorOf(bound))).toBe('$.points[1].value (source field "cost"): expected number, found string');
     const fields: SourceField[] = [{ name: "day", kind: "time", role: "time" }, { name: "cost", kind: "number", role: "measure" }];
     expect(proposeBindings(fields)[0]?.map).toEqual({ points: { fields: { time: "day", value: "cost" } } });
+    const graph = proposeBindings({
+      lists: [
+        { from: "nodes", rows: "many", fields: [{ name: "id", kind: "text", role: "id" }] },
+        { from: "edges", rows: "many", fields: [{ name: "from", kind: "text", role: "ref" }, { name: "to", kind: "text", role: "ref" }] },
+      ],
+    }).find((p) => p.shape === "graph")?.map;
+    expect(graph).toEqual({ nodes: { from: "nodes", fields: { id: "id" } }, edges: { from: "edges", fields: { source: "from", target: "to" } } });
   });
 
   it("follows the collection with the team of the state", () => {
