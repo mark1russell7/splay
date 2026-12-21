@@ -80,7 +80,7 @@ check(
 // The shapes panel.
 const shapeState = (): string | undefined => $("#shape-status")?.dataset["state"];
 const shapeViewer = (): string | undefined => $("#shape-out")?.dataset["viewer"];
-check("the shapes panel shows fourteen shapes", $$("#shape-kind button").length === 14, $$("#shape-kind button").length);
+check("the shapes panel shows eighteen shapes", $$("#shape-kind button").length === 18, $$("#shape-kind button").length);
 check("the time series passes, and the line viewer draws two series", await until(() => shapeState() === "ok" && $$("#shape-out polyline").length === 2), $("#shape-status")?.textContent);
 click('#shape-kind [data-shape="categories"]');
 check("categories get bars first, then the table", await until(() => shapeViewer() === "bars" && $$("#shape-viewers button").map((b) => b.dataset["viewer"]).join() === "bars,table"), $$("#shape-viewers button").map((b) => b.dataset["viewer"]).join());
@@ -176,6 +176,15 @@ for (const { shape, viewer, mark, name, layout } of drawings) {
   check(`the ${viewer} of the shape ${shape} fit the width of the page`, drawn && past("#shape-out") === "", `${shapeViewer()}: ${past("#shape-out")}`);
   const read = layout();
   check(name, read.ok, read.detail);
+}
+
+// The documents have no picture here, so the panel shows their text tables. A wide table scrolls in its box.
+const documents: readonly [string, string][] = [["board", "Shapes (4)"], ["room", "Objects (1),Walls (4),Openings (2)"], ["geo-map", "Features (2),Sources (2)"], ["page", "Page (1)"]];
+for (const [shape, tables] of documents) {
+  click(`#shape-kind [data-shape="${shape}"]`);
+  const captions = (): string => $$("#shape-out caption").map((c) => c.textContent).join();
+  check(`the shape ${shape} draws its text tables`, await until(() => shapeState() === "ok" && shapeViewer() === "table" && captions() === tables), `${captions()}: ${$("#shape-status")?.textContent}`);
+  check(`the tables of the shape ${shape} do not make the page wider`, document.documentElement.scrollWidth <= innerWidth, `${document.documentElement.scrollWidth} of ${innerWidth} px`);
 }
 
 // The bindings panel. The source is a list of five rows in memory.

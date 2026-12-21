@@ -55,7 +55,7 @@ Splay is a framework-agnostic rendering engine that uses **type-driven dispatch*
 - **Minimal**: Only ~180 lines of TypeScript
 - **Layout Utilities**: Built-in grid, list, and split layout calculators
 - **Async Resolution**: Handle dynamic/async values with `resolve()`
-- **Data Shapes**: The entry `/shapes` names the kinds of chart data, checks data against them, and finds the viewers that accept a shape
+- **Data Shapes**: The entry `/shapes` names the kinds of data that a viewer draws, and checks data against them. It finds the viewers of a shape, and gives the data as text tables
 - **Bindings**: The entry `/bind` maps a source of rows to a shape with data, checks the rows, and follows a live source
 - **Chart documents**: The entry `/chart` holds a chart as data: a title, a binding, formula columns, a viewer and limit lines
 
@@ -418,11 +418,11 @@ pathDepth("$['example.com']");   // 2 (a quoted key is one level)
 
 ### 7. Data Shapes
 
-The entry `@mark1russell7/splay/shapes` names the kinds of data that charts draw. A shape has parts. A part is an array of rows, and each row has typed fields with a role. A viewer declares the shapes that it accepts, so one chart plugs into each data set of that shape.
+The entry `@mark1russell7/splay/shapes` names the kinds of data that charts and documents hold. A shape has parts. A part is an array of rows, and each row has typed fields with a role. A viewer declares the shapes that it accepts, so one chart plugs into each data set of that shape.
 
 ```typescript
 import { createRegistry, dispatch } from "@mark1russell7/splay";
-import { checkShape, shapeById, shapeErrorText, shapeType, shaped, viewersOf } from "@mark1russell7/splay/shapes";
+import { checkShape, shapeById, shapeErrorText, shapeTables, shapeType, shaped, viewersOf } from "@mark1russell7/splay/shapes";
 
 const shape = shapeById("time-series")!;
 const result = checkShape(shape, { points: [{ time: "2026-12-01T00:00:00Z", value: 3 }, { time: 0, value: "4" }] });
@@ -435,6 +435,11 @@ dispatch(shaped("categories", { items: [{ name: "a", value: 1 }] }), { width: 30
 
 // The viewers that accept a shape: the viewers that name it, then the viewers that accept each shape ("*").
 viewersOf([{ id: "table", title: "Table", accepts: ["*"] }, { id: "bars", title: "Bars", accepts: ["categories"] }], "categories");
+
+// The data as text tables, for a person who does not see the picture.
+const page = checkShape(shapeById("page")!, { pages: [{ title: "The guide", address: "https://example.com/guide" }] });
+if (page.tag === "ok") shapeTables(shapeById("page")!, page.value);
+// [{ caption: "Page", head: ["Title", "Address", "Text"], rows: [["The guide", "https://example.com/guide", ""]] }]
 ```
 
 **The shapes:**
@@ -455,8 +460,18 @@ viewersOf([{ id: "table", title: "Table", accepts: ["*"] }, { id: "bars", title:
 | `figures` | `figures` (1 to 6 rows): `label`, `value`, `unit?`, `lo?`, `hi?` (not below `lo`), `tone?` |
 | `options` | `options`: `id`, `title`, `summary?`. `measures?`: `option` (an id of an option), `name`, `value`, `unit?`, `lo?`, `hi?`. `recommended?` (at most 1 row): `option` |
 | `text` | `text` (1 row): `text`. A viewer shows it as text and not as HTML |
+| `board` | `layers` (1 or more rows): `id`, `name`, `hidden?`, `locked?`. `shapes`: `id`, `layer` (an id of a layer), `kind` (`box`, `note`, `text` or `arrow`), and the fields of that kind |
+| `room` | `scenes` (1 row): a scene with `schema`, `room`, `objects?` and `layers?`, or a room with `schema`, `unit`, `height`, `wallThickness`, `walls`, `openings?` and `floors?` |
+| `geo-map` | `layers`: `id`, `features` (GeoJSON), `style`, `source` (with a title and a license), `legend?`, `filter?`, `label?`, `simplifyMm?` |
+| `page` | `pages` (1 row): `title`, and `address` or `text`, but not the two. An address is an `http` or `https` URL, or a path from the root |
+
+**The documents:** The shapes `board`, `room`, `geo-map` and `page` have nested values, so each one has a JSON Schema in its field `schema`. The form of the first three comes from `@mark1russell7/board`, `@mark1russell7/room-view` and `@mark1russell7/cartography`. This package does not import them. The schema does not repeat their limits, for example the largest count of shapes. It also does not check an id inside a nested value, for example the shape at the end of an arrow. The reader of each package checks these.
 
 **The check:** `checkShape` gives a `Result` of `@mark1russell7/optional`. The rows of the result have their read values: a time is a number of milliseconds, and an absent optional field is gone. The error names the path of the first bad field. The check also finds a duplicate id, a ref to a missing row and a cycle of parents. A part can limit the count of its rows with `minRows` and `maxRows`. `checkShapeDefinition` checks a shape that comes from a JSON file.
+
+**The JSON Schema:** A shape can have the field `schema`, a JSON Schema of draft 2020-12 for all of its data. `checkShape` checks the read rows against it after the fields. A field of the kind `json` holds a nested value, and the schema tells its form.
+
+**The text tables:** `shapeTables(shape, data)` gives a list of tables, each with a `caption`, a `head` and `rows` of texts. The four documents have their own tables. Each other shape gives one table for each part. The cells are plain texts from the data, so a host that writes HTML escapes them.
 
 **The names:** A part and a field cannot have the name `__proto__`, `constructor` or `prototype`. The names of a shape become the keys of the records of its data, and a write of such a key can change the prototype of a record. `checkShapeDefinition`, `checkShape` and `checkBinding` refuse these names, with the path of the name.
 
@@ -533,7 +548,7 @@ stop();
 
 **The map:** The name of a source field is one key of a row. A dot does not split it. A record in the place of an array is one row, so a source can give one record by its id.
 
-**The proposals:** The source of `proposeBindings` is the fields of one list of rows, one list `{ from?, rows?, fields }`, or a schema `{ lists }`. The hint `rows` is `one` or `many`. A list of many rows fills no part of one row, for example the shape `text`. Each part of a proposal takes a different list, so a schema with a list of nodes and a list of edges gives a `graph`.
+**The proposals:** The source of `proposeBindings` is the fields of one list of rows, one list `{ from?, rows?, fields }`, or a schema `{ lists }`. The hint `rows` is `one` or `many`. A list of many rows fills no part of one row, for example the shape `text`. A shape with a JSON Schema gets no proposal, because the fields of a source do not tell the form of a nested value. A person can write a binding for it. Each part of a proposal takes a different list, so a schema with a list of nodes and a list of edges gives a `graph`.
 
 **The steps:** A step is a program as data, for example a filter. The entry has no program language: the option `runStep` of the host runs each step. A step runs on the source rows of its part before the map, so its program reads the fields of the source. `bindRows` cuts the rows of a step to its `limit`, and `cuts` of the result names each cut.
 
@@ -977,7 +992,7 @@ export const Viewer = memo(function Viewer({
 
 ### Production
 
-The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes` and `@mark1russell7/splay/bind` use `@mark1russell7/optional` for its `Result` and its readers. The entry `@mark1russell7/splay/catalog` also uses its entry `/schema`.
+The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes` and `@mark1russell7/splay/bind` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package.
 
 ### Development
 
@@ -1004,6 +1019,8 @@ splay/
 │   ├── layout.ts         # Layout utilities (grid, list, split)
 │   ├── path.ts           # Path utilities (arrayPath, objectPath, pathDepth)
 │   ├── shapes.ts         # The entry /shapes (SHAPES, checkShape, viewersOf)
+│   ├── document-shapes.ts # The shapes board, room, geo-map and page, part of /shapes
+│   ├── shape-tables.ts   # The text tables of a shape (shapeTables), part of /shapes
 │   ├── bind.ts           # The entry /bind (checkBinding, bindRows, proposeBindings, bindLive)
 │   ├── catalog.ts        # The entry /catalog (checkCatalog, list, describe, rank, validate, wordsOf)
 │   ├── mount.ts          # The types of the mount contract, part of /catalog

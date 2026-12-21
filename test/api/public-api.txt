@@ -36,6 +36,7 @@ splitLayout: dist/layout.d.ts#splitLayout
 type DecodeError: @mark1russell7/optional/read#DecodeError (external)
 FieldKind: dist/shapes.d.ts#FieldKind
 FieldRole: dist/shapes.d.ts#FieldRole
+type JsonSchema: @mark1russell7/optional/schema#JsonSchema (external)
 type Path: @mark1russell7/optional/read#Path (external)
 SHAPES: dist/shapes.d.ts#SHAPES
 Shape: dist/shapes.d.ts#Shape
@@ -43,11 +44,13 @@ ShapeData: dist/shapes.d.ts#ShapeData
 ShapeField: dist/shapes.d.ts#ShapeField
 ShapePart: dist/shapes.d.ts#ShapePart
 ShapeRow: dist/shapes.d.ts#ShapeRow
+type ShapeTable: dist/shape-tables.d.ts#ShapeTable
 ViewerDeclaration: dist/shapes.d.ts#ViewerDeclaration
 checkShape: dist/shapes.d.ts#checkShape
 checkShapeDefinition: dist/shapes.d.ts#checkShapeDefinition
 shapeById: dist/shapes.d.ts#shapeById
 shapeErrorText: dist/shapes.d.ts#shapeErrorText
+shapeTables: dist/shape-tables.d.ts#shapeTables
 shapeType: dist/shapes.d.ts#shapeType
 shaped: dist/shapes.d.ts#shaped
 viewersOf: dist/shapes.d.ts#viewersOf
@@ -721,11 +724,21 @@ export declare function isDynamic(value: unknown): value is (ctx: ResolveContext
 ### dist/resolve.d.ts#resolve
 export declare function resolve<T>(value: DynamicValue<T>, context?: ResolveContext): Promise<T>;
 
+### dist/shape-tables.d.ts#ShapeTable
+export interface ShapeTable {
+    readonly caption: string;
+    readonly head: readonly string[];
+    readonly rows: readonly (readonly string[])[];
+}
+
+### dist/shape-tables.d.ts#shapeTables
+export declare function shapeTables(shape: Shape, data: ShapeData): ShapeTable[];
+
 ### dist/shapes.d.ts#FieldKind
-export type FieldKind = "number" | "text" | "key" | "time" | "point";
+export type FieldKind = "number" | "text" | "key" | "time" | "point" | "json";
 
 ### dist/shapes.d.ts#FieldRole
-export type FieldRole = "measure" | "dimension" | "time" | "id" | "ref" | "position" | "label";
+export type FieldRole = "measure" | "dimension" | "time" | "id" | "ref" | "position" | "label" | "content";
 
 ### dist/shapes.d.ts#SHAPES
 export declare const SHAPES: readonly Shape[];
@@ -736,6 +749,7 @@ export interface Shape {
     readonly title: string;
     readonly description: string;
     readonly parts: readonly ShapePart[];
+    readonly schema?: JsonSchema;
 }
 
 ### dist/shapes.d.ts#ShapeData

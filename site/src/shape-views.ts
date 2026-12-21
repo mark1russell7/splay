@@ -1,6 +1,6 @@
 // The viewers of the shapes demo. Each viewer declares the shapes that it accepts, and gives HTML for checked data.
 // The text of each value goes through `esc`, so data cannot add markup.
-import type { Shape, ShapeData, ShapeRow, ViewerDeclaration } from "@mark1russell7/splay/shapes";
+import { shapeTables, type Shape, type ShapeData, type ShapeRow, type ViewerDeclaration } from "@mark1russell7/splay/shapes";
 
 export interface ShapeView extends ViewerDeclaration {
   /** This function gives the HTML of the data of the shape `shape`, for a box of the width `width`. */
@@ -163,25 +163,14 @@ const heat: ShapeView = {
   },
 };
 
-const cell = (value: unknown): string => {
-  if (value !== null && typeof value === "object" && "lat" in value && "lon" in value) return `${fmt((value as { lat: number }).lat)}, ${fmt((value as { lon: number }).lon)}`;
-  return typeof value === "object" ? JSON.stringify(value) : String(value);
-};
-
 const table: ShapeView = {
   id: "table",
   title: "Table",
   accepts: ["*"],
   render(data, _width, shape) {
-    const times = new Set(shape.parts.flatMap((p) => p.fields.filter((f) => f.kind === "time").map((f) => `${p.name}.${f.name}`)));
-    const parts = Object.entries(data);
-    return parts
-      .map(([part, rows]) => {
-        const keys = [...new Set(rows.flatMap((r) => Object.keys(r)))];
-        const head = `<tr>${keys.map((k) => `<th>${esc(k)}</th>`).join("")}</tr>`;
-        const body = rows.map((r) => `<tr>${keys.map((k) => `<td>${r[k] === undefined ? "" : esc(times.has(`${part}.${k}`) ? new Date(r[k] as number).toISOString().replace(":00.000Z", "Z") : cell(r[k]))}</td>`).join("")}</tr>`).join("");
-        return `<table class="shape-table"><caption>${esc(part)} (${rows.length})</caption>${head}${body}</table>`;
-      })
+    const cells = (tag: "th" | "td", texts: readonly string[]): string => `<tr>${texts.map((text) => `<${tag}>${esc(text)}</${tag}>`).join("")}</tr>`;
+    return shapeTables(shape, data)
+      .map(({ caption, head, rows }) => `<table class="shape-table"><caption>${esc(caption)} (${rows.length})</caption>${cells("th", head)}${rows.map((row) => cells("td", row)).join("")}</table>`)
       .join("");
   },
 };

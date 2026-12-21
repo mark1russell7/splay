@@ -93,4 +93,55 @@ export const SHAPE_SAMPLES: Readonly<Record<string, unknown>> = {
     recommended: [{ option: "medium" }],
   },
   text: { text: [{ text: "A viewer shows this text as text.\nA tag such as <b>bold</b> stays text." }] },
+  board: {
+    layers: [{ id: "main", name: "Main" }, { id: "notes", name: "Notes" }],
+    shapes: [
+      { id: "plan", layer: "main", kind: "box", rect: { x: 0, y: 0, w: 160, h: 80 }, outline: "rounded", text: "Plan" },
+      { id: "build", layer: "main", kind: "box", rect: { x: 260, y: 0, w: 160, h: 80 }, text: "Build" },
+      { id: "next", layer: "main", kind: "arrow", from: { shape: "plan" }, to: { shape: "build" }, text: "then" },
+      { id: "ask", layer: "notes", kind: "note", rect: { x: 0, y: 120, w: 120, h: 120 }, color: "yellow", text: "Ask for the date" },
+    ],
+  },
+  room: {
+    scenes: [
+      {
+        schema: "scene/2",
+        room: {
+          schema: "room/2",
+          unit: "m",
+          height: 2.5,
+          wallThickness: 0.15,
+          walls: [
+            { id: "south", from: [0, 0], to: [4, 0], side: "right" },
+            { id: "east", from: [4, 0], to: [4, 3], side: "right" },
+            { id: "north", from: [4, 3], to: [0, 3], side: "right" },
+            { id: "west", from: [0, 3], to: [0, 0], side: "right" },
+          ],
+          openings: [
+            { id: "door", wall: "south", kind: "door", offset: 0.6, width: 0.9, height: 2.05 },
+            { id: "window", wall: "east", kind: "window", offset: 0.8, width: 1.4, sill: 0.9, height: 1.2 },
+          ],
+        },
+        objects: [{ id: "desk", kind: "desk", name: "Desk", size: [1.6, 0.75, 0.74], at: [2, 2.6] }],
+      },
+    ],
+  },
+  "geo-map": {
+    layers: [
+      {
+        id: "park",
+        features: [{ type: "Feature", properties: { name: "Park" }, geometry: { type: "Polygon", coordinates: [[[9.997, 44.9985], [10.003, 44.9985], [10.003, 45.0015], [9.997, 44.9985]]] } }],
+        style: { fill: { gray: 0.88 }, stroke: { widthMm: 0.3 } },
+        source: { title: "Sample data", license: "CC0 1.0" },
+        legend: "Park",
+      },
+      {
+        id: "gate",
+        features: [{ type: "Feature", properties: { name: "North gate" }, geometry: { type: "Point", coordinates: [10, 45] } }],
+        style: { point: { symbol: "triangle", sizeMm: 3 } },
+        source: { title: "Sample data", license: "CC0 1.0" },
+      },
+    ],
+  },
+  page: { pages: [{ title: "The splay repository", address: "https://github.com/mark1russell7/splay" }] },
 };
