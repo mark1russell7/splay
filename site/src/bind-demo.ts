@@ -1,6 +1,6 @@
 // The source of the bindings demo: a list of rows in memory, the fields of its rows and its adapter. The panel
 // (bind-panel.ts) draws it. This file has no DOM, so a test reads it.
-import type { Binding, BindingProposal, Source, SourceAdapter, SourceField } from "@mark1russell7/splay/bind";
+import type { Binding, BindingProposal, Source, SourceAdapter, SourceField, SourceList } from "@mark1russell7/splay/bind";
 
 /** A list of rows that tells each follower a change. It stands for a live source, for example a topic of events. */
 export class RowList {
@@ -73,12 +73,22 @@ export function listAdapter(lists: Readonly<Record<string, RowList>>): SourceAda
 /** The source of the demo, as data. */
 export const VISITS: Source = { kind: "list", name: "visits" };
 
-/** The fields of a row of the source. `proposeBindings` reads only this list. */
+/** The fields of a row of the source. */
 export const VISIT_FIELDS: readonly SourceField[] = [
   { name: "day", kind: "time", role: "time" },
   { name: "visits", kind: "number", role: "measure" },
   { name: "weekday", kind: "text", role: "label" },
 ];
+
+/** The list of the source: many rows with the fields above. `proposeBindings` reads only this list. */
+export const VISIT_LIST: SourceList = { rows: "many", fields: VISIT_FIELDS };
+
+/**
+ * This function gives the width of a drawing in a figure of the panel, from the width of the box of the figures. A
+ * figure has a border of 1 px and a padding of 12 px at each side. The drawing fills its figure and is not narrower
+ * than 240 px. With no width, the function uses the width of a narrow page.
+ */
+export const drawWidth = (boxWidth: number): number => Math.max(240, (boxWidth || 506) - 26);
 
 const DAY = 86_400_000;
 const FIRST_DAY = Date.UTC(2026, 10, 30, 12);

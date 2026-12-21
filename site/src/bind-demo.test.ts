@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { bindErrorText, bindLive, bindOnce, checkBinding, proposeBindings, type Binding, type SourceAdapters } from "@mark1russell7/splay/bind";
 import { viewersOf } from "@mark1russell7/splay/shapes";
-import { RowList, VISITS, VISIT_FIELDS, VISIT_ROWS, badVisitRow, bindingOf, listAdapter, visitRow } from "./bind-demo.ts";
+import { RowList, VISITS, VISIT_FIELDS, VISIT_LIST, VISIT_ROWS, badVisitRow, bindingOf, drawWidth, listAdapter, visitRow } from "./bind-demo.ts";
 import { SHAPE_VIEWS } from "./shape-views.ts";
 
 describe("the bindings demo", () => {
-  const proposals = proposeBindings(VISIT_FIELDS);
+  const proposals = proposeBindings(VISIT_LIST);
   const proposalOf = (shape: string): Binding => bindingOf(VISITS, proposals.find((p) => p.shape === shape)!);
   const start = (): { list: RowList; adapters: SourceAdapters } => {
     const list = new RowList(VISIT_ROWS);
@@ -28,9 +28,10 @@ describe("the bindings demo", () => {
       "tree 3",
       "sequence 3",
       "options 3",
-      "text 3",
       "table 0",
     ]);
+    // The source has many rows, so the text, which has one row, is not a proposal.
+    expect(proposeBindings(VISIT_FIELDS).map((p) => p.shape)).toContain("text");
     expect(proposals[0]!.map).toEqual({ points: { fields: { time: "day", value: "visits" } } });
   });
 
@@ -72,6 +73,14 @@ describe("the bindings demo", () => {
     const once = await bindOnce(binding, adapters);
     expect(once.tag === "err" && once.error.stage).toBe("source");
     expect(follow(binding, adapters).texts).toEqual(['source output $: expected output of the source, found string: no list has the name "none"']);
+  });
+
+  it("gives a drawing the full width of its figure, also on a wide page", () => {
+    // At 1280 px the box of the figures is wider than 640 px. The line fills its figure.
+    expect(drawWidth(1100)).toBe(1074);
+    expect(drawWidth(300)).toBe(274);
+    expect(drawWidth(100)).toBe(240);
+    expect(drawWidth(0)).toBe(480);
   });
 
   it("makes each row with no clock", () => {
