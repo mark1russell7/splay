@@ -590,7 +590,8 @@ describe("proposeBindings", () => {
         for (const shape of [...SHAPES, custom]) {
           const required = shape.parts.filter((p) => !p.optional);
           const proposal = proposeBindings(fields, [shape])[0];
-          const possible = required.length === 1 && canFill(required[0]!.fields.filter((f) => !f.optional), fields);
+          // Flat fields cannot make the nested values of a document.
+          const possible = shape.schema === undefined && required.length === 1 && canFill(required[0]!.fields.filter((f) => !f.optional), fields);
           if ((proposal !== undefined) !== possible) return false;
         }
         return true;

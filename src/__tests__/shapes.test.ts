@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import { createRegistry, dispatch, inferType } from "../index.js";
 import { SHAPES, checkShape, checkShapeDefinition, shapeById, shapeErrorText, shapeType, shaped, viewersOf, type Shape } from "../shapes.js";
+import { DOCUMENT_FIXTURES } from "./document-fixtures.js";
 
 const shape = (id: string): Shape => {
   const found = shapeById(id);
@@ -28,6 +29,7 @@ const SAMPLES: Readonly<Record<string, unknown>> = {
     recommended: [{ option: "rent" }],
   },
   text: { text: [{ text: "One plain text." }] },
+  ...Object.fromEntries(Object.entries(DOCUMENT_FIXTURES).map(([id, { fit }]) => [id, fit[0]])),
 };
 
 const errorOf = (id: string, data: unknown) => {

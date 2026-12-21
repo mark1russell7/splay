@@ -550,7 +550,7 @@ interface PartPick {
  * map with the highest fit. Of two maps with the same fit, it gives the one with the earlier lists.
  */
 function proposeShape(shape: Shape, lists: readonly SourceList[]): BindingProposal | undefined {
-  if (shape.parts.every((part) => part.optional) || unsafeNameOf(shape) !== undefined) return undefined;
+  if (shape.schema !== undefined || shape.parts.every((part) => part.optional) || unsafeNameOf(shape) !== undefined) return undefined;
   const byPart = shape.parts.map((part) => lists.map((list) => (rowsFit(list.rows, part) ? proposePart(part, list.fields) : undefined)));
   let best: { readonly score: number; readonly picks: readonly PartPick[] } | undefined;
   const picks: PartPick[] = [];
@@ -609,6 +609,8 @@ const isFieldList = (source: SourceDescription): source is readonly SourceField[
  * - Each part takes a different list. A shape with two required parts needs two lists, for example the nodes and the
  *   edges of a graph. An optional part takes a list when the fit of the part is above 0.
  * - The function gives one proposal for each shape: the map with the highest fit.
+ * - The function does not propose a shape with a `schema`, for example `board`. The description of a source does not tell
+ *   the form of a nested value. A person or a program can write such a binding.
  * - `checkBinding` refuses a shape with a part or a field of the name `__proto__`, `constructor` or `prototype`, so the
  *   function does not propose it.
  */

@@ -2,15 +2,20 @@
  * The data shapes: named types of rows, with typed fields and their roles. A viewer declares the shapes that it
  * accepts, so a chart plugs into any data of a shape. A shape is also a type of the registry: `shaped` tags data with
  * `TYPE_SYMBOL`, and `dispatch` gives it to the viewer of the type `shape:<id>`. This entry has one dependency,
- * `@mark1russell7/optional`. The root entry keeps no dependency.
+ * `@mark1russell7/optional`. Its entry `/schema` checks the nested values of a document. The root entry keeps no dependency.
  */
 
 import { err, ok, type Result } from "@mark1russell7/optional";
-import { fieldOf, isRecord, kindOf, pathText, readNumber, readText, readTime, type DecodeError, type Fields, type Path } from "@mark1russell7/optional/read";
+import { fieldOf, isRecord, kindOf, pathText, readNumber, readText, readTime, type DecodeError, type Decoder, type Fields, type Path } from "@mark1russell7/optional/read";
+import { schemaChecker, schemaDecoder, type JsonSchema } from "@mark1russell7/optional/schema";
+import { DOCUMENT_SHAPES } from "./document-shapes.js";
+import { firstNonJson } from "./fields.js";
 import { SAFE_FIELD_NAME, SAFE_PART_NAME, isUnsafeName, unsafeNameOf } from "./names.js";
 import { TYPE_SYMBOL, type DataType } from "./types.js";
 
 export type { DecodeError, Path } from "@mark1russell7/optional/read";
+export type { JsonSchema } from "@mark1russell7/optional/schema";
+export { shapeTables, type ShapeTable } from "./shape-tables.js";
 
 /**
  * The kind of the value of a field.
@@ -21,8 +26,9 @@ export type { DecodeError, Path } from "@mark1russell7/optional/read";
  * - `time`: an ISO 8601 date, an ISO 8601 date and time with a zone, or a finite number of milliseconds since
  *   1970-01-01T00:00:00Z. A date with no time is the start of that day in UTC.
  * - `point`: a point of WGS84, `{ lat, lon }`, with a latitude from -90 to 90 and a longitude from -180 to 180.
+ * - `json`: each value that JSON can hold, for example a list of records. The `schema` of the shape tells its form.
  */
-export type FieldKind = "number" | "text" | "key" | "time" | "point";
+export type FieldKind = "number" | "text" | "key" | "time" | "point" | "json";
 
 /**
  * The role of a field: what a viewer does with it.
@@ -34,8 +40,9 @@ export type FieldKind = "number" | "text" | "key" | "time" | "point";
  * - `ref`: the id of a row of a part of the same data, for example the parent of a node.
  * - `position`: a place on the Earth.
  * - `label`: a text to show.
+ * - `content`: a value that a viewer reads as a whole, for example the geometry of a drawing.
  */
-export type FieldRole = "measure" | "dimension" | "time" | "id" | "ref" | "position" | "label";
+export type FieldRole = "measure" | "dimension" | "time" | "id" | "ref" | "position" | "label" | "content";
 
 /** A field of the rows of a part. */
 export interface ShapeField {
@@ -83,6 +90,11 @@ export interface Shape {
   readonly description: string;
   /** The parts of the data. */
   readonly parts: readonly ShapePart[];
+  /**
+   * The JSON Schema (draft 2020-12) of the data, for the nested values of a document. `checkShape` applies it after the
+   * checks of the fields, to the rows with their read values. A shape with no nested value needs no schema.
+   */
+  readonly schema?: JsonSchema;
 }
 
 /** A row after the check: each field of the kind `time` is a number of milliseconds. */
@@ -317,6 +329,7 @@ export const SHAPES: readonly Shape[] = [
     description: "One plain text. A viewer shows it as text and not as HTML.",
     parts: [{ name: "text", description: "The text.", minRows: 1, maxRows: 1, fields: [field("text", "text", "label", "The text.")] }],
   },
+  ...DOCUMENT_SHAPES,
 ];
 
 /** This function gives the shape of an id among `shapes`, or `undefined`. */
@@ -345,6 +358,7 @@ const KIND_TEXT: Readonly<Record<FieldKind, string>> = {
   key: "text or number",
   time: "ISO 8601 time or number of milliseconds",
   point: "point { lat, lon }",
+  json: "JSON value",
 };
 
 /** This function reads one value of a kind. It gives `undefined` for a value of a different kind. */
@@ -364,6 +378,8 @@ function readKind(kind: FieldKind, value: unknown): unknown {
       if (lat === undefined || lon === undefined || lat < -90 || lat > 90 || lon < -180 || lon > 180) return undefined;
       return { lat, lon };
     }
+    case "json":
+      return value;
   }
 }
 
@@ -396,6 +412,10 @@ function checkRows(part: ShapePart, rows: unknown, at: Path): Result<readonly Sh
           continue;
         }
         return fail(path, KIND_TEXT[f.kind], value);
+      }
+      if (f.kind === "json") {
+        const bad = firstNonJson(value, path);
+        if (bad !== undefined) return err(bad);
       }
       const got = readKind(f.kind, value);
       if (got === undefined) return fail(path, KIND_TEXT[f.kind], value);
@@ -479,6 +499,21 @@ function firstCycle(rows: readonly ShapeRow[], name: string, index: ReadonlyMap<
   return undefined;
 }
 
+/** The decoder of each JSON Schema of a shape. A shape is data that does not change, so one read is enough. */
+const decoders = new WeakMap<object, Result<Decoder<unknown>, DecodeError>>();
+
+/** This function gives the decoder of the JSON Schema of a shape, or the first problem of the schema. */
+function decoderOf(schema: unknown): Result<Decoder<unknown>, DecodeError> {
+  const known = isRecord(schema) ? decoders.get(schema) : undefined;
+  if (known !== undefined) return known;
+  const checker = schemaChecker(schema);
+  const problem = checker.tag === "err" ? checker.error[0] : undefined;
+  const made: Result<Decoder<unknown>, DecodeError> =
+    checker.tag === "ok" ? ok(schemaDecoder(checker.value)) : fail(["schema"], `JSON Schema of draft 2020-12 (${problem?.pointer ?? ""}: ${problem?.problem ?? "a problem"})`, schema);
+  if (isRecord(schema)) decoders.set(schema, made);
+  return made;
+}
+
 /**
  * This function checks data against a shape. The data is a record with one array of rows for each part. The result
  * has the rows with their read values: a time is a number of milliseconds, and an absent optional field is gone. The
@@ -486,7 +521,8 @@ function firstCycle(rows: readonly ShapeRow[], name: string, index: ReadonlyMap<
  *
  * The check examines, in this order: the record, each part (its count of rows) and each row, each field of a row (its
  * kind, `min` and `atLeast`), the unique ids of each part, and each ref (it names a row, and an `acyclic` chain ends at
- * a root).
+ * a root). The last check is the `schema` of the shape, on the rows with their read values. Its path can go into a nested
+ * value, for example `["layers", 0, "features", 2, "geometry"]`.
  *
  * Before the data, the check refuses a shape with a part or a field of the name `__proto__`, `constructor` or
  * `prototype`, because a write of such a key can change the prototype of a record. The path of that error is the name
@@ -506,8 +542,14 @@ export function checkShape(shape: Shape, data: unknown): Result<ShapeData, Decod
     parts.set(part.name, result.value);
   }
   const links = checkLinks(shape, parts);
+  if (links.tag === "err") return links;
   // `Object.fromEntries` makes an own field for each key.
-  return links.tag === "err" ? links : ok(Object.fromEntries(parts));
+  const read = Object.fromEntries(parts);
+  if (shape.schema === undefined) return ok(read);
+  const decoder = decoderOf(shape.schema);
+  if (decoder.tag === "err") return decoder;
+  const decoded = decoder.value(read);
+  return decoded.tag === "err" ? decoded : ok(read);
 }
 
 /** This function gives the text of a check error for a person, for example `$.points[3].value: expected number, found string`. */
@@ -517,8 +559,8 @@ export function shapeErrorText(error: DecodeError): string {
 
 const NAME = /^[a-z][a-z0-9-]*$/;
 const FIELD_NAME = /^[A-Za-z_][\w]*$/;
-const KINDS: readonly FieldKind[] = ["number", "text", "key", "time", "point"];
-const ROLES: readonly FieldRole[] = ["measure", "dimension", "time", "id", "ref", "position", "label"];
+const KINDS: readonly FieldKind[] = ["number", "text", "key", "time", "point", "json"];
+const ROLES: readonly FieldRole[] = ["measure", "dimension", "time", "id", "ref", "position", "label", "content"];
 
 /**
  * This function checks a shape that is data, for example a shape of a JSON file. The error names the path of the first
@@ -526,6 +568,7 @@ const ROLES: readonly FieldRole[] = ["measure", "dimension", "time", "id", "ref"
  * names that are unique, a known kind and role, `min` only on a number, `atLeast` that names an earlier field of the
  * same kind, at most one `id` field in a part, and a `refers` that names a part with an `id` field of the kind `key`.
  * The `minRows` of a part is an integer of 0 or more. Its `maxRows` is an integer of 1 or more, not smaller than `minRows`.
+ * The `schema` of the shape is a JSON Schema of draft 2020-12.
  *
  * A part name and a field name are not `__proto__`, `constructor` or `prototype`. The names become the keys of the
  * records of the data, and a write of such a key can change the prototype of a record.
@@ -601,6 +644,11 @@ export function checkShapeDefinition(shape: unknown): Result<Shape, DecodeError>
       const acyclic = fieldOf(refers, "acyclic");
       if (acyclic !== undefined && typeof acyclic !== "boolean") return fail([...at, "acyclic"], "boolean", acyclic);
     }
+  }
+  const schema = fieldOf(shape, "schema");
+  if (schema !== undefined) {
+    const decoder = decoderOf(schema);
+    if (decoder.tag === "err") return decoder;
   }
   return ok(shape as unknown as Shape);
 }
