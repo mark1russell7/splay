@@ -6,11 +6,11 @@
  */
 
 import { err, ok, type Result } from "@mark1russell7/optional";
-import { fieldOf, isRecord, kindOf, pathText, readNumber, readText, readTime, type DecodeError, type Decoder, type Fields, type Path } from "@mark1russell7/optional/read";
+import { fieldOf, isRecord, isUnsafeKey, kindOf, pathText, readNumber, readText, readTime, type DecodeError, type Decoder, type Fields, type Path } from "@mark1russell7/optional/read";
 import { schemaChecker, schemaDecoder, type JsonSchema } from "@mark1russell7/optional/schema";
 import { DOCUMENT_SHAPES } from "./document-shapes.js";
 import { firstNonJson } from "./fields.js";
-import { SAFE_FIELD_NAME, SAFE_PART_NAME, isUnsafeName, unsafeNameOf } from "./names.js";
+import { SAFE_FIELD_NAME, SAFE_PART_NAME, unsafeNameOf } from "./names.js";
 import { TYPE_SYMBOL, type DataType } from "./types.js";
 
 export type { DecodeError, Path } from "@mark1russell7/optional/read";
@@ -588,7 +588,7 @@ export function checkShapeDefinition(shape: unknown): Result<Shape, DecodeError>
     if (!isRecord(part)) return fail(["parts", p], "record", part);
     const name = fieldOf(part, "name");
     if (typeof name !== "string" || !FIELD_NAME.test(name) || partNames.has(name)) return fail(["parts", p, "name"], "unique part name", name);
-    if (isUnsafeName(name)) return fail(["parts", p, "name"], SAFE_PART_NAME, name);
+    if (isUnsafeKey(name)) return fail(["parts", p, "name"], SAFE_PART_NAME, name);
     partNames.set(name, part);
     if (readText(fieldOf(part, "description")) === undefined) return fail(["parts", p, "description"], "text", fieldOf(part, "description"));
     const optional = fieldOf(part, "optional");
@@ -609,7 +609,7 @@ export function checkShapeDefinition(shape: unknown): Result<Shape, DecodeError>
       if (!isRecord(f)) return fail(at, "record", f);
       const fname = fieldOf(f, "name");
       if (typeof fname !== "string" || !FIELD_NAME.test(fname) || seen.has(fname)) return fail([...at, "name"], "unique field name", fname);
-      if (isUnsafeName(fname)) return fail([...at, "name"], SAFE_FIELD_NAME, fname);
+      if (isUnsafeKey(fname)) return fail([...at, "name"], SAFE_FIELD_NAME, fname);
       const kind = fieldOf(f, "kind");
       if (!KINDS.includes(kind as FieldKind)) return fail([...at, "kind"], `one of ${KINDS.join(", ")}`, kind);
       const role = fieldOf(f, "role");

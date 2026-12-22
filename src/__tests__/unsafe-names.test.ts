@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ok, type Result } from "@mark1russell7/optional";
+import { UNSAFE_KEYS } from "@mark1russell7/optional/read";
 import { checkShape, checkShapeDefinition, shapeById, type FieldKind, type Shape, type ShapeField } from "../shapes.js";
 import { bindLive, bindOnce, bindRows, checkBinding, proposeBindings, resolveArgs, type BindError, type Binding, type Bound, type SourceAdapter } from "../bind.js";
-import { isUnsafeName, unsafeNameOf } from "../names.js";
+import { UNSAFE_NAMES_TEXT, unsafeNameOf } from "../names.js";
 
 /**
  * The probe of a class of bug: a shape and a binding are data, and their names become the keys of records. A write of
@@ -151,16 +152,19 @@ describe("the unsafe names __proto__, constructor and prototype", () => {
     });
 
     it("the helpers name the part, and then the field", () => {
-      expect(isUnsafeName(name)).toBe(true);
       expect(unsafeNameOf(partShape(name))).toEqual([name]);
       expect(unsafeNameOf(fieldShape(name))).toEqual(["rows", name]);
     });
   });
 
   it("the helpers accept each other name, also a name of the prototype of a record", () => {
-    for (const name of ["proto", "__proto", "Constructor", "prototypes", "toString", "valueOf", "hasOwnProperty", 7, undefined]) expect(isUnsafeName(name), String(name)).toBe(false);
-    expect(unsafeNameOf(fieldShape("toString"))).toBeUndefined();
+    for (const name of ["proto", "__proto", "Constructor", "prototypes", "toString", "valueOf", "hasOwnProperty"]) expect(unsafeNameOf(fieldShape(name)), name).toBeUndefined();
   });
+});
+
+it("the names of this probe and of the error texts are the unsafe keys of the optional home", () => {
+  expect([...UNSAFE_KEYS].sort()).toEqual([...NAMES].sort());
+  expect(UNSAFE_NAMES_TEXT.split(/, | and /).sort()).toEqual([...NAMES].sort());
 });
 
 describe("a name of the prototype of a record that is not unsafe", () => {
