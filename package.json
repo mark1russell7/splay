@@ -92,7 +92,7 @@
     "access": "public",
     "provenance": true
   },
-  "packageManager": "pnpm@10.34.10",
+  "packageManager": "pnpm@12.24.0",
   "engines": {
     "node": ">=22"
   },
