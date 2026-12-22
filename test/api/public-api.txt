@@ -88,6 +88,21 @@ checkBinding: dist/bind.d.ts#checkBinding
 proposeBindings: dist/bind.d.ts#proposeBindings
 resolveArgs: dist/bind.d.ts#resolveArgs
 
+## ./bind-query (dist/bind-query.d.ts): names
+
+CheckedQueryStep: dist/bind-query.d.ts#CheckedQueryStep
+type FilterLanguage: @mark1russell7/coeval/query#FilterLanguage (external)
+type QueryColumn: @mark1russell7/coeval/query#QueryColumn (external)
+type QueryColumnType: @mark1russell7/coeval/query#QueryColumnType (external)
+type QueryProblem: @mark1russell7/coeval/query#QueryProblem (external)
+QueryStepColumn: dist/bind-query.d.ts#QueryStepColumn
+QueryStepOptions: dist/bind-query.d.ts#QueryStepOptions
+QueryStepProgram: dist/bind-query.d.ts#QueryStepProgram
+STEP_TABLE: dist/bind-query.d.ts#STEP_TABLE
+checkQueryStep: dist/bind-query.d.ts#checkQueryStep
+queryProblemsText: dist/bind-query.d.ts#queryProblemsText
+queryStep: dist/bind-query.d.ts#queryStep
+
 ## ./catalog (dist/catalog.d.ts): names
 
 Accept: dist/catalog.d.ts#Accept
@@ -181,6 +196,42 @@ ReactRef: dist/react.d.ts#ReactRef
 mountComponent: dist/react.d.ts#mountComponent
 
 ## Declarations
+
+### dist/bind-query.d.ts#CheckedQueryStep
+export interface CheckedQueryStep {
+    readonly program: QueryStepProgram;
+    readonly columns: readonly QueryColumn[];
+}
+
+### dist/bind-query.d.ts#QueryStepColumn
+export interface QueryStepColumn {
+    readonly name: string;
+    readonly type: QueryColumnType;
+}
+
+### dist/bind-query.d.ts#QueryStepOptions
+export interface QueryStepOptions {
+    readonly filters: FilterLanguage;
+    readonly now?: () => number;
+}
+
+### dist/bind-query.d.ts#QueryStepProgram
+export interface QueryStepProgram {
+    readonly columns: readonly QueryStepColumn[];
+    readonly query: Fields;
+}
+
+### dist/bind-query.d.ts#STEP_TABLE
+export declare const STEP_TABLE = "rows";
+
+### dist/bind-query.d.ts#checkQueryStep
+export declare function checkQueryStep(program: unknown, filters: FilterLanguage): Result<CheckedQueryStep, readonly QueryProblem[]>;
+
+### dist/bind-query.d.ts#queryProblemsText
+export declare function queryProblemsText(problems: readonly QueryProblem[]): string;
+
+### dist/bind-query.d.ts#queryStep
+export declare function queryStep(options: QueryStepOptions): StepRunner;
 
 ### dist/bind.d.ts#Arg
 export type Arg = string | number | boolean | null | ArgReference | readonly Arg[] | {

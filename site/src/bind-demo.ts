@@ -1,6 +1,8 @@
 // The source of the bindings demo: a list of rows in memory, the fields of its rows and its adapter. The panel
 // (bind-panel.ts) draws it. This file has no DOM, so a test reads it.
-import type { Binding, BindingProposal, Source, SourceAdapter, SourceField, SourceList } from "@mark1russell7/splay/bind";
+import type { Binding, BindingProposal, Source, SourceAdapter, SourceField, SourceList, Step, StepRunner } from "@mark1russell7/splay/bind";
+import { queryStep, type QueryStepProgram } from "@mark1russell7/splay/bind-query";
+import * as filters from "@procedures/client/query";
 
 /** A list of rows that tells each follower a change. It stands for a live source, for example a topic of events. */
 export class RowList {
@@ -108,5 +110,30 @@ export const badVisitRow = (index: number): unknown => ({ ...visitRow(index), vi
 /** The rows of the start: the five work days of one week. */
 export const VISIT_ROWS: readonly unknown[] = [0, 1, 2, 3, 4].map(visitRow);
 
-/** This function gives the binding of a proposal: the source, the shape and the map of the proposal. */
-export const bindingOf = (source: Source, proposal: BindingProposal): Binding => ({ source, shape: proposal.shape, map: proposal.map });
+/**
+ * The filter step of the demo: a query over the rows of the source. It keeps the days with the least count of visits
+ * that the page state names, or with more. With `least` as `null`, it keeps each day.
+ */
+const LEAST_PROGRAM = {
+  columns: [
+    { name: "day", type: "text" },
+    { name: "visits", type: "number" },
+    { name: "weekday", type: "text" },
+  ],
+  query: { format: "query/1", from: { table: "rows" }, where: { "rows.visits": { $gte: { $state: "least" } } } },
+} satisfies QueryStepProgram;
+export const LEAST_STEP: Step = { program: LEAST_PROGRAM, limit: 100, budgetMs: 200 };
+
+/** The values of the field `least` of the page state that the panel offers. */
+export const LEAST_VALUES: readonly (number | null)[] = [null, 130, 150];
+
+/** The step runner of the page: the queries of `query/1`, with the filter language of the collections. */
+export const runStep: StepRunner = queryStep({ filters });
+
+/** This function gives the binding of a proposal: the source, the shape and the map of the proposal, and the steps. */
+export const bindingOf = (source: Source, proposal: BindingProposal, steps: readonly Step[] = []): Binding => ({
+  source,
+  shape: proposal.shape,
+  map: proposal.map,
+  ...(steps.length === 0 ? {} : { steps }),
+});

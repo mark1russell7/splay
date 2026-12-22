@@ -57,6 +57,7 @@ Splay is a framework-agnostic rendering engine that uses **type-driven dispatch*
 - **Async Resolution**: Handle dynamic/async values with `resolve()`
 - **Data Shapes**: The entry `/shapes` names the kinds of data that a viewer draws, and checks data against them. It finds the viewers of a shape, and gives the data as text tables
 - **Bindings**: The entry `/bind` maps a source of rows to a shape with data, checks the rows, and follows a live source
+- **Query steps**: The entry `/bind-query` filters, sorts and groups the rows of a binding with a query as data
 - **Chart documents**: The entry `/chart` holds a chart as data: a title, a binding, formula columns, a viewer and limit lines
 
 ## Architecture
@@ -548,13 +549,49 @@ stop();
 
 **The map:** The name of a source field is one key of a row. A dot does not split it. A nested value has a path in `paths`, a JSON Pointer: `{ fields: { time: "day" }, paths: { value: "/cost/usd" } }` reads the field `usd` of the record `cost`. A field has a name or a path, and not the two. A record in the place of an array is one row, so a source can give one record by its id.
 
-**The proposals:** The source of `proposeBindings` is the fields of one list of rows, one list `{ from?, rows?, fields }`, or a schema `{ lists }`. The hint `rows` is `one` or `many`. A list of many rows fills no part of one row, for example the shape `text`. A shape with a JSON Schema gets no proposal, because the fields of a source do not tell the form of a nested value. A person can write a binding for it. A source field with a `path` goes into the `paths` of the map. Each part of a proposal takes a different list, so a schema with a list of nodes and a list of edges gives a `graph`.
+**The proposals:** The source of `proposeBindings` is the fields of one list of rows, one list `{ from?, rows?, fields }`, or a schema `{ lists }`. The hint `rows` is `one` or `many`. A list of many rows fills no part of one row, for example the shape `text`. A shape with a JSON Schema gets no proposal, because the fields of a source do not tell the form of a nested value. A person can write a binding for it.
 
-**The steps:** A step is a program as data, for example a filter. The entry has no program language: the option `runStep` of the host runs each step. A step runs on the source rows of its part before the map, so its program reads the fields of the source. `bindRows` cuts the rows of a step to its `limit`, and `cuts` of the result names each cut.
+A source field with a `path` goes into the `paths` of the map. Each part of a proposal takes a different list, so a schema with a list of nodes and a list of edges gives a `graph`.
 
-**The errors:** A `BindError` has a `stage`: `binding`, `args`, `source`, `step` or `shape`. An error of the stage `shape` names the path in the data of the shape, and the source field or the path of the bad value.
+**The steps:** A step is a program as data, for example a filter. The entry `/bind` has no program language: the option `runStep` of the host runs each step. The entry `/bind-query` gives a runner for the queries of `query/1`. A step runs on the source rows of its part before the map, so its program reads the fields of the source. `bindRows` cuts the rows of a step to its `limit`, and `cuts` of the result names each cut.
+
+**The errors:** A `BindError` has a `stage`: `binding`, `args`, `source`, `step` or `shape`. An error of the stage `shape` names the path in the data of the shape. It also names the source field or the path of the bad value.
 
 The entry `/bind` uses `@mark1russell7/optional`, as the entry `/shapes` does.
+
+#### Query steps
+
+The entry `@mark1russell7/splay/bind-query` gives a step runner for the query language `query/1` of `@mark1russell7/coeval`. The program of a step has the columns of the source rows, and a query over the table `rows`. A condition can read a field of the page state with `{ $state: name }`.
+
+```typescript
+import { bindOnce } from "@mark1russell7/splay/bind";
+import { checkQueryStep, queryProblemsText, queryStep } from "@mark1russell7/splay/bind-query";
+import * as filters from "@procedures/client/query";
+
+const program = {
+  columns: [{ name: "team", type: "text" }, { name: "cost", type: "number" }],
+  query: {
+    format: "query/1",
+    from: { table: "rows" },
+    where: { "rows.team": { $eq: { $state: "team" } } },
+    order: [{ column: "rows.cost", direction: "desc" }],
+  },
+};
+
+// The check needs no rows. It gives the columns of the result for the map of the binding.
+const checked = checkQueryStep(program, filters);
+if (checked.tag === "err") queryProblemsText(checked.error);
+
+const runStep = queryStep({ filters });
+await bindOnce({ ...binding, steps: [{ program, limit: 100, budgetMs: 50 }] }, adapters, { runStep, state: { team: null } });
+```
+
+- **The page state:** A field with the value `null` removes its condition, so a page with nothing picked shows each row. A field that the state does not have is an error of the stage `step`.
+- **The columns:** A column names one key of each row, with letters, digits and `_`. A result column has no prefix `rows.`, and a cell with no value has no field. A computed column takes a name that no input column has.
+- **The limits:** The clock stops a query after `budgetMs` of the step. The evaluator stops a query with more than 10,000 rows.
+- **The telemetry:** Each evaluation makes the span `coeval.query.evaluate`. It has counts, and no name or value of a row.
+
+The entry needs the optional peer dependency `@mark1russell7/coeval`. The filter language is an input: give the module `@procedures/client/query`.
 
 ### 9. The Catalog
 
@@ -1025,7 +1062,7 @@ export const Viewer = memo(function Viewer({
 
 ### Production
 
-The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes` and `@mark1russell7/splay/bind` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React.
+The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes` and `@mark1russell7/splay/bind` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entry `@mark1russell7/splay/bind-query` also uses `@mark1russell7/coeval`, an optional peer dependency. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React.
 
 ### Development
 
@@ -1035,7 +1072,7 @@ The root entry has **zero runtime dependencies**. The entries `@mark1russell7/sp
 
 ### Peer Dependencies
 
-None
+- `@mark1russell7/coeval` (optional) - The query evaluator of the entry `/bind-query`. The other entries do not need it
 
 ## Package Structure
 
@@ -1054,6 +1091,7 @@ splay/
 │   ├── document-shapes.ts # The shapes board, room, geo-map and page, part of /shapes
 │   ├── shape-tables.ts   # The text tables of a shape (shapeTables), part of /shapes
 │   ├── bind.ts           # The entry /bind (checkBinding, bindRows, proposeBindings, bindLive)
+│   ├── bind-query.ts     # The entry /bind-query (queryStep, checkQueryStep)
 │   ├── catalog.ts        # The entry /catalog (checkCatalog, list, describe, rank, validate, wordsOf)
 │   ├── mount.ts          # The types of the mount contract, part of /catalog
 │   ├── mount-host.ts     # The host of one component, shared by /element and /react

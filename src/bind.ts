@@ -44,7 +44,7 @@ export interface PartMap {
    */
   readonly fields: Readonly<Record<string, string>>;
   /**
-   * The path of a nested value in a source row, for each field of the part that has no name in `fields`. A path is a
+   * The path of a nested value in a source row, for a field of the part with no name in `fields`. A path is a
    * JSON Pointer (RFC 6901) with one step or more: `/cost/usd` reads the field `usd` of the record `cost`, and
    * `/tags/0` reads the first item of the list `tags`. A path with no value in a row leaves out the field.
    */

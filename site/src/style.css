@@ -1449,8 +1449,16 @@ main {
   margin: 0.5rem 0 0.9rem;
 }
 
-#bind-proposals {
+#bind-proposals,
+.bind-filter {
   margin-bottom: 0.7rem;
+}
+
+.bind-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
 }
 
 /* A narrow page hides the second line of a button of .seg. A proposal keeps its fit, on the line of its title. */
