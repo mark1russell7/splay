@@ -529,7 +529,7 @@ stop();
 | --- | --- |
 | `source` | `{ kind, name, args? }`. The kind names the adapter of the host. An argument is a JSON literal, `{ $state: name }` or `{ $event: name }` |
 | `shape` | The id of a shape |
-| `map` | For each part of the shape: `from?`, the key of the rows in the output, and `fields`, the source field for each field of the part |
+| `map` | For each part of the shape: `from?`, the key of the rows in the output, `fields`, the source field for each field of the part, and `paths?`, the path of a nested value for a field with no name in `fields` |
 | `steps?` | The steps, in their order. Each step has a `program`, a row `limit`, and the optional `budgetMs` and `part` |
 
 **The functions:**
@@ -546,13 +546,13 @@ stop();
 
 **The source:** The entry names no kind of source. The host writes one adapter for each kind that it has, for example a collection, a saved query or a topic of events. An adapter has a `read`, and a `subscribe` when the source is live. An argument holds no expression: a reference reads one field of the page state or of the event.
 
-**The map:** The name of a source field is one key of a row. A dot does not split it. A record in the place of an array is one row, so a source can give one record by its id.
+**The map:** The name of a source field is one key of a row. A dot does not split it. A nested value has a path in `paths`, a JSON Pointer: `{ fields: { time: "day" }, paths: { value: "/cost/usd" } }` reads the field `usd` of the record `cost`. A field has a name or a path, and not the two. A record in the place of an array is one row, so a source can give one record by its id.
 
-**The proposals:** The source of `proposeBindings` is the fields of one list of rows, one list `{ from?, rows?, fields }`, or a schema `{ lists }`. The hint `rows` is `one` or `many`. A list of many rows fills no part of one row, for example the shape `text`. A shape with a JSON Schema gets no proposal, because the fields of a source do not tell the form of a nested value. A person can write a binding for it. Each part of a proposal takes a different list, so a schema with a list of nodes and a list of edges gives a `graph`.
+**The proposals:** The source of `proposeBindings` is the fields of one list of rows, one list `{ from?, rows?, fields }`, or a schema `{ lists }`. The hint `rows` is `one` or `many`. A list of many rows fills no part of one row, for example the shape `text`. A shape with a JSON Schema gets no proposal, because the fields of a source do not tell the form of a nested value. A person can write a binding for it. A source field with a `path` goes into the `paths` of the map. Each part of a proposal takes a different list, so a schema with a list of nodes and a list of edges gives a `graph`.
 
 **The steps:** A step is a program as data, for example a filter. The entry has no program language: the option `runStep` of the host runs each step. A step runs on the source rows of its part before the map, so its program reads the fields of the source. `bindRows` cuts the rows of a step to its `limit`, and `cuts` of the result names each cut.
 
-**The errors:** A `BindError` has a `stage`: `binding`, `args`, `source`, `step` or `shape`. An error of the stage `shape` names the path in the data of the shape, and the source field of the bad value.
+**The errors:** A `BindError` has a `stage`: `binding`, `args`, `source`, `step` or `shape`. An error of the stage `shape` names the path in the data of the shape, and the source field or the path of the bad value.
 
 The entry `/bind` uses `@mark1russell7/optional`, as the entry `/shapes` does.
 

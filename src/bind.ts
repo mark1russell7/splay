@@ -9,7 +9,7 @@
  */
 
 import { err, ok, type Result } from "@mark1russell7/optional";
-import { fieldOf, isPlainObject, isRecord, kindOf, pathText, type DecodeError, type Fields, type Path } from "@mark1russell7/optional/read";
+import { fieldOf, isPlainObject, isRecord, kindOf, parsePointer, pathText, readPointer, type DecodeError, type Fields, type Path } from "@mark1russell7/optional/read";
 import { isName, refuseOthers } from "./fields.js";
 import { SAFE_FIELD_NAME, UNSAFE_NAMES_TEXT, isUnsafeName, unsafeNameOf } from "./names.js";
 import { SHAPES, checkShape, shapeById, type FieldKind, type FieldRole, type Shape, type ShapeData, type ShapeField, type ShapePart } from "./shapes.js";
@@ -43,6 +43,12 @@ export interface PartMap {
    * The name of a field of the part is not `__proto__`, `constructor` or `prototype`. The name of a source field can be.
    */
   readonly fields: Readonly<Record<string, string>>;
+  /**
+   * The path of a nested value in a source row, for each field of the part that has no name in `fields`. A path is a
+   * JSON Pointer (RFC 6901) with one step or more: `/cost/usd` reads the field `usd` of the record `cost`, and
+   * `/tags/0` reads the first item of the list `tags`. A path with no value in a row leaves out the field.
+   */
+  readonly paths?: Readonly<Record<string, string>>;
 }
 
 /** A step of a binding: a program that changes the source rows of one part before the map, for example a filter. */
@@ -98,7 +104,7 @@ export type BindStage = "binding" | "args" | "source" | "step" | "shape";
 export interface BindError extends DecodeError {
   /** The stage of the error. */
   readonly stage: BindStage;
-  /** The field of the source row that gave the bad field of the shape. */
+  /** The field of the source row that gave the bad field of the shape: its name, or its path as a JSON Pointer. */
   readonly sourceField?: string;
   /** The error text of a step runner, or the value that a failed read gave. */
   readonly cause?: unknown;
@@ -145,6 +151,10 @@ export interface BindOptions extends ArgValues {
 const fail = (path: Path, expected: string, value: unknown): Result<never, DecodeError> => err({ path, expected, found: kindOf(value) });
 const bindFail = (stage: BindStage, path: Path, expected: string, value: unknown): Result<never, BindError> => err({ stage, path, expected, found: kindOf(value) });
 const REFERENCE = "reference { $state: name } or { $event: name }";
+const POINTER = "path of a source field: a JSON Pointer with one step or more, for example /cost/usd";
+
+/** This function tells if a value is a path to a field in a row: a JSON Pointer with one step or more. */
+const isRowPath = (value: unknown): value is string => typeof value === "string" && (parsePointer(value)?.length ?? 0) > 0;
 
 /**
  * This function reads one argument. With no `values`, it only checks the form and gives the argument. With `values`,
@@ -214,8 +224,9 @@ export function resolveArgs(args: Readonly<Record<string, Arg>> | undefined, val
  * - The shape is the id of a shape of `shapes`. No part and no field of the shape has the name `__proto__`,
  *   `constructor` or `prototype`.
  * - The map names only parts of the shape, and each required part has a map.
- * - The map of a part names only fields of the part, and each required field has the name of a source field. The map
- *   of a part with no fields names each field other than `__proto__`, `constructor` and `prototype`.
+ * - The map of a part names only fields of the part. Each required field has the name of a source field in `fields`, or
+ *   the path of a nested value in `paths`. No field has the two. The map of a part with no fields names each field
+ *   other than `__proto__`, `constructor` and `prototype`.
  * - A step has a program that is a record, and a row limit of 1 or more. Its time budget is above 0.
  * - A step names a mapped part. A binding that maps one part can leave out the name.
  */
@@ -251,20 +262,27 @@ export function checkBinding(definition: unknown, shapes: readonly Shape[] = SHA
     const at: Path = ["map", part.name];
     if (partMap === undefined && part.optional) continue;
     if (!isRecord(partMap)) return fail(at, "map of the part", partMap);
-    const partOthers = refuseOthers(partMap, ["from", "fields"], at);
+    const partOthers = refuseOthers(partMap, ["from", "fields", "paths"], at);
     if (partOthers.tag === "err") return partOthers;
     const from = fieldOf(partMap, "from");
     if (from !== undefined && !isName(from)) return fail([...at, "from"], "key of the rows in the output", from);
     const fields = fieldOf(partMap, "fields");
     if (!isRecord(fields)) return fail([...at, "fields"], "record", fields);
+    const paths = fieldOf(partMap, "paths");
+    if (paths !== undefined && !isRecord(paths)) return fail([...at, "paths"], "record of paths", paths);
     const fieldNames = part.fields.map((f) => f.name);
-    for (const [name, sourceField] of Object.entries(fields)) {
-      if (isUnsafeName(name)) return fail([...at, "fields", name], SAFE_FIELD_NAME, sourceField);
-      if (fieldNames.length > 0 && !fieldNames.includes(name)) return fail([...at, "fields", name], `field of the part ${part.name}: ${fieldNames.join(", ")}`, sourceField);
-      if (!isName(sourceField)) return fail([...at, "fields", name], "name of a source field", sourceField);
+    for (const [key, record] of [["fields", fields], ["paths", paths ?? {}]] as const) {
+      for (const [name, sourceField] of Object.entries(record)) {
+        const here: Path = [...at, key, name];
+        if (isUnsafeName(name)) return fail(here, SAFE_FIELD_NAME, sourceField);
+        if (fieldNames.length > 0 && !fieldNames.includes(name)) return fail(here, `field of the part ${part.name}: ${fieldNames.join(", ")}`, sourceField);
+        if (key === "fields" && !isName(sourceField)) return fail(here, "name of a source field", sourceField);
+        if (key === "paths" && !isRowPath(sourceField)) return fail(here, POINTER, sourceField);
+        if (key === "paths" && fieldOf(fields, name) !== undefined) return fail(here, "path of a field with no name in fields", sourceField);
+      }
     }
     for (const f of part.fields) {
-      if (!f.optional && fieldOf(fields, f.name) === undefined) return fail([...at, "fields", f.name], "name of a source field", undefined);
+      if (!f.optional && fieldOf(fields, f.name) === undefined && fieldOf(paths, f.name) === undefined) return fail([...at, "fields", f.name], "name of a source field", undefined);
     }
   }
 
@@ -322,7 +340,8 @@ function bindChecked(binding: Binding, shape: Shape, output: unknown, options: B
     }
 
     const fields = Object.entries(partMap.fields);
-    const keep = part.fields.length === 0 && fields.length === 0;
+    const paths = Object.entries(partMap.paths ?? {});
+    const keep = part.fields.length === 0 && fields.length === 0 && paths.length === 0;
     const mapped: unknown[] = [];
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
@@ -336,6 +355,10 @@ function bindChecked(binding: Binding, shape: Shape, output: unknown, options: B
         const value = fieldOf(row, sourceField);
         if (value !== undefined) entries.push([name, value]);
       }
+      for (const [name, pointer] of paths) {
+        const value = readPointer(row, pointer);
+        if (value !== undefined) entries.push([name, value]);
+      }
       // `Object.fromEntries` makes an own field also for the key `__proto__`.
       mapped.push(Object.fromEntries(entries));
     }
@@ -346,7 +369,8 @@ function bindChecked(binding: Binding, shape: Shape, output: unknown, options: B
   const result = checkShape(shape, Object.fromEntries(parts));
   if (result.tag === "ok") return ok({ shape, data: result.value, cuts });
   const [partName, , fieldName] = result.error.path;
-  const sourceField = typeof partName === "string" && typeof fieldName === "string" ? fieldOf(fieldOf(fieldOf(binding.map, partName), "fields"), fieldName) : undefined;
+  const partMap = typeof partName === "string" ? fieldOf(binding.map, partName) : undefined;
+  const sourceField = typeof fieldName === "string" ? (fieldOf(fieldOf(partMap, "fields"), fieldName) ?? fieldOf(fieldOf(partMap, "paths"), fieldName)) : undefined;
   return err({ ...result.error, stage: "shape", ...(typeof sourceField === "string" ? { sourceField } : {}) });
 }
 
@@ -356,10 +380,10 @@ function bindChecked(binding: Binding, shape: Shape, output: unknown, options: B
  * 1. It checks the binding (`checkBinding`).
  * 2. It finds the rows of each mapped part: the output, or its field `from`. An array is the rows. A record is one row.
  * 3. It runs the steps of the part with `options.runStep`, and cuts the rows of each step to its limit.
- * 4. It maps each row: each field of the part gets the value of its source field.
+ * 4. It maps each row: each field of the part gets the value of its source field, or the value at its path.
  * 5. It checks the data against the shape (`checkShape`).
  *
- * An error of the last step names the path in the data of the shape and the source field of the bad value. The index
+ * An error of the last step names the path in the data of the shape and the source field or path of the bad value. The index
  * of a row is its index after the steps. The function does not read the source: `bindOnce` and `bindLive` do.
  */
 export function bindRows(binding: Binding, output: unknown, options: BindOptions = {}): Result<Bound, BindError> {
@@ -384,8 +408,14 @@ export function bindErrorText(error: BindError): string {
 
 /** A field of the rows of a source, for `proposeBindings`. */
 export interface SourceField {
-  /** The name of the field in each row. */
+  /** The name of the field in each row. A field with a `path` has a name of your choice. */
   readonly name: string;
+  /**
+   * The path of a nested field in each row, as a JSON Pointer with one step or more, for example `/cost/usd`. A
+   * proposal puts it into the `paths` of the map. The choices of a proposal hold the name. A field with a bad path fills
+   * no field.
+   */
+  readonly path?: string;
   /** The kind of the value. */
   readonly kind: FieldKind;
   /** A hint: what a viewer does with the field. */
@@ -444,10 +474,10 @@ export interface BindingProposal {
   readonly partChoices: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
 }
 
-/** The proposal of one part from one list: its fit, the source field of each filled field and the choices. */
+/** The proposal of one part from one list: its fit, the names and the paths of the filled fields, and the choices. */
 interface PartProposal {
   readonly score: number;
-  readonly fields: Readonly<Record<string, string>>;
+  readonly map: PartMap;
   readonly choices: Readonly<Record<string, readonly string[]>>;
 }
 
@@ -521,9 +551,12 @@ function proposePart(part: ShapePart, fields: readonly SourceField[]): PartPropo
   byNameAndRole();
 
   const filled = part.fields.filter((f) => taken.has(f.name));
+  const pairs = filled.map((f) => [f.name, taken.get(f.name)!] as const);
+  const named = pairs.filter(([, s]) => s.path === undefined);
+  const nested = pairs.filter((pair): pair is readonly [string, SourceField & { readonly path: string }] => pair[1].path !== undefined);
   return {
     score: filled.reduce((sum, f) => sum + pairScore(taken.get(f.name)!, f), 0),
-    fields: Object.fromEntries(filled.map((f) => [f.name, taken.get(f.name)!.name])),
+    map: { fields: Object.fromEntries(named.map(([name, s]) => [name, s.name])), ...(nested.length === 0 ? {} : { paths: Object.fromEntries(nested.map(([name, s]) => [name, s.path])) }) },
     choices: Object.fromEntries(
       part.fields.map((f) => [
         f.name,
@@ -578,16 +611,17 @@ function proposeShape(shape: Shape, lists: readonly SourceList[]): BindingPropos
     part: first.part.name,
     score: found.score,
     // `unsafeNameOf` refused each unsafe name of a part, so each key of the map is a safe key.
-    map: Object.fromEntries(found.picks.map(({ part, list, proposal }) => [part.name, list.from === undefined ? { fields: proposal.fields } : { from: list.from, fields: proposal.fields }])),
+    map: Object.fromEntries(found.picks.map(({ part, list, proposal }) => [part.name, list.from === undefined ? proposal.map : { from: list.from, ...proposal.map }])),
     choices: first.proposal.choices,
     partChoices: Object.fromEntries(found.picks.map(({ part, proposal }) => [part.name, proposal.choices])),
   };
 }
 
-/** This function gives the lists of a description of a source. It leaves out a list with a bad `from`. */
+/** This function gives the lists of a description of a source. It leaves out a list with a bad `from` and a field with a bad path. */
 function listsOf(source: SourceDescription): readonly SourceList[] {
   const lists: readonly SourceList[] = isFieldList(source) ? [{ fields: source }] : "lists" in source ? source.lists : [source];
-  return lists.filter((list) => list.from === undefined || isName(list.from));
+  const good = (field: SourceField): boolean => field.path === undefined || isRowPath(field.path);
+  return lists.filter((list) => list.from === undefined || isName(list.from)).map((list) => (list.fields.every(good) ? list : { ...list, fields: list.fields.filter(good) }));
 }
 
 const isFieldList = (source: SourceDescription): source is readonly SourceField[] => Array.isArray(source);
@@ -604,6 +638,7 @@ const isFieldList = (source: SourceDescription): source is readonly SourceField[
  * - An optional field of a shape gets a source field only by its name, or by its role when no other field of the part
  *   has that role.
  * - The function finds a map when one is possible: a required field can take the source field of another field.
+ * - A source field with a `path` goes into the `paths` of the map. Each other field goes into its `fields`.
  * - A list with the hint `one` fills only a part that accepts one row. A list with the hint `many` fills only a part
  *   that accepts two rows or more.
  * - Each part takes a different list. A shape with two required parts needs two lists, for example the nodes and the

@@ -245,6 +245,7 @@ export interface Bound {
 export interface PartMap {
     readonly from?: string;
     readonly fields: Readonly<Record<string, string>>;
+    readonly paths?: Readonly<Record<string, string>>;
 }
 
 ### dist/bind.d.ts#RowCount
@@ -272,6 +273,7 @@ export type SourceDescription = readonly SourceField[] | SourceList | SourceSche
 ### dist/bind.d.ts#SourceField
 export interface SourceField {
     readonly name: string;
+    readonly path?: string;
     readonly kind: FieldKind;
     readonly role?: FieldRole;
     readonly optional?: boolean;

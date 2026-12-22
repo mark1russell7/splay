@@ -136,6 +136,6 @@
     }
   },
   "dependencies": {
-    "@mark1russell7/optional": "^1.7.0"
+    "@mark1russell7/optional": "^1.9.0"
   }
 }

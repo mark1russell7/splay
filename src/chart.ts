@@ -12,7 +12,7 @@
  */
 
 import { err, ok, type Result } from "@mark1russell7/optional";
-import { fieldOf, isPlainObject, isRecord, kindOf, type DecodeError, type Fields, type Path } from "@mark1russell7/optional/read";
+import { fieldOf, isPlainObject, isRecord, kindOf, parsePointer, type DecodeError, type Fields, type Path } from "@mark1russell7/optional/read";
 import { checkBinding, proposeBindings, type Binding, type PartMap, type Source, type SourceDescription } from "./bind.js";
 import { list, validate, type Catalog } from "./catalog.js";
 import { firstNonJson, isName, refuseOthers } from "./fields.js";
@@ -80,11 +80,6 @@ export interface ChartCheckOptions {
 
 const fail = (path: Path, expected: string, value: unknown): Result<never, DecodeError> => err({ path, expected, found: kindOf(value) });
 
-/** This function gives the path of a JSON Pointer (RFC 6901). Each segment is a text. */
-function pathOfPointer(pointer: string): string[] {
-  return pointer === "" ? [] : pointer.slice(1).split("/").map((segment) => segment.replace(/~1/g, "/").replace(/~0/g, "~"));
-}
-
 /** This function checks a list of formula columns at the path `compute`. */
 function checkCompute(compute: unknown): Result<unknown, DecodeError> {
   if (!Array.isArray(compute)) return fail(["compute"], "array of formula columns", compute);
@@ -128,7 +123,7 @@ function checkView(view: unknown, shape: string, catalog: Catalog | undefined): 
   // The rows are not part of the document, so only the problems of the props count.
   const problem = validate(catalog, viewer, options ?? {}).find((p) => p.pointer === "/props" || p.pointer.startsWith("/props/"));
   if (problem === undefined) return ok(view);
-  const path = pathOfPointer(problem.pointer).slice(1);
+  const path = (parsePointer(problem.pointer) ?? []).slice(1);
   return err({ path: ["view", "options", ...path], expected: `options that the viewer ${viewer} accepts (${problem.words})`, found: kindOf(path.reduce<unknown>((at, key) => fieldOf(at, key), options ?? {})) });
 }
 
@@ -191,14 +186,15 @@ export function checkChart(definition: unknown, options: ChartCheckOptions = {})
   return ok(definition as unknown as ChartDoc);
 }
 
-/** This function gives the title of a proposed chart: the measures by the other mapped fields. */
+/** This function gives the title of a proposed chart: the measures by the other mapped fields. A path gives its last step. */
 function titleOf(shape: Shape, map: Readonly<Record<string, PartMap>>, source: Source): string {
   const measures: string[] = [];
   const others: string[] = [];
   for (const part of shape.parts) {
-    const fields = fieldOf(map, part.name) === undefined ? {} : map[part.name]!.fields;
+    const partMap = fieldOf(map, part.name) as PartMap | undefined;
     for (const field of part.fields) {
-      const sourceField = fieldOf(fields, field.name);
+      const pointer = fieldOf(partMap?.paths, field.name);
+      const sourceField = typeof pointer === "string" ? parsePointer(pointer)?.at(-1) : fieldOf(partMap?.fields, field.name);
       if (typeof sourceField !== "string") continue;
       if (field.role === "measure") measures.push(sourceField);
       else if (field.role === "time" || field.role === "dimension") others.push(sourceField);
@@ -313,7 +309,7 @@ export function chartOfChoice(choice: unknown, source: Source, options: ChoiceOp
 /**
  * This function gives the older chart choice of a chart document. It is the reverse of `chartOfChoice`. A document
  * that a choice cannot hold gives an error with the path of the first field that a choice does not have: a formula
- * column, a limit, options, steps, a key `from`, or another shape or viewer. The title and the source are not part of
+ * column, a limit, options, steps, a key `from`, a path, or another shape or viewer. The title and the source are not part of
  * a choice.
  */
 export function choiceOfChart(doc: ChartDoc, options: ChoiceOptions = {}): Result<ChartChoice, DecodeError> {
@@ -329,6 +325,7 @@ export function choiceOfChart(doc: ChartDoc, options: ChoiceOptions = {}): Resul
   const part = fieldOf(doc.bind.map, spec.part) as PartMap | undefined;
   if (part === undefined) return fail(["bind", "map", spec.part], "map of the part", part);
   if (part.from !== undefined) return fail(["bind", "map", spec.part, "from"], "no key from", part.from);
+  if (Object.keys(part.paths ?? {}).length > 0) return fail(["bind", "map", spec.part, "paths"], "no path of a nested field", part.paths);
   const x = fieldOf(part.fields, spec.fields.x) as string;
   const y = fieldOf(part.fields, spec.fields.y) as string;
   if (kind === "bars") return ok({ kind, shape: CHOICE_SHAPES.bars.shape, x, y });
