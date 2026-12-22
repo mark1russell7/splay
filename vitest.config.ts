@@ -1,10 +1,15 @@
 import { defineConfig } from "vitest/config";
-import { sharedConfig } from "@mark1russell7/test/vitest.shared";
 
 export default defineConfig({
-  ...sharedConfig,
   test: {
-    ...sharedConfig.test,
     include: ["src/**/*.test.ts"],
+    testTimeout: 10000,
+    hookTimeout: 10000,
+    pool: "threads",
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "json", "html"],
+      exclude: ["node_modules/**", "dist/**", "**/*.d.ts", "**/*.test.ts", "**/index.ts"],
+    },
   },
 });

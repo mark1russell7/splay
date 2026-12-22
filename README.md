@@ -1029,10 +1029,9 @@ The root entry has **zero runtime dependencies**. The entries `@mark1russell7/sp
 
 ### Development
 
-- `typescript` (^5.9.3) - TypeScript compiler
-- `vitest` (^3.0.0) - Testing framework
+- `typescript` (^7.0.0) - TypeScript compiler
+- `vitest` (^5.0.0) - Testing framework
 - `@mark1russell7/cue` - Build configuration tool
-- `@mark1russell7/test` - Testing utilities
 
 ### Peer Dependencies
 
