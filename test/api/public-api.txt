@@ -156,6 +156,30 @@ checkChoice: dist/chart.d.ts#checkChoice
 choiceOfChart: dist/chart.d.ts#choiceOfChart
 proposeCharts: dist/chart.d.ts#proposeCharts
 
+## ./element (dist/element.d.ts): names
+
+MOUNT_ERROR_EVENT: dist/element.d.ts#MOUNT_ERROR_EVENT
+MountElement: dist/element.d.ts#MountElement
+MountElementOptions: dist/element.d.ts#MountElementOptions
+MountErrorDetail: dist/element.d.ts#MountErrorDetail
+MountPage: dist/element.d.ts#MountPage
+type MountPhase: dist/mount-host.d.ts#MountPhase
+type MountTheme: dist/mount-host.d.ts#MountTheme
+PageElement: dist/element.d.ts#PageElement
+defineMount: dist/element.d.ts#defineMount
+
+## ./react (dist/react.d.ts): names
+
+MountComponentOptions: dist/react.d.ts#MountComponentOptions
+type MountFailure: dist/mount-host.d.ts#MountFailure
+type MountPhase: dist/mount-host.d.ts#MountPhase
+type MountTheme: dist/mount-host.d.ts#MountTheme
+MountView: dist/react.d.ts#MountView
+MountViewProps: dist/react.d.ts#MountViewProps
+ReactParts: dist/react.d.ts#ReactParts
+ReactRef: dist/react.d.ts#ReactRef
+mountComponent: dist/react.d.ts#mountComponent
+
 ## Declarations
 
 ### dist/bind.d.ts#Arg
@@ -593,6 +617,50 @@ export interface DispatchConfig<Output> {
 ### dist/dispatch.d.ts#dispatch
 export declare function dispatch<Output>(data: unknown, size: Size, path: string, config: DispatchConfig<Output>): Output | undefined;
 
+### dist/element.d.ts#MOUNT_ERROR_EVENT
+export declare const MOUNT_ERROR_EVENT = "mount-error";
+
+### dist/element.d.ts#MountElement
+export interface MountElement<Props = unknown, Rows = unknown> {
+    props: Props | null | undefined;
+    rows: Rows | null | undefined;
+}
+
+### dist/element.d.ts#MountElementOptions
+export interface MountElementOptions {
+    readonly theme?: () => MountTheme;
+    readonly logger?: MountLogger;
+    readonly telemetry?: MountTelemetry;
+}
+
+### dist/element.d.ts#MountErrorDetail
+export interface MountErrorDetail {
+    readonly phase: MountPhase | "attribute";
+    readonly error: unknown;
+}
+
+### dist/element.d.ts#MountPage
+export interface MountPage<El extends PageElement, PageEvent> {
+    readonly HTMLElement: new () => El & {
+        dispatchEvent(event: PageEvent): boolean;
+    };
+    readonly CustomEvent: new (type: string, init?: {
+        readonly detail?: unknown;
+    }) => PageEvent;
+    readonly customElements: {
+        define(tag: string, element: new () => El): void;
+    };
+}
+
+### dist/element.d.ts#PageElement
+export interface PageElement extends HostElement {
+    readonly isConnected: boolean;
+    getAttribute(name: string): string | null;
+}
+
+### dist/element.d.ts#defineMount
+export declare function defineMount<Props, Rows, El extends PageElement, PageEvent>(page: MountPage<El, PageEvent>, tag: string, mount: Mount<Props, Rows, El>, options?: MountElementOptions): void;
+
 ### dist/infer.d.ts#inferType
 export declare function inferType(value: unknown): DataType;
 
@@ -614,6 +682,18 @@ export declare function splitLayout(container: Size, ratio?: number): {
     left: Size;
     right: Size;
 };
+
+### dist/mount-host.d.ts#MountFailure
+export interface MountFailure {
+    readonly phase: MountPhase;
+    readonly error: unknown;
+}
+
+### dist/mount-host.d.ts#MountPhase
+export type MountPhase = "mount" | "update" | "destroy";
+
+### dist/mount-host.d.ts#MountTheme
+export type MountTheme = "light" | "dark";
 
 ### dist/mount.d.ts#Mount
 export type Mount<Props = unknown, Rows = unknown, El = unknown> = (el: El, input: MountInput<Props, Rows>) => Mounted<Props, Rows>;
@@ -699,6 +779,44 @@ export declare function objectPath(parent: string, key: string): string;
 
 ### dist/path.d.ts#pathDepth
 export declare function pathDepth(path: string): number;
+
+### dist/react.d.ts#MountComponentOptions
+export interface MountComponentOptions {
+    readonly name: string;
+    readonly logger?: MountLogger;
+    readonly telemetry?: MountTelemetry;
+}
+
+### dist/react.d.ts#MountView
+export interface MountView<Props, Rows, Node> {
+    (props: MountViewProps<Props, Rows>): Node;
+    displayName: string;
+}
+
+### dist/react.d.ts#MountViewProps
+export interface MountViewProps<Props = unknown, Rows = unknown> {
+    readonly props?: Props | null | undefined;
+    readonly rows?: Rows | null | undefined;
+    readonly theme: MountTheme;
+    readonly onEvent?: ((event: string, payload?: unknown) => void) | undefined;
+    readonly onFailure?: ((failure: MountFailure) => void) | undefined;
+    readonly className?: string | undefined;
+}
+
+### dist/react.d.ts#ReactParts
+export interface ReactParts<Node> {
+    createElement(type: "div", props: Record<string, unknown>): Node;
+    useRef<T>(initial: T): ReactRef<T>;
+    useLayoutEffect(effect: () => void | (() => void), deps?: readonly unknown[]): void;
+}
+
+### dist/react.d.ts#ReactRef
+export interface ReactRef<T> {
+    current: T;
+}
+
+### dist/react.d.ts#mountComponent
+export declare function mountComponent<Props, Rows, El extends HostElement, Node>(react: ReactParts<Node>, mount: Mount<Props, Rows, El>, options: MountComponentOptions): MountView<Props, Rows, Node>;
 
 ### dist/registry.d.ts#Registry
 export interface Registry<Output> {

@@ -661,6 +661,39 @@ The third type parameter is the type of the element. The entry needs no DOM type
 
 The browser runtime of `@mark1russell7/render-page` has a different contract today: it gives a shadow root and `data`, and it takes `unmount`. A module of that runtime is not a `Mount`.
 
+**A component as a custom element:** The entry `@mark1russell7/splay/element` gives a component a tag. Each page and each framework can then use the tag.
+
+```typescript
+import { defineMount } from "@mark1russell7/splay/element";
+
+defineMount(window, "x-list", mount);
+const el = Object.assign(document.createElement("x-list"), { rows: { items: [{ title: "Order" }] } });
+el.addEventListener("pick", (event) => console.log(event.detail));
+document.body.append(el);
+```
+
+- The properties `props` and `rows` take values. The attributes `props` and `rows` take JSON. The last write wins.
+- Many writes in one task give one `update`. A move of the element in the page keeps the component.
+- The attribute `theme` is `light` or `dark`. With no attribute, the option `theme` gives the theme of the page.
+- Each event of the component is an event of the element with the same name. Its `detail` is the payload.
+- A component that fails leaves the element empty. The element gives the event `mount-error` with `{ phase, error }`.
+- The component draws into the element itself, so the styles of the page apply. Write the element with no children.
+- A tag has one component. To show two versions side by side, give each version its own tag.
+
+**A component in React:** The entry `@mark1russell7/splay/react` makes a React component. The host gives its own React, so splay does not depend on React.
+
+```tsx
+import * as React from "react";
+import { mountComponent } from "@mark1russell7/splay/react";
+
+const List = mountComponent(React, mount, { name: "List" });
+const page = <List theme="dark" rows={rows} onEvent={(event, payload) => console.log(event, payload)} />;
+```
+
+A new object in `props` or `rows` gives one `update`, so keep an object when its values are the same. A failed mount or update goes to `onFailure`. With no `onFailure`, it goes to the nearest error boundary.
+
+In the two entries, a new theme starts the component again, because the contract gives the theme at the mount only. With `telemetry`, each step gives a span `splay.component <step>` and a point of the histogram `splay.component.duration`. The step is `mount`, `update` or `destroy`, and `error.type` names the error of a step that failed.
+
 **The words:** A record holds no function, so the field `text` names one. The function is a `TextFunction`: it takes the props and the rows and gives a list of texts. It needs no DOM, so a search can start it in Node.js. `wordsOf` takes the load function of the host. A record with no field `text` gives no words. A failed load or a bad result gives a problem, and the promise does not reject.
 
 ```typescript
@@ -992,7 +1025,7 @@ export const Viewer = memo(function Viewer({
 
 ### Production
 
-The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes` and `@mark1russell7/splay/bind` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package.
+The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes` and `@mark1russell7/splay/bind` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React.
 
 ### Development
 
@@ -1024,6 +1057,9 @@ splay/
 │   ├── bind.ts           # The entry /bind (checkBinding, bindRows, proposeBindings, bindLive)
 │   ├── catalog.ts        # The entry /catalog (checkCatalog, list, describe, rank, validate, wordsOf)
 │   ├── mount.ts          # The types of the mount contract, part of /catalog
+│   ├── mount-host.ts     # The host of one component, shared by /element and /react
+│   ├── element.ts        # The entry /element (defineMount)
+│   ├── react.ts          # The entry /react (mountComponent)
 │   └── __tests__/        # Unit tests
 ├── dist/                 # Compiled output
 ├── package.json

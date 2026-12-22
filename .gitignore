@@ -25,6 +25,9 @@ dist/chart.*
 dist/names.*
 dist/fields.*
 dist/mount.*
+dist/mount-host.*
+dist/element.*
+dist/react.*
 dist/document-shapes.*
 dist/shape-tables.*
 # The build output of the fixtures of the tests
