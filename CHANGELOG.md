@@ -1,5 +1,11 @@
 # Change history
 
+## 0.2.15
+
+### Patch Changes
+
+- 4d0106c: The package comes from a build with newer versions of the build tools. Its API does not change.
+
 ## 0.2.14
 
 ### Patch Changes
