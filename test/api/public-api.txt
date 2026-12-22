@@ -103,6 +103,29 @@ checkQueryStep: dist/bind-query.d.ts#checkQueryStep
 queryProblemsText: dist/bind-query.d.ts#queryProblemsText
 queryStep: dist/bind-query.d.ts#queryStep
 
+## ./bind-live (dist/bind-live.d.ts): names
+
+AUTO_TRANSPORTS: dist/bind-live.d.ts#AUTO_TRANSPORTS
+LIVE_KIND: dist/bind-live.d.ts#LIVE_KIND
+LIVE_OPERATORS: dist/bind-live.d.ts#LIVE_OPERATORS
+LIVE_TRANSPORTS: dist/bind-live.d.ts#LIVE_TRANSPORTS
+LiveBindingConfig: dist/bind-live.d.ts#LiveBindingConfig
+LiveCondition: dist/bind-live.d.ts#LiveCondition
+LiveConfig: dist/bind-live.d.ts#LiveConfig
+LiveDocument: dist/bind-live.d.ts#LiveDocument
+LiveOpen: dist/bind-live.d.ts#LiveOpen
+LiveOperator: dist/bind-live.d.ts#LiveOperator
+LiveOrder: dist/bind-live.d.ts#LiveOrder
+LivePageApi: dist/bind-live.d.ts#LivePageApi
+LivePageQuery: dist/bind-live.d.ts#LivePageQuery
+LiveQuery: dist/bind-live.d.ts#LiveQuery
+LiveTransport: dist/bind-live.d.ts#LiveTransport
+checkLiveSource: dist/bind-live.d.ts#checkLiveSource
+liveAdapter: dist/bind-live.d.ts#liveAdapter
+liveBinding: dist/bind-live.d.ts#liveBinding
+liveQueryOf: dist/bind-live.d.ts#liveQueryOf
+pageApiOpen: dist/bind-live.d.ts#pageApiOpen
+
 ## ./catalog (dist/catalog.d.ts): names
 
 Accept: dist/catalog.d.ts#Accept
@@ -196,6 +219,108 @@ ReactRef: dist/react.d.ts#ReactRef
 mountComponent: dist/react.d.ts#mountComponent
 
 ## Declarations
+
+### dist/bind-live.d.ts#AUTO_TRANSPORTS
+export declare const AUTO_TRANSPORTS: readonly LiveTransport[];
+
+### dist/bind-live.d.ts#LIVE_KIND
+export declare const LIVE_KIND = "live";
+
+### dist/bind-live.d.ts#LIVE_OPERATORS
+export declare const LIVE_OPERATORS: readonly ["==", "!=", "<", "<=", ">", ">=", "in", "not-in", "array-contains", "array-contains-any"];
+
+### dist/bind-live.d.ts#LIVE_TRANSPORTS
+export declare const LIVE_TRANSPORTS: readonly ["websocket", "http-stream", "long-poll", "poll"];
+
+### dist/bind-live.d.ts#LiveBindingConfig
+export interface LiveBindingConfig extends LiveConfig {
+    readonly shape: string;
+    readonly map: Readonly<Record<string, PartMap>>;
+    readonly steps?: readonly Step[];
+}
+
+### dist/bind-live.d.ts#LiveCondition
+export interface LiveCondition {
+    readonly field: string;
+    readonly op: LiveOperator;
+    readonly value: Arg;
+}
+
+### dist/bind-live.d.ts#LiveConfig
+export interface LiveConfig {
+    readonly table: string;
+    readonly where?: readonly LiveCondition[];
+    readonly order?: LiveOrder;
+    readonly limit?: number;
+    readonly transport?: "auto" | LiveTransport;
+}
+
+### dist/bind-live.d.ts#LiveDocument
+export interface LiveDocument {
+    readonly id: string;
+    data(): unknown;
+}
+
+### dist/bind-live.d.ts#LiveOpen
+export type LiveOpen = (query: LiveQuery, onRows: (rows: readonly unknown[]) => void, onError: (cause: unknown) => void) => () => void;
+
+### dist/bind-live.d.ts#LiveOperator
+export type LiveOperator = (typeof LIVE_OPERATORS)[number];
+
+### dist/bind-live.d.ts#LiveOrder
+export interface LiveOrder {
+    readonly field: string;
+    readonly direction?: "asc" | "desc";
+}
+
+### dist/bind-live.d.ts#LivePageApi
+export interface LivePageApi {
+    collection(path: string): LivePageQuery;
+}
+
+### dist/bind-live.d.ts#LivePageQuery
+export interface LivePageQuery {
+    where(field: string, op: string, value: unknown): LivePageQuery;
+    orderBy(field: string, direction?: "asc" | "desc"): LivePageQuery;
+    limit(count: number): LivePageQuery;
+    onSnapshot(next: (snapshot: {
+        readonly docs: readonly LiveDocument[];
+    }) => void, error?: (cause: unknown) => void): () => void;
+}
+
+### dist/bind-live.d.ts#LiveQuery
+export interface LiveQuery {
+    readonly table: string;
+    readonly where: readonly {
+        readonly field: string;
+        readonly op: LiveOperator;
+        readonly value: unknown;
+    }[];
+    readonly order?: {
+        readonly field: string;
+        readonly direction: "asc" | "desc";
+    };
+    readonly limit?: number;
+    readonly transports: readonly LiveTransport[];
+}
+
+### dist/bind-live.d.ts#LiveTransport
+export type LiveTransport = (typeof LIVE_TRANSPORTS)[number];
+
+### dist/bind-live.d.ts#checkLiveSource
+export declare function checkLiveSource(source: Source): Result<Source, DecodeError>;
+
+### dist/bind-live.d.ts#liveAdapter
+export declare function liveAdapter(open: LiveOpen): SourceAdapter;
+
+### dist/bind-live.d.ts#liveBinding
+export declare function liveBinding(config: LiveBindingConfig, shapes?: readonly Shape[]): Result<Binding, DecodeError>;
+
+### dist/bind-live.d.ts#liveQueryOf
+export declare function liveQueryOf(request: SourceRequest): Result<LiveQuery, DecodeError>;
+
+### dist/bind-live.d.ts#pageApiOpen
+export declare function pageApiOpen(api: LivePageApi): LiveOpen;
 
 ### dist/bind-query.d.ts#CheckedQueryStep
 export interface CheckedQueryStep {

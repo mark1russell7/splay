@@ -29,6 +29,11 @@
       "import": "./dist/bind-query.js",
       "default": "./dist/bind-query.js"
     },
+    "./bind-live": {
+      "types": "./dist/bind-live.d.ts",
+      "import": "./dist/bind-live.js",
+      "default": "./dist/bind-live.js"
+    },
     "./catalog": {
       "types": "./dist/catalog.d.ts",
       "import": "./dist/catalog.js",

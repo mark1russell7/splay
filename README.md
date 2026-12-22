@@ -58,6 +58,7 @@ Splay is a framework-agnostic rendering engine that uses **type-driven dispatch*
 - **Data Shapes**: The entry `/shapes` names the kinds of data that a viewer draws, and checks data against them. It finds the viewers of a shape, and gives the data as text tables
 - **Bindings**: The entry `/bind` maps a source of rows to a shape with data, checks the rows, and follows a live source
 - **Query steps**: The entry `/bind-query` filters, sorts and groups the rows of a binding with a query as data
+- **Live sources**: The entry `/bind-live` binds a part to the rows of a table with a small config, and the part follows each change
 - **Chart documents**: The entry `/chart` holds a chart as data: a title, a binding, formula columns, a viewer and limit lines
 
 ## Architecture
@@ -593,6 +594,34 @@ await bindOnce({ ...binding, steps: [{ program, limit: 100, budgetMs: 50 }] }, a
 
 The entry needs the optional peer dependency `@mark1russell7/coeval`. The filter language is an input: give the module `@procedures/client/query`.
 
+#### Live sources
+
+The entry `@mark1russell7/splay/bind-live` gives the source kind `live`: a part follows the rows of a table. The config is data, and `liveBinding` makes a checked binding from it.
+
+```typescript
+import { bindLive } from "@mark1russell7/splay/bind";
+import { liveAdapter, liveBinding, pageApiOpen } from "@mark1russell7/splay/bind-live";
+
+const tasks = liveBinding({
+  table: "tasks",
+  where: [{ field: "site", op: "==", value: { $state: "site" } }],
+  order: { field: "due", direction: "desc" },
+  limit: 20,
+  transport: "auto", // a WebSocket, then an HTTP stream, then a poll
+  shape: "table",
+  map: { rows: { fields: {} } },
+});
+
+// `db` has collection(path).where().orderBy().limit().onSnapshot(next, error).
+const adapters = { live: liveAdapter(pageApiOpen(db)) };
+if (tasks.tag === "ok") bindLive(tasks.value, adapters, { state: { site: null } }, draw);
+```
+
+- **The conditions:** The operators are the ones of the page API: `==`, `!=`, `<`, `<=`, `>`, `>=`, `in`, `not-in`, `array-contains` and `array-contains-any`. A reference with the value `null` removes its condition.
+- **The host:** `liveAdapter` takes one function, `LiveOpen`. It follows a query and gives all its rows after each change. This entry opens no connection. `transports` of the query is the order in which the host tries them.
+- **The page API:** `pageApiOpen` makes this function from an object with `collection`. A row has the id of its document in the field `id`. The page API selects its transport, so use `auto`.
+- **The checks:** `liveBinding` names the path of a bad field in the binding. `checkLiveSource` checks the source of a stored binding.
+
 ### 9. The Catalog
 
 The entry `@mark1russell7/splay/catalog` holds a catalog of view components. Pages and replies pick a component from it. A component is one record and one module. The record is plain data: it has no function.
@@ -1062,7 +1091,7 @@ export const Viewer = memo(function Viewer({
 
 ### Production
 
-The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes` and `@mark1russell7/splay/bind` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entry `@mark1russell7/splay/bind-query` also uses `@mark1russell7/coeval`, an optional peer dependency. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React.
+The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes`, `@mark1russell7/splay/bind` and `@mark1russell7/splay/bind-live` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entry `@mark1russell7/splay/bind-query` also uses `@mark1russell7/coeval`, an optional peer dependency. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React.
 
 ### Development
 
@@ -1092,6 +1121,7 @@ splay/
 │   ├── shape-tables.ts   # The text tables of a shape (shapeTables), part of /shapes
 │   ├── bind.ts           # The entry /bind (checkBinding, bindRows, proposeBindings, bindLive)
 │   ├── bind-query.ts     # The entry /bind-query (queryStep, checkQueryStep)
+│   ├── bind-live.ts      # The entry /bind-live (liveBinding, liveAdapter, pageApiOpen)
 │   ├── catalog.ts        # The entry /catalog (checkCatalog, list, describe, rank, validate, wordsOf)
 │   ├── mount.ts          # The types of the mount contract, part of /catalog
 │   ├── mount-host.ts     # The host of one component, shared by /element and /react
