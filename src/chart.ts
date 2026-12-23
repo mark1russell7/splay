@@ -12,11 +12,11 @@
  */
 
 import { err, ok, type Result } from "@mark1russell7/optional";
-import { fieldOf, isPlainObject, isRecord, kindOf, type DecodeError, type Fields, type Path } from "@mark1russell7/optional/read";
+import { fieldOf, isPlainObject, isRecord, isUnsafeKey, kindOf, type DecodeError, type Fields, type Path } from "@mark1russell7/optional/read";
 import { checkBinding, proposeBindings, type Binding, type PartMap, type Source, type SourceDescription } from "./bind.js";
 import { list, validate, type Catalog } from "./catalog.js";
 import { firstNonJson, isName, refuseOthers } from "./fields.js";
-import { SAFE_FIELD_NAME, isUnsafeName } from "./names.js";
+import { SAFE_FIELD_NAME } from "./names.js";
 import { SHAPES, shapeById, type Shape } from "./shapes.js";
 
 export type { DecodeError, Path } from "@mark1russell7/optional/read";
@@ -97,7 +97,7 @@ function checkCompute(compute: unknown): Result<unknown, DecodeError> {
     if (others.tag === "err") return others;
     const name = fieldOf(column, "name");
     if (!isName(name)) return fail([...at, "name"], "name of a column", name);
-    if (isUnsafeName(name)) return fail([...at, "name"], SAFE_FIELD_NAME, name);
+    if (isUnsafeKey(name)) return fail([...at, "name"], SAFE_FIELD_NAME, name);
     if (names.has(name)) return fail([...at, "name"], "name that no other formula column has", name);
     names.add(name);
     const program = fieldOf(column, "program");

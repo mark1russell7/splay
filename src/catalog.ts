@@ -12,9 +12,8 @@
  */
 
 import { err, ok, type Result } from "@mark1russell7/optional";
-import { isPlainObject, kindOf, type Fields, type Path } from "@mark1russell7/optional/read";
+import { isPlainObject, isUnsafeKey, kindOf, type Fields, type Path } from "@mark1russell7/optional/read";
 import { pointerText, schemaChecker, type JsonSchema, type SchemaChecker } from "@mark1russell7/optional/schema";
-import { isUnsafeName } from "./names.js";
 import { SHAPES, checkShape, shapeById, shapeErrorText, type Shape } from "./shapes.js";
 
 export type { JsonSchema } from "@mark1russell7/optional/schema";
@@ -299,7 +298,7 @@ function checkPointer(value: unknown, path: Path, out: CatalogProblem[]): void {
     out.push(problem(path, "expected a JSON Pointer of a field, for example /title"));
     return;
   }
-  if (pointerSegments(value).some(isUnsafeName)) out.push(problem(path, "expected a pointer with no segment __proto__, constructor or prototype"));
+  if (pointerSegments(value).some(isUnsafeKey)) out.push(problem(path, "expected a pointer with no segment __proto__, constructor or prototype"));
 }
 
 /** This function gives the segments of a JSON Pointer. */
@@ -756,7 +755,7 @@ function applyStep(props: unknown, step: MigrationStep): unknown {
   const parentOf = (root: unknown, pointer: string): { parent: unknown; key: string } | undefined => {
     const segments = pointerSegments(pointer);
     const key = segments.pop();
-    if (key === undefined || segments.some(isUnsafeName) || isUnsafeName(key)) return undefined;
+    if (key === undefined || segments.some(isUnsafeKey) || isUnsafeKey(key)) return undefined;
     const parent = read(root, segments);
     return parent.found ? { parent: parent.value, key } : undefined;
   };

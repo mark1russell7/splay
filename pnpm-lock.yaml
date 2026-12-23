@@ -186,7 +186,7 @@ importers:
   .:
     dependencies:
       '@mark1russell7/optional':
-        specifier: ^1.7.0
+        specifier: ^1.8.0
         version: 1.9.0
     devDependencies:
       '@changesets/cli':
