@@ -226,9 +226,11 @@ describe("shapeTables", () => {
       {
         caption: "Shapes",
         head: ["Kind", "Text", "Layer"],
-        rows: [["box", "Plan", "Main"], ["note", "", "Main"], ["text", "This week", "Back"], ["arrow", "from Plan to a point: first", "Main"]],
+        rows: [["box", "Plan", "Main"], ["note", "", "Main"], ["text", "This week", "Back"], ["arrow", "from Plan to a point: first", "Main"], ["image", "map.png", "Main"]],
       },
     ]);
+    // The text of an image comes before the name of its file.
+    expect(tables("board", withValue(DOCUMENT_FIXTURES["board"]!.fit[0], ["shapes", "4", "text"], "The map of the trip"))[0]!.rows[4]![1]).toBe("The map of the trip");
     // An arrow to a shape with no text names the id of the shape.
     const data = withValue(DOCUMENT_FIXTURES["board"]!.fit[0], ["shapes", "3", "to"], { shape: "milk" });
     expect(tables("board", data)[0]!.rows[3]![1]).toBe("from Plan to milk: first");
