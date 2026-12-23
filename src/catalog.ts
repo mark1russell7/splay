@@ -7,17 +7,37 @@
  * `resolveMajor` applies the rule of an older major. These functions do no I/O. `wordsOf` gives the words of a
  * component for a search. Its only I/O is the load function of the host.
  *
+ * A control record is the second kind of record: a button, a field or a toggle that is a class of the host. `checkControls`
+ * checks the control records, and `costOfControls` adds their costs.
+ *
  * This entry has one dependency, `@mark1russell7/optional`. Its entry `/schema` checks each JSON Schema. The root entry
  * keeps no dependency.
  */
 
 import { err, ok, type Result } from "@mark1russell7/optional";
-import { isPlainObject, kindOf, type Fields, type Path } from "@mark1russell7/optional/read";
+import { isPlainObject, isUnsafeKey, kindOf, type Fields, type Path } from "@mark1russell7/optional/read";
 import { pointerText, schemaChecker, type JsonSchema, type SchemaChecker } from "@mark1russell7/optional/schema";
-import { isUnsafeName } from "./names.js";
+import { ID, NAME, checkList, checkModule, isText, nonData, own, problem, type CatalogProblem, type ModuleAddress } from "./catalog-check.js";
 import { SHAPES, checkShape, shapeById, shapeErrorText, type Shape } from "./shapes.js";
 
 export type { JsonSchema } from "@mark1russell7/optional/schema";
+export type { CatalogProblem, ModuleAddress } from "./catalog-check.js";
+export {
+  CONTROL_KINDS,
+  CONTROL_RULES,
+  CONTROL_SHOWS,
+  CONTROL_SIZES,
+  checkControl,
+  checkControls,
+  costOfControls,
+  type ControlCost,
+  type ControlKind,
+  type ControlRecord,
+  type ControlRule,
+  type ControlShow,
+  type ControlSize,
+  type ControlsCost,
+} from "./controls.js";
 export type {
   Mount,
   MountAttributes,
@@ -57,14 +77,6 @@ export interface ActionOut {
   readonly payload: JsonSchema;
   /** One sentence about the event, for a person. */
   readonly says: string;
-}
-
-/** The address of a module: a path of the site under `/shared/`, and the name of the export of the mount function. */
-export interface ModuleAddress {
-  /** The path of the module. It starts with `/shared/`. It has no `.` or `..` segment, no query and no origin. */
-  readonly href: string;
-  /** The name of the export of the module. */
-  readonly export: string;
 }
 
 /**
@@ -169,23 +181,9 @@ export interface ComponentRecord {
 /** A catalog: a list of component records. */
 export type Catalog = readonly ComponentRecord[];
 
-/** A problem: the JSON Pointer (RFC 6901) of the bad field, and the problem in words. */
-export interface CatalogProblem {
-  /** The JSON Pointer of the bad field. An empty text is the root. */
-  readonly pointer: string;
-  /** The problem, in words. */
-  readonly words: string;
-}
-
-const problem = (path: Path, words: string): CatalogProblem => ({ pointer: pointerText(path), words });
-
-const ID = /^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)*$/;
-const NAME = /^[a-z][a-z0-9-]*$/;
 const SEMVER =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
 const PATH_DATA = /^\s*[Mm][\s\d.,eE+\-MmLlHhVvCcSsQqTtAaZz]*$/;
-const EXPORT_NAME = /^[A-Za-z_$][\w$]*$/;
-const HREF_SEGMENT = /^[A-Za-z0-9._@~+-]+$/;
 const POINTER = /^(\/([^~/]|~[01])*)*$/;
 
 const RECORD_KEYS: ReadonlySet<string> = new Set([
@@ -225,81 +223,13 @@ function checkerOf(schema: unknown, path: Path): Result<SchemaChecker, readonly 
   return made.tag === "ok" ? ok(made.value) : err(made.error.map((p) => ({ pointer: pointerText(path) + p.pointer, words: `JSON Schema: ${p.problem}` })));
 }
 
-/** This function finds each value that JSON cannot hold: a function, a symbol, a bigint, a cycle, a class instance. */
-function nonData(value: unknown, path: Path, stack: Set<object>, out: CatalogProblem[]): void {
-  switch (typeof value) {
-    case "function":
-      out.push(problem(path, "a function: a record holds only data"));
-      return;
-    case "symbol":
-    case "bigint":
-    case "undefined":
-      out.push(problem(path, `a ${typeof value}: a record holds only JSON data`));
-      return;
-    case "number":
-      if (!Number.isFinite(value)) out.push(problem(path, "a number that is not finite: a record holds only JSON data"));
-      return;
-    case "string":
-    case "boolean":
-      return;
-  }
-  if (value === null) return;
-  const object = value as object;
-  if (stack.has(object)) {
-    out.push(problem(path, "a cycle: a record holds only JSON data"));
-    return;
-  }
-  stack.add(object);
-  if (Array.isArray(object)) {
-    object.forEach((item: unknown, i) => nonData(item, [...path, i], stack, out));
-  } else if (isPlainObject(object)) {
-    if (Object.getOwnPropertySymbols(object).length > 0) out.push(problem(path, "a symbol key: a record holds only JSON data"));
-    for (const key of Object.keys(object)) {
-      const descriptor = Object.getOwnPropertyDescriptor(object, key);
-      if (descriptor !== undefined && (descriptor.get !== undefined || descriptor.set !== undefined)) {
-        out.push(problem([...path, key], "an accessor: a record holds only data"));
-        continue;
-      }
-      const item: unknown = descriptor?.value;
-      // An absent optional field can be `undefined` in an object literal. JSON leaves it out.
-      if (item !== undefined) nonData(item, [...path, key], stack, out);
-    }
-  } else {
-    out.push(problem(path, "an object that is not a plain record or an array: a record holds only JSON data"));
-  }
-  stack.delete(object);
-}
-
-const own = (record: Fields, key: string): unknown => (Object.hasOwn(record, key) ? record[key] : undefined);
-
-const isText = (value: unknown): value is string => typeof value === "string" && value.trim() !== "";
-
-/** This function checks a module address at `path`. */
-function checkModule(value: unknown, path: Path, out: CatalogProblem[]): void {
-  if (!isPlainObject(value)) {
-    out.push(problem(path, `expected a module address { href, export }, found ${kindOf(value)}`));
-    return;
-  }
-  const href = own(value, "href");
-  const segments = typeof href === "string" && href.startsWith("/shared/") ? href.slice("/shared/".length).split("/") : undefined;
-  if (segments === undefined || !segments.every((s) => HREF_SEGMENT.test(s) && s !== "." && s !== "..")) {
-    out.push(problem([...path, "href"], "expected a path under /shared/ with no . or .. segment, no query and no origin"));
-  }
-  if (typeof own(value, "export") !== "string" || !EXPORT_NAME.test(own(value, "export") as string)) {
-    out.push(problem([...path, "export"], "expected the name of an export"));
-  }
-  for (const key of Object.keys(value)) {
-    if (key !== "href" && key !== "export") out.push(problem([...path, key], "a field that a module address does not have"));
-  }
-}
-
 /** This function checks a JSON Pointer of a migration at `path`. */
 function checkPointer(value: unknown, path: Path, out: CatalogProblem[]): void {
   if (typeof value !== "string" || !POINTER.test(value) || value === "") {
     out.push(problem(path, "expected a JSON Pointer of a field, for example /title"));
     return;
   }
-  if (pointerSegments(value).some(isUnsafeName)) out.push(problem(path, "expected a pointer with no segment __proto__, constructor or prototype"));
+  if (pointerSegments(value).some(isUnsafeKey)) out.push(problem(path, "expected a pointer with no segment __proto__, constructor or prototype"));
 }
 
 /** This function gives the segments of a JSON Pointer. */
@@ -312,15 +242,6 @@ function pointerSegments(pointer: string): string[] {
 
 /** This function gives the major of a SemVer text. */
 const majorOf = (version: string): number => Number(version.split(".")[0]);
-
-/** This function checks a list at `path` and calls `each` for each item. */
-function checkList(value: unknown, path: Path, words: string, out: CatalogProblem[], each: (item: unknown, at: Path) => void): void {
-  if (!Array.isArray(value)) {
-    out.push(problem(path, `expected ${words}, found ${kindOf(value)}`));
-    return;
-  }
-  value.forEach((item: unknown, i) => each(item, [...path, i]));
-}
 
 /** This function checks the field `key` of a record: an id of lower case words with hyphens. */
 function checkName(record: Fields, key: string, path: Path, out: CatalogProblem[]): void {
@@ -756,7 +677,7 @@ function applyStep(props: unknown, step: MigrationStep): unknown {
   const parentOf = (root: unknown, pointer: string): { parent: unknown; key: string } | undefined => {
     const segments = pointerSegments(pointer);
     const key = segments.pop();
-    if (key === undefined || segments.some(isUnsafeName) || isUnsafeName(key)) return undefined;
+    if (key === undefined || segments.some(isUnsafeKey) || isUnsafeKey(key)) return undefined;
     const parent = read(root, segments);
     return parent.found ? { parent: parent.value, key } : undefined;
   };

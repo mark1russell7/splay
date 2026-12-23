@@ -54,7 +54,9 @@ function boardTables(data: ShapeData): ShapeTable[] {
     return id === "" ? "a point" : (names.get(id) ?? id);
   };
   const words = (shape: unknown): string => {
-    if (text(shape, "kind") !== "arrow") return text(shape, "text");
+    const kind = text(shape, "kind");
+    if (kind === "image") return firstText(text(shape, "text"), text(fieldOf(shape, "file"), "name"));
+    if (kind !== "arrow") return text(shape, "text");
     const label = text(shape, "text");
     return `from ${endText(fieldOf(shape, "from"))} to ${endText(fieldOf(shape, "to"))}${label === "" ? "" : `: ${label}`}`;
   };

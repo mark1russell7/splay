@@ -25,11 +25,15 @@ dist/catalog.*
 dist/chart.*
 # The build output of a module of these entries
 dist/names.*
+dist/catalog-check.*
+dist/controls.*
 dist/fields.*
 dist/mount.*
 dist/mount-host.*
 dist/element.*
 dist/react.*
+dist/kit.*
+dist/kit-*
 dist/document-shapes.*
 dist/shape-tables.*
 # The build output of the fixtures of the tests

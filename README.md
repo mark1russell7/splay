@@ -60,6 +60,7 @@ Splay is a framework-agnostic rendering engine that uses **type-driven dispatch*
 - **Query steps**: The entry `/bind-query` filters, sorts and groups the rows of a binding with a query as data
 - **Live sources**: The entry `/bind-live` binds a part to the rows of a table with a small config, and the part follows each change
 - **Chart documents**: The entry `/chart` holds a chart as data: a title, a binding, formula columns, a viewer and limit lines
+- **The kit**: The entry `/kit` has a toggle, a choice and a drag, each control with a component record and a mount
 
 ## Architecture
 
@@ -462,7 +463,7 @@ if (page.tag === "ok") shapeTables(shapeById("page")!, page.value);
 | `figures` | `figures` (1 to 6 rows): `label`, `value`, `unit?`, `lo?`, `hi?` (not below `lo`), `tone?` |
 | `options` | `options`: `id`, `title`, `summary?`. `measures?`: `option` (an id of an option), `name`, `value`, `unit?`, `lo?`, `hi?`. `recommended?` (at most 1 row): `option` |
 | `text` | `text` (1 row): `text`. A viewer shows it as text and not as HTML |
-| `board` | `layers` (1 or more rows): `id`, `name`, `hidden?`, `locked?`. `shapes`: `id`, `layer` (an id of a layer), `kind` (`box`, `note`, `text` or `arrow`), and the fields of that kind |
+| `board` | `layers` (1 or more rows): `id`, `name`, `hidden?`, `locked?`. `shapes`: `id`, `layer` (an id of a layer), `kind` (`box`, `note`, `text`, `arrow` or `image`), and the fields of that kind |
 | `room` | `scenes` (1 row): a scene with `schema`, `room`, `objects?` and `layers?`, or a room with `schema`, `unit`, `height`, `wallThickness`, `walls`, `openings?` and `floors?` |
 | `geo-map` | `layers`: `id`, `features` (GeoJSON), `style`, `source` (with a title and a license), `legend?`, `filter?`, `label?`, `simplifyMm?` |
 | `page` | `pages` (1 row): `title`, and `address` or `text`, but not the two. An address is an `http` or `https` URL, or a path from the root |
@@ -770,6 +771,38 @@ await wordsOf(searched, (href) => import(base + href), { title: "Plan" }, { item
 // { tag: "ok", value: [...] }
 ```
 
+**The control records:** A button, a field or a toggle of a design kit is a class. It mounts no view of data, so it has its own kind of record. A gate can then read a page as its parts, hold the rules and add the costs.
+
+```typescript
+import { checkControls, costOfControls, type ControlRecord } from "@mark1russell7/splay/catalog";
+
+const button: ControlRecord = {
+  id: "button",
+  class: "k-btn",
+  size: "md",
+  use: "Each action that is not the main action.",
+  rules: ["state-in-control"],
+  shows: ["action", "state"],
+  state: ["aria-pressed", "disabled"],
+  cost: { cssBytes: 400, scriptBytes: 0, renderMs: 0.2 },
+};
+
+checkControls([button]).tag; // "ok"
+costOfControls([button], { button: 10 }); // { cssBytes: 400, scriptBytes: 0, renderMs: 2, unmeasured: [] }
+```
+
+| Field | What it holds |
+| --- | --- |
+| `id`, `class` | The id of the part, and the one class that makes an element this part |
+| `size`, `kind?` | The size step (`md`, `sm` or `text`), and the kind that the class gives, for example `primary` |
+| `needs?` | The ids of the parts that this part changes. The class of one of them is on the same element |
+| `use`, `rules` | When a page uses the part, and the ids of its composition rules in `CONTROL_RULES` |
+| `shows`, `state` | The facts that the part shows, and the attributes that show its state |
+| `module?` | `{ href, export }` of the script that makes the part. A part with no module is only a class |
+| `cost?` | `{ cssBytes, scriptBytes, renderMs? }`. A tool of the host measures it. `renderMs` is the time to draw one control |
+
+`checkControls` refuses two records with one id or one class, and a part that needs an absent part. A host with its own rules gives them as the second argument. In `costOfControls`, the bytes of a part and of a shared module count one time. The render time counts for each control. `unmeasured` names the used parts with no render time.
+
 The entry `/catalog` uses the entry `/schema` of `@mark1russell7/optional` for each JSON Schema. It has no JSON Schema code of its own.
 
 ### 10. Chart Documents
@@ -806,6 +839,32 @@ const checked = checkChart(chart, { catalog });
 **The older choices:** `chartOfChoice(choice, source)` changes an older chart choice into a chart document. A choice is plain JSON: `kind` (`bars` or `line`), `shape`, `x`, `y` and `series`. `choiceOfChart` gives the same choice back, so the change keeps each value.
 
 The entry `/chart` uses `@mark1russell7/optional`, as the entry `/bind` does. It does no I/O.
+
+### 11. The Kit
+
+The entry `@mark1russell7/splay/kit` has the controls of a page, with no framework: a toggle, a choice in place of a dropdown, the drag with one pointer, and the element builder that they use.
+
+```ts
+import { KIT_COMPONENTS, choiceNodes, dragFrom, h, toggle } from "@mark1russell7/splay/kit";
+
+const row = toggle({ label: "Notifications", on: false, onChange: (on) => save(on), onError: (error) => report(error) });
+const order = choiceNodes({ label: "Order", options: [{ value: "new", label: "Newest first" }, { value: "old", label: "Oldest first" }] });
+document.body.append(h("main", null, row, order));
+
+const catalog = [...KIT_COMPONENTS, ...myRecords];
+```
+
+- `toggle` shows the asked state at once. While a promise of `onChange` runs, the row takes no press. When the promise fails, the switch goes back.
+- `choiceNodes` shows its options as buttons in the flow of the page. A list with more than six options folds to its value. The box has `value`, `disabled` and the events of a `select`.
+- `suggestNodes` gives the words that a text field suggests.
+- `dragFrom` and `startDrag` give the points of a drag with a mouse, a pen or a finger. The page tells what a drop means.
+- `h`, `s` and `el` make elements of HTML and SVG from attributes and children.
+
+**The records:** `KIT_COMPONENTS` has a component record for the toggle and for the choice. Their mounts `toggleMount` and `choiceMount` follow the mount contract, so `defineMount` and `mountComponent` can draw them. The host serves the files of `dist/` below `/shared/splay/`, or it changes `module.href`.
+
+**The telemetry:** each act of a person on a mounted control gives one point of the counter `splay.kit.acts` and one span. They have the attributes `splay.component.name` and `splay.kit.act` (`press`, `open` or `choose`). They do not have a word of the props.
+
+The entry has no dependency. Its types need the DOM types of TypeScript. The other entries do not need them.
 
 ## API Reference
 
@@ -1091,7 +1150,7 @@ export const Viewer = memo(function Viewer({
 
 ### Production
 
-The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes`, `@mark1russell7/splay/bind` and `@mark1russell7/splay/bind-live` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entry `@mark1russell7/splay/bind-query` also uses `@mark1russell7/coeval`, an optional peer dependency. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React.
+The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes`, `@mark1russell7/splay/bind` and `@mark1russell7/splay/bind-live` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entry `@mark1russell7/splay/bind-query` also uses `@mark1russell7/coeval`, an optional peer dependency. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React. The entry `@mark1russell7/splay/kit` has no dependency.
 
 ### Development
 
@@ -1123,14 +1182,19 @@ splay/
 │   ├── bind-query.ts     # The entry /bind-query (queryStep, checkQueryStep)
 │   ├── bind-live.ts      # The entry /bind-live (liveBinding, liveAdapter, pageApiOpen)
 │   ├── catalog.ts        # The entry /catalog (checkCatalog, list, describe, rank, validate, wordsOf)
+│   ├── controls.ts       # The control records (checkControls, costOfControls), part of /catalog
+│   ├── catalog-check.ts  # The checks that the two kinds of record share, part of /catalog
 │   ├── mount.ts          # The types of the mount contract, part of /catalog
 │   ├── mount-host.ts     # The host of one component, shared by /element and /react
 │   ├── element.ts        # The entry /element (defineMount)
 │   ├── react.ts          # The entry /react (mountComponent)
+│   ├── kit.ts            # The entry /kit: the element builder, the toggle, the choice and the drag
+│   ├── kit-*.ts          # The modules of /kit. Only they use the DOM types
 │   └── __tests__/        # Unit tests
 ├── dist/                 # Compiled output
 ├── package.json
 ├── tsconfig.json
+├── tsconfig.core.json    # The check that no other module uses the DOM types
 └── vitest.config.ts
 ```
 

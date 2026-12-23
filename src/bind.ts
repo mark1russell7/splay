@@ -9,9 +9,9 @@
  */
 
 import { err, ok, type Result } from "@mark1russell7/optional";
-import { fieldOf, isPlainObject, isRecord, kindOf, parsePointer, pathText, readPointer, type DecodeError, type Fields, type Path } from "@mark1russell7/optional/read";
+import { fieldOf, isPlainObject, isRecord, isUnsafeKey, kindOf, parsePointer, pathText, readPointer, type DecodeError, type Fields, type Path } from "@mark1russell7/optional/read";
 import { isName, refuseOthers } from "./fields.js";
-import { SAFE_FIELD_NAME, UNSAFE_NAMES_TEXT, isUnsafeName, unsafeNameOf } from "./names.js";
+import { SAFE_FIELD_NAME, UNSAFE_NAMES_TEXT, unsafeNameOf } from "./names.js";
 import { SHAPES, checkShape, shapeById, type FieldKind, type FieldRole, type Shape, type ShapeData, type ShapeField, type ShapePart } from "./shapes.js";
 
 /** A reference of an argument: the name of a field of the page state, or of the payload of an event. */
@@ -274,7 +274,7 @@ export function checkBinding(definition: unknown, shapes: readonly Shape[] = SHA
     for (const [key, record] of [["fields", fields], ["paths", paths ?? {}]] as const) {
       for (const [name, sourceField] of Object.entries(record)) {
         const here: Path = [...at, key, name];
-        if (isUnsafeName(name)) return fail(here, SAFE_FIELD_NAME, sourceField);
+        if (isUnsafeKey(name)) return fail(here, SAFE_FIELD_NAME, sourceField);
         if (fieldNames.length > 0 && !fieldNames.includes(name)) return fail(here, `field of the part ${part.name}: ${fieldNames.join(", ")}`, sourceField);
         if (key === "fields" && !isName(sourceField)) return fail(here, "name of a source field", sourceField);
         if (key === "paths" && !isRowPath(sourceField)) return fail(here, POINTER, sourceField);

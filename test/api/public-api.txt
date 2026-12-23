@@ -130,10 +130,21 @@ pageApiOpen: dist/bind-live.d.ts#pageApiOpen
 
 Accept: dist/catalog.d.ts#Accept
 ActionOut: dist/catalog.d.ts#ActionOut
+CONTROL_KINDS: dist/controls.d.ts#CONTROL_KINDS
+CONTROL_RULES: dist/controls.d.ts#CONTROL_RULES
+CONTROL_SHOWS: dist/controls.d.ts#CONTROL_SHOWS
+CONTROL_SIZES: dist/controls.d.ts#CONTROL_SIZES
 Catalog: dist/catalog.d.ts#Catalog
-CatalogProblem: dist/catalog.d.ts#CatalogProblem
+type CatalogProblem: dist/catalog-check.d.ts#CatalogProblem
 ComponentDescription: dist/catalog.d.ts#ComponentDescription
 ComponentRecord: dist/catalog.d.ts#ComponentRecord
+type ControlCost: dist/controls.d.ts#ControlCost
+type ControlKind: dist/controls.d.ts#ControlKind
+type ControlRecord: dist/controls.d.ts#ControlRecord
+type ControlRule: dist/controls.d.ts#ControlRule
+type ControlShow: dist/controls.d.ts#ControlShow
+type ControlSize: dist/controls.d.ts#ControlSize
+type ControlsCost: dist/controls.d.ts#ControlsCost
 Fit: dist/catalog.d.ts#Fit
 Fixture: dist/catalog.d.ts#Fixture
 type JsonSchema: @mark1russell7/optional/schema#JsonSchema (external)
@@ -141,7 +152,7 @@ ListFilter: dist/catalog.d.ts#ListFilter
 Migration: dist/catalog.d.ts#Migration
 MigrationStep: dist/catalog.d.ts#MigrationStep
 Misfit: dist/catalog.d.ts#Misfit
-ModuleAddress: dist/catalog.d.ts#ModuleAddress
+type ModuleAddress: dist/catalog-check.d.ts#ModuleAddress
 type Mount: dist/mount.d.ts#Mount
 type MountAttributes: dist/mount.d.ts#MountAttributes
 type MountCounter: dist/mount.d.ts#MountCounter
@@ -163,8 +174,11 @@ TextFunction: dist/catalog.d.ts#TextFunction
 VIEW_KINDS: dist/catalog.d.ts#VIEW_KINDS
 ViewKind: dist/catalog.d.ts#ViewKind
 checkCatalog: dist/catalog.d.ts#checkCatalog
+checkControl: dist/controls.d.ts#checkControl
+checkControls: dist/controls.d.ts#checkControls
 checkRecord: dist/catalog.d.ts#checkRecord
 checkRecordTests: dist/catalog.d.ts#checkRecordTests
+costOfControls: dist/controls.d.ts#costOfControls
 describe: dist/catalog.d.ts#describe
 list: dist/catalog.d.ts#list
 rank: dist/catalog.d.ts#rank
@@ -205,6 +219,57 @@ type MountPhase: dist/mount-host.d.ts#MountPhase
 type MountTheme: dist/mount-host.d.ts#MountTheme
 PageElement: dist/element.d.ts#PageElement
 defineMount: dist/element.d.ts#defineMount
+
+## ./kit (dist/kit.d.ts): names
+
+ATTR_KIT_ACT: dist/kit-mounts.d.ts#ATTR_KIT_ACT
+Attrs: dist/kit-dom.d.ts#Attrs
+CHOICE_STYLE: dist/kit-choice.d.ts#CHOICE_STYLE
+COMPONENT_ATTRIBUTE: dist/kit-dom.d.ts#COMPONENT_ATTRIBUTE
+ChoiceAct: dist/kit-choice.d.ts#ChoiceAct
+ChoiceBox: dist/kit-choice.d.ts#ChoiceBox
+ChoiceChange: dist/kit-mounts.d.ts#ChoiceChange
+ChoiceOption: dist/kit-choice.d.ts#ChoiceOption
+ChoiceOptions: dist/kit-choice.d.ts#ChoiceOptions
+ChoiceProps: dist/kit-mounts.d.ts#ChoiceProps
+DRAG_START_PX: dist/kit-drag.d.ts#DRAG_START_PX
+DragOptions: dist/kit-drag.d.ts#DragOptions
+DragPoint: dist/kit-drag.d.ts#DragPoint
+FIND_AT: dist/kit-choice.d.ts#FIND_AT
+FOLD_AT: dist/kit-choice.d.ts#FOLD_AT
+HOLD_MS: dist/kit-drag.d.ts#HOLD_MS
+KIT_ACTS: dist/kit-mounts.d.ts#KIT_ACTS
+KIT_COMPONENTS: dist/kit-records.d.ts#KIT_COMPONENTS
+Kid: dist/kit-dom.d.ts#Kid
+KitAct: dist/kit-mounts.d.ts#KitAct
+SUGGESTED: dist/kit-choice.d.ts#SUGGESTED
+SVG_NS: dist/kit-dom.d.ts#SVG_NS
+SVG_TAGS: dist/kit-dom.d.ts#SVG_TAGS
+TOGGLE_STYLE: dist/kit-toggle.d.ts#TOGGLE_STYLE
+ToggleChange: dist/kit-mounts.d.ts#ToggleChange
+ToggleOptions: dist/kit-toggle.d.ts#ToggleOptions
+ToggleProps: dist/kit-mounts.d.ts#ToggleProps
+addChoiceStyle: dist/kit-choice.d.ts#addChoiceStyle
+addToggleStyle: dist/kit-toggle.d.ts#addToggleStyle
+append: dist/kit-dom.d.ts#append
+attrText: dist/kit-dom.d.ts#attrText
+choiceIn: dist/kit-choice.d.ts#choiceIn
+choiceMount: dist/kit-mounts.d.ts#choiceMount
+choiceNodes: dist/kit-choice.d.ts#choiceNodes
+dragFrom: dist/kit-drag.d.ts#dragFrom
+el: dist/kit-dom.d.ts#el
+h: dist/kit-dom.d.ts#h
+isDarkPage: dist/kit-dom.d.ts#isDarkPage
+mounted: dist/kit-dom.d.ts#mounted
+s: dist/kit-dom.d.ts#s
+setAttrs: dist/kit-dom.d.ts#setAttrs
+setToggle: dist/kit-toggle.d.ts#setToggle
+startDrag: dist/kit-drag.d.ts#startDrag
+suggestNodes: dist/kit-choice.d.ts#suggestNodes
+toggle: dist/kit-toggle.d.ts#toggle
+toggleMount: dist/kit-mounts.d.ts#toggleMount
+toggleOn: dist/kit-toggle.d.ts#toggleOn
+watchTheme: dist/kit-dom.d.ts#watchTheme
 
 ## ./react (dist/react.d.ts): names
 
@@ -520,6 +585,18 @@ export declare function proposeBindings(source: SourceDescription, shapes?: read
 ### dist/bind.d.ts#resolveArgs
 export declare function resolveArgs(args: Readonly<Record<string, Arg>> | undefined, values?: ArgValues): Result<Fields, DecodeError>;
 
+### dist/catalog-check.d.ts#CatalogProblem
+export interface CatalogProblem {
+    readonly pointer: string;
+    readonly words: string;
+}
+
+### dist/catalog-check.d.ts#ModuleAddress
+export interface ModuleAddress {
+    readonly href: string;
+    readonly export: string;
+}
+
 ### dist/catalog.d.ts#Accept
 export interface Accept {
     readonly shape: string;
@@ -536,12 +613,6 @@ export interface ActionOut {
 
 ### dist/catalog.d.ts#Catalog
 export type Catalog = readonly ComponentRecord[];
-
-### dist/catalog.d.ts#CatalogProblem
-export interface CatalogProblem {
-    readonly pointer: string;
-    readonly words: string;
-}
 
 ### dist/catalog.d.ts#ComponentDescription
 export interface ComponentDescription {
@@ -623,12 +694,6 @@ export type MigrationStep = {
 ### dist/catalog.d.ts#Misfit
 export interface Misfit extends Fixture {
     readonly field: string;
-}
-
-### dist/catalog.d.ts#ModuleAddress
-export interface ModuleAddress {
-    readonly href: string;
-    readonly export: string;
 }
 
 ### dist/catalog.d.ts#OlderMajor
@@ -786,6 +851,69 @@ export declare function choiceOfChart(doc: ChartDoc, options?: ChoiceOptions): R
 ### dist/chart.d.ts#proposeCharts
 export declare function proposeCharts(source: Source, fields: SourceDescription, catalog: Catalog, shapes?: readonly Shape[]): ChartDoc[];
 
+### dist/controls.d.ts#CONTROL_KINDS
+export declare const CONTROL_KINDS: readonly ControlKind[];
+
+### dist/controls.d.ts#CONTROL_RULES
+export declare const CONTROL_RULES: Readonly<Record<ControlRule, string>>;
+
+### dist/controls.d.ts#CONTROL_SHOWS
+export declare const CONTROL_SHOWS: readonly ControlShow[];
+
+### dist/controls.d.ts#CONTROL_SIZES
+export declare const CONTROL_SIZES: readonly ControlSize[];
+
+### dist/controls.d.ts#ControlCost
+export interface ControlCost {
+    readonly cssBytes: number;
+    readonly scriptBytes: number;
+    readonly renderMs?: number;
+}
+
+### dist/controls.d.ts#ControlKind
+export type ControlKind = "primary" | "secondary" | "toggle" | "more" | "link" | "field";
+
+### dist/controls.d.ts#ControlRecord
+export interface ControlRecord {
+    readonly id: string;
+    readonly class: string;
+    readonly size: ControlSize;
+    readonly kind?: ControlKind;
+    readonly needs?: readonly string[];
+    readonly use: string;
+    readonly rules: readonly string[];
+    readonly shows: readonly ControlShow[];
+    readonly state: readonly string[];
+    readonly module?: ModuleAddress;
+    readonly cost?: ControlCost;
+}
+
+### dist/controls.d.ts#ControlRule
+export type ControlRule = "primary-last" | "one-primary" | "whole-part" | "has-name" | "state-in-control";
+
+### dist/controls.d.ts#ControlShow
+export type ControlShow = "action" | "state" | "value" | "count";
+
+### dist/controls.d.ts#ControlSize
+export type ControlSize = "md" | "sm" | "text";
+
+### dist/controls.d.ts#ControlsCost
+export interface ControlsCost {
+    readonly cssBytes: number;
+    readonly scriptBytes: number;
+    readonly renderMs: number;
+    readonly unmeasured: readonly string[];
+}
+
+### dist/controls.d.ts#checkControl
+export declare function checkControl(record: unknown, rules?: Readonly<Record<string, string>>): Result<ControlRecord, readonly CatalogProblem[]>;
+
+### dist/controls.d.ts#checkControls
+export declare function checkControls(controls: unknown, rules?: Readonly<Record<string, string>>): Result<readonly ControlRecord[], readonly CatalogProblem[]>;
+
+### dist/controls.d.ts#costOfControls
+export declare function costOfControls(controls: readonly ControlRecord[], counts: Readonly<Record<string, number>>): ControlsCost;
+
 ### dist/dispatch.d.ts#DispatchConfig
 export interface DispatchConfig<Output> {
     registry: Registry<Output>;
@@ -841,6 +969,209 @@ export declare function defineMount<Props, Rows, El extends PageElement, PageEve
 
 ### dist/infer.d.ts#inferType
 export declare function inferType(value: unknown): DataType;
+
+### dist/kit-choice.d.ts#CHOICE_STYLE
+export declare const CHOICE_STYLE: string;
+
+### dist/kit-choice.d.ts#ChoiceAct
+export type ChoiceAct = "open" | "choose";
+
+### dist/kit-choice.d.ts#ChoiceBox
+export interface ChoiceBox extends HTMLElement {
+    value: string;
+    disabled: boolean;
+    setOptions(options: readonly ChoiceOption[], value?: string): void;
+}
+
+### dist/kit-choice.d.ts#ChoiceOption
+export interface ChoiceOption {
+    readonly value: string;
+    readonly label: string;
+    readonly hint?: string | undefined;
+    readonly group?: string | undefined;
+    readonly off?: boolean | undefined;
+}
+
+### dist/kit-choice.d.ts#ChoiceOptions
+export interface ChoiceOptions {
+    readonly label: string;
+    readonly options: readonly ChoiceOption[];
+    readonly value?: string | undefined;
+    readonly id?: string | undefined;
+    readonly name?: string | undefined;
+    readonly fold?: boolean | undefined;
+    readonly onPick?: ((value: string) => void) | undefined;
+    readonly onAct?: ((act: ChoiceAct) => void) | undefined;
+}
+
+### dist/kit-choice.d.ts#FIND_AT
+export declare const FIND_AT = 24;
+
+### dist/kit-choice.d.ts#FOLD_AT
+export declare const FOLD_AT = 6;
+
+### dist/kit-choice.d.ts#SUGGESTED
+export declare const SUGGESTED = 6;
+
+### dist/kit-choice.d.ts#addChoiceStyle
+export declare function addChoiceStyle(doc?: Document): void;
+
+### dist/kit-choice.d.ts#choiceIn
+export declare function choiceIn(host: HTMLElement, options: ChoiceOptions): ChoiceBox;
+
+### dist/kit-choice.d.ts#choiceNodes
+export declare function choiceNodes(options: ChoiceOptions): ChoiceBox;
+
+### dist/kit-choice.d.ts#suggestNodes
+export declare function suggestNodes(field: HTMLInputElement, options: {
+    readonly label: string;
+    readonly values: readonly string[];
+    readonly list?: boolean | undefined;
+    readonly onAct?: ((act: ChoiceAct) => void) | undefined;
+}): HTMLElement;
+
+### dist/kit-dom.d.ts#Attrs
+export type Attrs = Readonly<Record<string, unknown>> | null | undefined;
+
+### dist/kit-dom.d.ts#COMPONENT_ATTRIBUTE
+export declare const COMPONENT_ATTRIBUTE = "data-component";
+
+### dist/kit-dom.d.ts#Kid
+export type Kid = Node | string | number | null | undefined | false | readonly Kid[];
+
+### dist/kit-dom.d.ts#SVG_NS
+export declare const SVG_NS = "http://www.w3.org/2000/svg";
+
+### dist/kit-dom.d.ts#SVG_TAGS
+export declare const SVG_TAGS: ReadonlySet<string>;
+
+### dist/kit-dom.d.ts#append
+export declare function append(node: ParentNode, kids: readonly Kid[]): void;
+
+### dist/kit-dom.d.ts#attrText
+export declare function attrText(name: string, value: unknown): string | null;
+
+### dist/kit-dom.d.ts#el
+export declare function el(tag: string, attrs?: Attrs, ...kids: Kid[]): Element;
+
+### dist/kit-dom.d.ts#h
+export declare function h(tag: string, attrs?: Attrs, ...kids: Kid[]): HTMLElement;
+
+### dist/kit-dom.d.ts#isDarkPage
+export declare function isDarkPage(): boolean;
+
+### dist/kit-dom.d.ts#mounted
+export declare function mounted<E extends Element | null>(id: string, root: E): E;
+
+### dist/kit-dom.d.ts#s
+export declare function s(tag: string, attrs?: Attrs, ...kids: Kid[]): SVGElement;
+
+### dist/kit-dom.d.ts#setAttrs
+export declare function setAttrs(node: Element, attrs: Attrs): void;
+
+### dist/kit-dom.d.ts#watchTheme
+export declare function watchTheme(page: Document, run: () => void): () => void;
+
+### dist/kit-drag.d.ts#DRAG_START_PX
+export declare const DRAG_START_PX = 6;
+
+### dist/kit-drag.d.ts#DragOptions
+export interface DragOptions {
+    readonly label: string;
+    readonly ghostClass?: string;
+    readonly hold?: number;
+    held?(): void;
+    start?(): void;
+    move?(point: DragPoint, copy: boolean): void;
+    drop(point: DragPoint, copy: boolean): void;
+    end?(): void;
+}
+
+### dist/kit-drag.d.ts#DragPoint
+export interface DragPoint {
+    readonly x: number;
+    readonly y: number;
+}
+
+### dist/kit-drag.d.ts#HOLD_MS
+export declare const HOLD_MS = 350;
+
+### dist/kit-drag.d.ts#dragFrom
+export declare function dragFrom(root: HTMLElement, pick: (event: PointerEvent) => DragOptions | undefined): () => void;
+
+### dist/kit-drag.d.ts#startDrag
+export declare function startDrag(event: PointerEvent, options: DragOptions): void;
+
+### dist/kit-mounts.d.ts#ATTR_KIT_ACT
+export declare const ATTR_KIT_ACT = "splay.kit.act";
+
+### dist/kit-mounts.d.ts#ChoiceChange
+export interface ChoiceChange {
+    readonly value: string;
+}
+
+### dist/kit-mounts.d.ts#ChoiceProps
+export interface ChoiceProps {
+    readonly label: string;
+    readonly options: readonly ChoiceOption[];
+    readonly value?: string;
+    readonly fold?: boolean;
+    readonly disabled?: boolean;
+}
+
+### dist/kit-mounts.d.ts#KIT_ACTS
+export declare const KIT_ACTS = "splay.kit.acts";
+
+### dist/kit-mounts.d.ts#KitAct
+export type KitAct = "press" | ChoiceAct;
+
+### dist/kit-mounts.d.ts#ToggleChange
+export interface ToggleChange {
+    readonly on: boolean;
+}
+
+### dist/kit-mounts.d.ts#ToggleProps
+export interface ToggleProps {
+    readonly label: string;
+    readonly on?: boolean;
+    readonly disabled?: boolean;
+    readonly title?: string;
+}
+
+### dist/kit-mounts.d.ts#choiceMount
+export declare const choiceMount: Mount<ChoiceProps, unknown, HTMLElement>;
+
+### dist/kit-mounts.d.ts#toggleMount
+export declare const toggleMount: Mount<ToggleProps, unknown, HTMLElement>;
+
+### dist/kit-records.d.ts#KIT_COMPONENTS
+export declare const KIT_COMPONENTS: readonly ComponentRecord[];
+
+### dist/kit-toggle.d.ts#TOGGLE_STYLE
+export declare const TOGGLE_STYLE: string;
+
+### dist/kit-toggle.d.ts#ToggleOptions
+export interface ToggleOptions {
+    readonly label: string;
+    readonly on: boolean;
+    readonly onChange?: ((on: boolean) => void | Promise<void>) | undefined;
+    readonly onError?: ((error: unknown) => void) | undefined;
+    readonly disabled?: boolean | undefined;
+    readonly id?: string | undefined;
+    readonly title?: string | undefined;
+}
+
+### dist/kit-toggle.d.ts#addToggleStyle
+export declare function addToggleStyle(doc?: Document): void;
+
+### dist/kit-toggle.d.ts#setToggle
+export declare function setToggle(row: Element, on: boolean, disabled?: boolean): void;
+
+### dist/kit-toggle.d.ts#toggle
+export declare function toggle(options: ToggleOptions): HTMLElement;
+
+### dist/kit-toggle.d.ts#toggleOn
+export declare function toggleOn(row: Element): boolean;
 
 ### dist/layout.d.ts#LayoutItem
 export interface LayoutItem {

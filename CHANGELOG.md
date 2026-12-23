@@ -1,5 +1,29 @@
 # Change history
 
+## 0.2.19
+
+### Patch Changes
+
+- 03a8a6a: The new entry `/kit` has the controls of a page with no framework: `toggle`, `choiceNodes`, `suggestNodes`, `dragFrom` and the element builder `h`. `KIT_COMPONENTS` has a component record for the toggle and for the choice, and each record names a mount with telemetry.
+
+## 0.2.18
+
+### Patch Changes
+
+- a1ed84e: The entry `/catalog` has a second kind of record: the control record. It is a class of a design kit, for example a button, with its composition rules, the facts that it shows, its state attributes and its cost. `checkControls` checks a list of records, and `costOfControls` adds the cost of a page.
+
+## 0.2.17
+
+### Patch Changes
+
+- 945ea07: The shape `board` accepts an image: a shape of the kind `image` with a rectangle and a stored file, `{ "$file": <id> }`. The table view shows its text, or the name of its file. A patch, as the rule for 0.x gives for a new feature.
+
+## 0.2.16
+
+### Patch Changes
+
+- a585d99: The entries `/shapes`, `/bind`, `/chart` and `/catalog` use the unsafe-key check of `@mark1russell7/optional/read` 1.8.0 in place of a local copy. Each check gives the same result and the same error.
+
 ## 0.2.15
 
 ### Patch Changes
