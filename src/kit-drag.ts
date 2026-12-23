@@ -41,6 +41,9 @@ export const DRAG_START_PX = 6;
 /** The time in ms that a finger holds a row of a list before its drag starts. */
 export const HOLD_MS = 350;
 
+/** The option of the listeners of the window. It is an object, because the `EventTarget` of Node.js 22 and 24 does not remove a listener for the value `true`. */
+const CAPTURE = { capture: true } as const;
+
 /** The sources that a finger drags at this time. `dragFrom` stops the scroll of the page for them. */
 const active = new WeakSet<Element>();
 
@@ -93,11 +96,11 @@ export function startDrag(event: PointerEvent, options: DragOptions): void {
   };
   const stop = (point?: DragPoint, copy = false): void => {
     win.clearTimeout(timer);
-    win.removeEventListener("pointermove", move, true);
-    win.removeEventListener("pointerup", up, true);
-    win.removeEventListener("pointercancel", cancel, true);
-    win.removeEventListener("pointerdown", second, true);
-    win.removeEventListener("keydown", key, true);
+    win.removeEventListener("pointermove", move, CAPTURE);
+    win.removeEventListener("pointerup", up, CAPTURE);
+    win.removeEventListener("pointercancel", cancel, CAPTURE);
+    win.removeEventListener("pointerdown", second, CAPTURE);
+    win.removeEventListener("keydown", key, CAPTURE);
     if (ghost === undefined) return;
     ghost.remove();
     active.delete(source);
@@ -105,7 +108,7 @@ export function startDrag(event: PointerEvent, options: DragOptions): void {
       // The browser can give a click after the drop. It is the end of the drag, not a click of the person.
       const swallow = (e: Event): void => { e.preventDefault(); e.stopPropagation(); };
       win.addEventListener("click", swallow, { capture: true, once: true });
-      win.setTimeout(() => win.removeEventListener("click", swallow, true), 0);
+      win.setTimeout(() => win.removeEventListener("click", swallow, CAPTURE), 0);
     }
     try {
       if (point !== undefined && holds && !moved) options.held?.();
@@ -123,11 +126,11 @@ export function startDrag(event: PointerEvent, options: DragOptions): void {
     e.stopPropagation();
     stop();
   };
-  win.addEventListener("pointermove", move, true);
-  win.addEventListener("pointerup", up, true);
-  win.addEventListener("pointercancel", cancel, true);
-  win.addEventListener("pointerdown", second, true);
-  win.addEventListener("keydown", key, true);
+  win.addEventListener("pointermove", move, CAPTURE);
+  win.addEventListener("pointerup", up, CAPTURE);
+  win.addEventListener("pointercancel", cancel, CAPTURE);
+  win.addEventListener("pointerdown", second, CAPTURE);
+  win.addEventListener("keydown", key, CAPTURE);
 }
 
 /**
