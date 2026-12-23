@@ -1,5 +1,13 @@
 # Change history
 
+## 0.2.20
+
+### Patch Changes
+
+- b258544: The new entry `@mark1russell7/splay/bind-live` gives the source kind `live` for the bindings. A small config names a table, conditions, an order, a limit and a transport, and `liveBinding` makes a checked binding from it. `liveAdapter` follows the query through one function of the host. `pageApiOpen` makes that function from a page API with `collection(...).onSnapshot(...)`. The other entries do not change.
+- b258544: The map of a part of a binding can read a nested value. The new optional field `paths` holds a JSON Pointer for each field of the shape that has no name in `fields`, for example `{ value: "/cost/usd" }`. A `SourceField` can have a `path`, and `proposeBindings` and `proposeCharts` put it into the map. `fields` keeps its meaning: a name is one key of the row.
+- b258544: The new entry `@mark1russell7/splay/bind-query` gives a step runner for the bindings: `queryStep({ filters })` runs a query of `query/1` on the rows of a part. A condition reads a field of the page state with `{ $state: name }`, and a field with the value `null` removes its condition. `checkQueryStep` checks a program with no rows, and gives the columns of its result. The entry needs the optional peer dependency `@mark1russell7/coeval`. The other entries do not change.
+
 ## 0.2.19
 
 ### Patch Changes
