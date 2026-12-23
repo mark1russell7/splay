@@ -44,8 +44,8 @@ export const BOARD: Shape = {
       fields: [
         required("id", "key", "id", "The id of the shape."),
         required("layer", "key", "ref", "The id of the layer of the shape.", { refers: { part: "layers" } }),
-        required("kind", "text", "dimension", "The kind of the shape: box, note, text or arrow."),
-        optional("rect", "json", "content", "The rectangle of a box or a note: { x, y, w, h }. The y axis points down."),
+        required("kind", "text", "dimension", "The kind of the shape: box, note, text, arrow or image."),
+        optional("rect", "json", "content", "The rectangle of a box, a note or an image: { x, y, w, h }. The y axis points down."),
         optional("at", "json", "content", "The top left corner of a text: { x, y }."),
         optional("from", "json", "content", "The start of an arrow: { shape } with the id of a shape, or { at } with a point."),
         optional("to", "json", "content", "The end of an arrow: { shape } with the id of a shape, or { at } with a point."),
@@ -54,6 +54,7 @@ export const BOARD: Shape = {
         optional("color", "text", "dimension", "The color of a note: yellow, pink, blue, green, orange or purple."),
         optional("size", "text", "dimension", "The size of a text: small, medium, large or title."),
         optional("head", "text", "dimension", "The head of an arrow: arrow, none or dot."),
+        optional("file", "json", "content", "The stored file of an image: { $file, type?, name? }, where $file is the SHA-256 of its bytes."),
         optional("block", "text", "dimension", "The id of the block of a box in a catalog of blocks."),
         optional("link", "text", "dimension", "The id of the link of an arrow in a catalog of blocks."),
       ],
@@ -78,7 +79,7 @@ export const BOARD: Shape = {
         properties: {
           id: BOARD_ID,
           layer: BOARD_ID,
-          kind: { enum: ["box", "note", "text", "arrow"] },
+          kind: { enum: ["box", "note", "text", "arrow", "image"] },
           rect: ref("rect"),
           at: ref("point"),
           from: ref("end"),
@@ -88,11 +89,13 @@ export const BOARD: Shape = {
           color: { enum: ["yellow", "pink", "blue", "green", "orange", "purple"] },
           size: { enum: ["small", "medium", "large", "title"] },
           head: { enum: ["arrow", "none", "dot"] },
+          file: ref("file"),
           block: TEXT,
           link: TEXT,
         },
         allOf: [
           { if: is("kind", "box", "note"), then: { required: ["rect"] } },
+          { if: is("kind", "image"), then: { required: ["rect", "file"] } },
           { if: is("kind", "text"), then: { required: ["at", "text"] } },
           { if: is("kind", "arrow"), then: { required: ["from", "to"] } },
         ],
@@ -101,6 +104,12 @@ export const BOARD: Shape = {
     $defs: {
       point: { type: "object", required: ["x", "y"], properties: { x: NUMBER, y: NUMBER } },
       rect: { type: "object", required: ["x", "y", "w", "h"], properties: { x: NUMBER, y: NUMBER, w: POSITIVE, h: POSITIVE } },
+      file: {
+        description: "A stored file: the reference value of a media document.",
+        type: "object",
+        required: ["$file"],
+        properties: { $file: { type: "string", pattern: "^[0-9a-f]{64}$" }, type: TEXT, name: TEXT },
+      },
       end: {
         description: "One end of an arrow: a shape or a free point, and not the two.",
         type: "object",

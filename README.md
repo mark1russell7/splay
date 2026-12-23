@@ -460,7 +460,7 @@ if (page.tag === "ok") shapeTables(shapeById("page")!, page.value);
 | `figures` | `figures` (1 to 6 rows): `label`, `value`, `unit?`, `lo?`, `hi?` (not below `lo`), `tone?` |
 | `options` | `options`: `id`, `title`, `summary?`. `measures?`: `option` (an id of an option), `name`, `value`, `unit?`, `lo?`, `hi?`. `recommended?` (at most 1 row): `option` |
 | `text` | `text` (1 row): `text`. A viewer shows it as text and not as HTML |
-| `board` | `layers` (1 or more rows): `id`, `name`, `hidden?`, `locked?`. `shapes`: `id`, `layer` (an id of a layer), `kind` (`box`, `note`, `text` or `arrow`), and the fields of that kind |
+| `board` | `layers` (1 or more rows): `id`, `name`, `hidden?`, `locked?`. `shapes`: `id`, `layer` (an id of a layer), `kind` (`box`, `note`, `text`, `arrow` or `image`), and the fields of that kind |
 | `room` | `scenes` (1 row): a scene with `schema`, `room`, `objects?` and `layers?`, or a room with `schema`, `unit`, `height`, `wallThickness`, `walls`, `openings?` and `floors?` |
 | `geo-map` | `layers`: `id`, `features` (GeoJSON), `style`, `source` (with a title and a license), `legend?`, `filter?`, `label?`, `simplifyMm?` |
 | `page` | `pages` (1 row): `title`, and `address` or `text`, but not the two. An address is an `http` or `https` URL, or a path from the root |

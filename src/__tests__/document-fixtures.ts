@@ -27,6 +27,7 @@ const BOARD_DOCUMENT = {
     { id: "milk", layer: "main", kind: "note", rect: { x: 240, y: -10, w: 120, h: 120 }, color: "yellow", text: "" },
     { id: "head", layer: "back", kind: "text", at: { x: 0, y: -40 }, size: "title", text: "This week" },
     { id: "link", layer: "main", kind: "arrow", from: { shape: "plan" }, to: { at: { x: 90, y: 90 } }, head: "arrow", text: "first", link: "systems/call" },
+    { id: "map", layer: "main", kind: "image", rect: { x: 0, y: 200, w: 320, h: 200 }, file: { $file: "a1".repeat(32), type: "image/png", name: "map.png" } },
   ],
 };
 
@@ -136,6 +137,11 @@ export const DOCUMENT_FIXTURES: Readonly<Record<string, DocumentFixture>> = {
           "shapes/0/kind": [undefined, "circle"],
           "shapes/0/rect": [undefined, [0, 0, 160, 80]],
           "shapes/1/rect": [undefined],
+          "shapes/4/rect": [undefined],
+          "shapes/4/file": [undefined, "map.png"],
+          "shapes/4/file/$file": [undefined, 7, "map.png", "A1".repeat(32)],
+          "shapes/4/file/type": [7, ""],
+          "shapes/4/file/name": [7, ""],
           "shapes/0/rect/x": [undefined, "0"],
           "shapes/0/rect/y": [undefined, Number.NaN],
           "shapes/0/rect/w": [undefined, "160", 0],
