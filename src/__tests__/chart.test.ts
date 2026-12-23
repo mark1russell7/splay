@@ -126,6 +126,14 @@ describe("proposeCharts", () => {
     expect(viewers).not.toContain("table");
   });
 
+  it("names a nested field by the last step of its path in the title", () => {
+    const nested: SourceField[] = [{ name: "day", kind: "time" }, { name: "cost in dollars", kind: "number", path: "/cost/usd" }];
+    const [chart] = proposeCharts(COSTS, nested, CATALOG);
+    expect(chart!.title).toBe("usd by day");
+    expect(chart!.bind.map).toEqual({ points: { fields: { time: "day" }, paths: { value: "/cost/usd" } } });
+    expect(checkChart(chart, { catalog: CATALOG }).tag).toBe("ok");
+  });
+
   it("gives no chart with no fitting viewer", () => {
     expect(proposeCharts(COSTS, fields, [TABLE])).toEqual([]);
   });
@@ -176,6 +184,11 @@ describe("the older chart choices", () => {
     ["a limit", { ...LINE_DOC, compute: [], view: { viewer: "chart.line" } }, ["limits"]],
     ["another shape", { ...LINE_DOC, bind: { source: COSTS, shape: "distribution", map: { values: { fields: { value: "cost" } } } } }, ["bind", "shape"]],
     ["another viewer", { ...LINE_DOC, view: { viewer: "chart.area" } }, ["view", "viewer"]],
+    [
+      "a path of a nested field",
+      { format: "chart/1", title: "Cost", bind: { source: COSTS, shape: "categories", map: { items: { fields: { name: "team" }, paths: { value: "/cost/usd" } } } }, view: { viewer: "chart.bars" } },
+      ["bind", "map", "items", "paths"],
+    ],
   ])("gives no choice for a document with %s", (_name, doc, path) => {
     expect(pathOf(choiceOfChart(doc))).toEqual(path);
   });

@@ -213,6 +213,14 @@ click("#bind-reset");
 click('#bind-proposals [data-shape="time-series"]');
 check("after the reset, the binding draws five rows again", await until(() => bindState() === "ok" && bindRows() === 5), bindText());
 
+// The filter step of the binding reads the page state. The field `least` starts with the value null.
+click("#bind-step");
+check("the filter step with no value in the page state keeps each row", await until(() => ($("#bind-json") as HTMLTextAreaElement | null)?.value.includes('"query/1"') === true && bindState() === "ok" && bindRows() === 5), bindText());
+click('#bind-least [data-least="130"]');
+check("a value in the page state filters the rows", await until(() => bindState() === "ok" && bindRows() === 3), `${bindRows()} rows: ${bindText()}`);
+click("#bind-step");
+check("without the step, the binding draws each row", await until(() => bindState() === "ok" && bindRows() === 5), bindText());
+
 // The API list and the sample.
 const outputs = (): HTMLElement[] => $$("#api-rows output");
 check("each API example shows its live result", await until(() => outputs().length >= 12 && outputs().every((o) => o.textContent !== "…" && !(o.textContent ?? "").startsWith("Error"))), outputs().map((o) => o.textContent).join(" | "));

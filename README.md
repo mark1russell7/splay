@@ -57,6 +57,8 @@ Splay is a framework-agnostic rendering engine that uses **type-driven dispatch*
 - **Async Resolution**: Handle dynamic/async values with `resolve()`
 - **Data Shapes**: The entry `/shapes` names the kinds of data that a viewer draws, and checks data against them. It finds the viewers of a shape, and gives the data as text tables
 - **Bindings**: The entry `/bind` maps a source of rows to a shape with data, checks the rows, and follows a live source
+- **Query steps**: The entry `/bind-query` filters, sorts and groups the rows of a binding with a query as data
+- **Live sources**: The entry `/bind-live` binds a part to the rows of a table with a small config, and the part follows each change
 - **Chart documents**: The entry `/chart` holds a chart as data: a title, a binding, formula columns, a viewer and limit lines
 - **The kit**: The entry `/kit` has a toggle, a choice and a drag, each control with a component record and a mount
 
@@ -530,7 +532,7 @@ stop();
 | --- | --- |
 | `source` | `{ kind, name, args? }`. The kind names the adapter of the host. An argument is a JSON literal, `{ $state: name }` or `{ $event: name }` |
 | `shape` | The id of a shape |
-| `map` | For each part of the shape: `from?`, the key of the rows in the output, and `fields`, the source field for each field of the part |
+| `map` | For each part of the shape: `from?`, the key of the rows in the output, `fields`, the source field for each field of the part, and `paths?`, the path of a nested value for a field with no name in `fields` |
 | `steps?` | The steps, in their order. Each step has a `program`, a row `limit`, and the optional `budgetMs` and `part` |
 
 **The functions:**
@@ -547,15 +549,79 @@ stop();
 
 **The source:** The entry names no kind of source. The host writes one adapter for each kind that it has, for example a collection, a saved query or a topic of events. An adapter has a `read`, and a `subscribe` when the source is live. An argument holds no expression: a reference reads one field of the page state or of the event.
 
-**The map:** The name of a source field is one key of a row. A dot does not split it. A record in the place of an array is one row, so a source can give one record by its id.
+**The map:** The name of a source field is one key of a row. A dot does not split it. A nested value has a path in `paths`, a JSON Pointer: `{ fields: { time: "day" }, paths: { value: "/cost/usd" } }` reads the field `usd` of the record `cost`. A field has a name or a path, and not the two. A record in the place of an array is one row, so a source can give one record by its id.
 
-**The proposals:** The source of `proposeBindings` is the fields of one list of rows, one list `{ from?, rows?, fields }`, or a schema `{ lists }`. The hint `rows` is `one` or `many`. A list of many rows fills no part of one row, for example the shape `text`. A shape with a JSON Schema gets no proposal, because the fields of a source do not tell the form of a nested value. A person can write a binding for it. Each part of a proposal takes a different list, so a schema with a list of nodes and a list of edges gives a `graph`.
+**The proposals:** The source of `proposeBindings` is the fields of one list of rows, one list `{ from?, rows?, fields }`, or a schema `{ lists }`. The hint `rows` is `one` or `many`. A list of many rows fills no part of one row, for example the shape `text`. A shape with a JSON Schema gets no proposal, because the fields of a source do not tell the form of a nested value. A person can write a binding for it.
 
-**The steps:** A step is a program as data, for example a filter. The entry has no program language: the option `runStep` of the host runs each step. A step runs on the source rows of its part before the map, so its program reads the fields of the source. `bindRows` cuts the rows of a step to its `limit`, and `cuts` of the result names each cut.
+A source field with a `path` goes into the `paths` of the map. Each part of a proposal takes a different list, so a schema with a list of nodes and a list of edges gives a `graph`.
 
-**The errors:** A `BindError` has a `stage`: `binding`, `args`, `source`, `step` or `shape`. An error of the stage `shape` names the path in the data of the shape, and the source field of the bad value.
+**The steps:** A step is a program as data, for example a filter. The entry `/bind` has no program language: the option `runStep` of the host runs each step. The entry `/bind-query` gives a runner for the queries of `query/1`. A step runs on the source rows of its part before the map, so its program reads the fields of the source. `bindRows` cuts the rows of a step to its `limit`, and `cuts` of the result names each cut.
+
+**The errors:** A `BindError` has a `stage`: `binding`, `args`, `source`, `step` or `shape`. An error of the stage `shape` names the path in the data of the shape. It also names the source field or the path of the bad value.
 
 The entry `/bind` uses `@mark1russell7/optional`, as the entry `/shapes` does.
+
+#### Query steps
+
+The entry `@mark1russell7/splay/bind-query` gives a step runner for the query language `query/1` of `@mark1russell7/coeval`. The program of a step has the columns of the source rows, and a query over the table `rows`. A condition can read a field of the page state with `{ $state: name }`.
+
+```typescript
+import { bindOnce } from "@mark1russell7/splay/bind";
+import { checkQueryStep, queryProblemsText, queryStep } from "@mark1russell7/splay/bind-query";
+import * as filters from "@procedures/client/query";
+
+const program = {
+  columns: [{ name: "team", type: "text" }, { name: "cost", type: "number" }],
+  query: {
+    format: "query/1",
+    from: { table: "rows" },
+    where: { "rows.team": { $eq: { $state: "team" } } },
+    order: [{ column: "rows.cost", direction: "desc" }],
+  },
+};
+
+// The check needs no rows. It gives the columns of the result for the map of the binding.
+const checked = checkQueryStep(program, filters);
+if (checked.tag === "err") queryProblemsText(checked.error);
+
+const runStep = queryStep({ filters });
+await bindOnce({ ...binding, steps: [{ program, limit: 100, budgetMs: 50 }] }, adapters, { runStep, state: { team: null } });
+```
+
+- **The page state:** A field with the value `null` removes its condition, so a page with nothing picked shows each row. A field that the state does not have is an error of the stage `step`.
+- **The columns:** A column names one key of each row, with letters, digits and `_`. A result column has no prefix `rows.`, and a cell with no value has no field. A computed column takes a name that no input column has.
+- **The limits:** The clock stops a query after `budgetMs` of the step. The evaluator stops a query with more than 10,000 rows.
+- **The telemetry:** Each evaluation makes the span `coeval.query.evaluate`. It has counts, and no name or value of a row.
+
+The entry needs the optional peer dependency `@mark1russell7/coeval`. The filter language is an input: give the module `@procedures/client/query`.
+
+#### Live sources
+
+The entry `@mark1russell7/splay/bind-live` gives the source kind `live`: a part follows the rows of a table. The config is data, and `liveBinding` makes a checked binding from it.
+
+```typescript
+import { bindLive } from "@mark1russell7/splay/bind";
+import { liveAdapter, liveBinding, pageApiOpen } from "@mark1russell7/splay/bind-live";
+
+const tasks = liveBinding({
+  table: "tasks",
+  where: [{ field: "site", op: "==", value: { $state: "site" } }],
+  order: { field: "due", direction: "desc" },
+  limit: 20,
+  transport: "auto", // a WebSocket, then an HTTP stream, then a poll
+  shape: "table",
+  map: { rows: { fields: {} } },
+});
+
+// `db` has collection(path).where().orderBy().limit().onSnapshot(next, error).
+const adapters = { live: liveAdapter(pageApiOpen(db)) };
+if (tasks.tag === "ok") bindLive(tasks.value, adapters, { state: { site: null } }, draw);
+```
+
+- **The conditions:** The operators are the ones of the page API: `==`, `!=`, `<`, `<=`, `>`, `>=`, `in`, `not-in`, `array-contains` and `array-contains-any`. A reference with the value `null` removes its condition.
+- **The host:** `liveAdapter` takes one function, `LiveOpen`. It follows a query and gives all its rows after each change. This entry opens no connection. `transports` of the query is the order in which the host tries them.
+- **The page API:** `pageApiOpen` makes this function from an object with `collection`. A row has the id of its document in the field `id`. The page API selects its transport, so use `auto`.
+- **The checks:** `liveBinding` names the path of a bad field in the binding. `checkLiveSource` checks the source of a stored binding.
 
 ### 9. The Catalog
 
@@ -1084,7 +1150,7 @@ export const Viewer = memo(function Viewer({
 
 ### Production
 
-The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes` and `@mark1russell7/splay/bind` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React. The entry `@mark1russell7/splay/kit` has no dependency.
+The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes`, `@mark1russell7/splay/bind` and `@mark1russell7/splay/bind-live` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entry `@mark1russell7/splay/bind-query` also uses `@mark1russell7/coeval`, an optional peer dependency. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React. The entry `@mark1russell7/splay/kit` has no dependency.
 
 ### Development
 
@@ -1094,7 +1160,7 @@ The root entry has **zero runtime dependencies**. The entries `@mark1russell7/sp
 
 ### Peer Dependencies
 
-None
+- `@mark1russell7/coeval` (optional) - The query evaluator of the entry `/bind-query`. The other entries do not need it
 
 ## Package Structure
 
@@ -1113,6 +1179,8 @@ splay/
 │   ├── document-shapes.ts # The shapes board, room, geo-map and page, part of /shapes
 │   ├── shape-tables.ts   # The text tables of a shape (shapeTables), part of /shapes
 │   ├── bind.ts           # The entry /bind (checkBinding, bindRows, proposeBindings, bindLive)
+│   ├── bind-query.ts     # The entry /bind-query (queryStep, checkQueryStep)
+│   ├── bind-live.ts      # The entry /bind-live (liveBinding, liveAdapter, pageApiOpen)
 │   ├── catalog.ts        # The entry /catalog (checkCatalog, list, describe, rank, validate, wordsOf)
 │   ├── controls.ts       # The control records (checkControls, costOfControls), part of /catalog
 │   ├── catalog-check.ts  # The checks that the two kinds of record share, part of /catalog

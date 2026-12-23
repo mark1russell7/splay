@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
+import { seedOf } from "@mark1russell7/rigor-generators";
 import { err, ok, type Result } from "@mark1russell7/optional";
+import type { Path } from "@mark1russell7/optional/read";
 import { createRegistry, dispatch } from "../index.js";
 import { SHAPES, checkShape, shapeById, shapeType, shaped, viewersOf, type FieldKind, type FieldRole, type Shape, type ShapeData, type ViewerDeclaration } from "../shapes.js";
 import {
@@ -157,6 +159,87 @@ describe("bindRows: a mismatch", () => {
     const binding: Binding = { source: { kind: "query", name: "costs" }, shape: "pairs", map: { rows: { fields: { a: "cost" } } } };
     expect(errorOf(bindRows(binding, COSTS)).path).toEqual(["shape"]);
     expect(boundOf(bindRows(binding, COSTS.slice(0, 1), { shapes: [pairs] })).data).toEqual({ rows: [{ a: 12.5 }] });
+  });
+});
+
+describe("bindRows: a path to a nested field", () => {
+  const RUNS = [
+    { day: "2026-12-01", cost: { usd: 2, by: [{ team: "build" }] }, "a/b": 7 },
+    { day: "2026-12-02", cost: { usd: 3, by: [{ team: "docs" }] }, "a/b": 8 },
+  ];
+  const nested = (paths: Readonly<Record<string, string>>, fields: Readonly<Record<string, string>> = { time: "day" }): Binding => ({
+    source: { kind: "query", name: "runs" },
+    shape: "time-series",
+    map: { points: { fields, paths } },
+  });
+
+  it("reads a field of a record in the row, and an item of a list", () => {
+    expect(boundOf(bindRows(nested({ value: "/cost/usd", series: "/cost/by/0/team" }), RUNS)).data).toEqual({
+      points: [
+        { time: Date.parse("2026-12-01"), value: 2, series: "build" },
+        { time: Date.parse("2026-12-02"), value: 3, series: "docs" },
+      ],
+    });
+  });
+
+  it("reads a key with a slash, and a map whose fields are all paths", () => {
+    expect(boundOf(bindRows(nested({ time: "/day", value: "/a~1b" }, {}), RUNS)).data).toEqual({
+      points: [
+        { time: Date.parse("2026-12-01"), value: 7 },
+        { time: Date.parse("2026-12-02"), value: 8 },
+      ],
+    });
+  });
+
+  it("reads a name that starts with a slash as one key of the row, as before", () => {
+    const binding: Binding = { source: { kind: "query", name: "runs" }, shape: "categories", map: { items: { fields: { name: "day", value: "/cost/usd" } } } };
+    expect(boundOf(bindRows(binding, [{ day: "Mon", "/cost/usd": 5, cost: { usd: 2 } }])).data).toEqual({ items: [{ name: "Mon", value: 5 }] });
+  });
+
+  it("names the path of the bad value in the error", () => {
+    const error = errorOf(bindRows(nested({ value: "/cost/usd" }), [{ day: "2026-12-01", cost: { usd: "2" } }]));
+    expect(error).toMatchObject({ stage: "shape", path: ["points", 0, "value"], sourceField: "/cost/usd" });
+    expect(bindErrorText(error)).toBe('$.points[0].value (source field "/cost/usd"): expected number, found string');
+  });
+
+  it("gives a row with no value at the path the error of an absent field", () => {
+    for (const cost of [undefined, null, 4, "text", {}]) {
+      expect(errorOf(bindRows(nested({ value: "/cost/usd" }), [{ day: "2026-12-01", cost }]))).toMatchObject({ stage: "shape", path: ["points", 0, "value"], found: "undefined" });
+    }
+    // The reader reads own fields only: `constructor` of a prototype is not a value of the row.
+    expect(errorOf(bindRows(nested({ value: "/cost/constructor" }), RUNS)).path).toEqual(["points", 0, "value"]);
+  });
+
+  it("maps the paths of a table, whose part has no fields", () => {
+    const table: Binding = { source: { kind: "query", name: "runs" }, shape: "table", map: { rows: { fields: { day: "day" }, paths: { usd: "/cost/usd" } } } };
+    expect(boundOf(bindRows(table, RUNS)).data).toEqual({ rows: [{ day: "2026-12-01", usd: 2 }, { day: "2026-12-02", usd: 3 }] });
+  });
+
+  it("refuses a bad path, a field with a name and a path, and a field that the part does not have", () => {
+    const at = (binding: unknown): Path => {
+      const checked = checkBinding(binding);
+      if (checked.tag === "ok") throw new Error("expected an error");
+      return checked.error.path;
+    };
+    for (const pointer of ["cost/usd", "", "/a~2b", 4, null]) expect(at(nested({ value: pointer as string }))).toEqual(["map", "points", "paths", "value"]);
+    expect(at(nested({ value: "/cost/usd" }, { time: "day", value: "cost" }))).toEqual(["map", "points", "paths", "value"]);
+    expect(at(nested({ value: "/cost/usd", colour: "/a" }))).toEqual(["map", "points", "paths", "colour"]);
+    expect(at(nested(JSON.parse('{"value":"/cost/usd","__proto__":"/a"}') as Record<string, string>))).toEqual(["map", "points", "paths", "__proto__"]);
+    expect(at({ ...nested({}), map: { points: { fields: { time: "day", value: "a" }, paths: [] } } })).toEqual(["map", "points", "paths"]);
+    expect(at(nested({ series: "/cost/by/0/team" }))).toEqual(["map", "points", "fields", "value"]);
+  });
+
+  it("reads the same value as the walk of the keys, for each record", () => {
+    const key = fc.string({ minLength: 1, maxLength: 4 }).filter((text) => text !== "__proto__");
+    fc.assert(
+      fc.property(fc.array(key, { minLength: 1, maxLength: 4 }), fc.double({ noNaN: true, noDefaultInfinity: true }), (keys, value) => {
+        const row = keys.reduceRight<unknown>((inner, name) => ({ [name]: inner }), value);
+        const pointer = keys.map((name) => `/${name.replaceAll("~", "~0").replaceAll("/", "~1")}`).join("");
+        const bound = boundOf(bindRows({ source: { kind: "query", name: "one" }, shape: "table", map: { rows: { fields: {}, paths: { value: pointer } } } }, [row]));
+        expect(bound.data).toEqual({ rows: [{ value }] });
+      }),
+      { seed: seedOf("splay bind: a path reads the same value"), numRuns: 200 },
+    );
   });
 });
 
@@ -733,6 +816,33 @@ describe("proposeBindings: a source with more than one list", () => {
         return lists.every((one) => proposeBindings(one).every((proposal) => (all.find((p) => p.shape === proposal.shape)?.score ?? -1) >= proposal.score));
       }),
     );
+  });
+});
+
+describe("proposeBindings: a field with a path", () => {
+  const FIELDS: readonly SourceField[] = [
+    { name: "day", kind: "time", role: "time" },
+    { name: "usd", kind: "number", role: "measure", path: "/cost/usd" },
+    { name: "series", kind: "text", path: "/cost/by/0/team" },
+  ];
+
+  it("puts the path into the paths of the map, and the name into the choices", () => {
+    const proposal = proposeBindings(FIELDS).find((p) => p.shape === "time-series")!;
+    expect(proposal.map).toEqual({ points: { fields: { time: "day" }, paths: { value: "/cost/usd", series: "/cost/by/0/team" } } });
+    expect(proposal.choices).toMatchObject({ value: ["usd"], series: ["series"] });
+  });
+
+  it("gives a proposal that reads the nested values", () => {
+    const { shape, map } = proposeBindings(FIELDS).find((p) => p.shape === "time-series")!;
+    const bound = boundOf(bindRows({ source: { kind: "query", name: "runs" }, shape, map }, [{ day: "2026-12-01", cost: { usd: 2, by: [{ team: "build" }] } }]));
+    expect(bound.data).toEqual({ points: [{ time: Date.parse("2026-12-01"), value: 2, series: "build" }] });
+  });
+
+  it("does not use a field with a bad path", () => {
+    for (const path of ["cost/usd", ""]) {
+      const shapes = proposeBindings([FIELDS[0]!, { ...FIELDS[1]!, path }]).map((p) => p.shape);
+      expect(shapes).not.toContain("time-series");
+    }
   });
 });
 

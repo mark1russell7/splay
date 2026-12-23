@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { bindErrorText, bindLive, bindOnce, checkBinding, proposeBindings, type Binding, type SourceAdapters } from "@mark1russell7/splay/bind";
 import { viewersOf } from "@mark1russell7/splay/shapes";
-import { RowList, VISITS, VISIT_FIELDS, VISIT_LIST, VISIT_ROWS, badVisitRow, bindingOf, drawWidth, listAdapter, visitRow } from "./bind-demo.ts";
+import { LEAST_STEP, LEAST_VALUES, RowList, VISITS, VISIT_FIELDS, VISIT_LIST, VISIT_ROWS, badVisitRow, bindingOf, drawWidth, listAdapter, runStep, visitRow } from "./bind-demo.ts";
 import { SHAPE_VIEWS } from "./shape-views.ts";
 
 describe("the bindings demo", () => {
@@ -65,6 +65,18 @@ describe("the bindings demo", () => {
     list.add(visitRow(5));
     list.add(visitRow(6));
     expect(texts).toEqual(["ok 5", "ok 6", "$.figures: expected array of 1 to 6 rows (it has 7), found array"]);
+  });
+
+  it("filters the rows with a step that reads the page state", async () => {
+    const binding = bindingOf(VISITS, proposals[0]!, [LEAST_STEP]);
+    const counts: number[] = [];
+    for (const least of LEAST_VALUES) {
+      const bound = await bindOnce(binding, start().adapters, { runStep, state: { least } });
+      if (bound.tag !== "ok") throw new Error(bindErrorText(bound.error));
+      counts.push(bound.value.data["points"]!.length);
+    }
+    expect(LEAST_VALUES).toEqual([null, 130, 150]);
+    expect(counts).toEqual([5, 3, 1]);
   });
 
   it("gives an error for a list that the host does not have", async () => {

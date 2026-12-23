@@ -1,11 +1,11 @@
 // The bindings panel: a list of rows in memory is a live source. proposeBindings gives the bindings that the fields of
 // its rows can fill. bindLive follows the source through the binding of the text box: each change of the rows goes
 // through the check, then each viewer that accepts the shape draws the same data. No code knows a pair of a source
-// and a viewer.
+// and a viewer. The filter step is a query of the binding, and it reads the page state.
 import { byId, h } from "@mark1russell7/site-pages/chrome";
 import { bindErrorText, bindLive, proposeBindings, type Binding, type Bound, type SourceAdapters } from "@mark1russell7/splay/bind";
 import { shapeById, viewersOf } from "@mark1russell7/splay/shapes";
-import { RowList, VISITS, VISIT_FIELDS, VISIT_LIST, VISIT_ROWS, badVisitRow, bindingOf, drawWidth, listAdapter, visitRow } from "./bind-demo.ts";
+import { LEAST_STEP, LEAST_VALUES, RowList, VISITS, VISIT_FIELDS, VISIT_LIST, VISIT_ROWS, badVisitRow, bindingOf, drawWidth, listAdapter, runStep, visitRow } from "./bind-demo.ts";
 import { SHAPE_VIEWS } from "./shape-views.ts";
 
 export class BindPanel {
@@ -18,6 +18,10 @@ export class BindPanel {
   // The index of the next row of the source.
   private next = VISIT_ROWS.length;
   private stop: () => void = () => {};
+  // The index of the proposal of the text box, the filter step and the page state that the step reads.
+  private picked = 0;
+  private filtered = false;
+  private least: number | null = null;
   private bound: Bound | undefined;
   // The width of the last drawing. A change of the height alone does not draw again.
   private width = 0;
@@ -39,6 +43,23 @@ export class BindPanel {
       this.next = VISIT_ROWS.length;
       this.list.reset();
     });
+    const step = byId("bind-step");
+    step.addEventListener("click", () => {
+      this.filtered = !this.filtered;
+      step.setAttribute("aria-pressed", String(this.filtered));
+      this.pick(this.picked);
+    });
+    byId("bind-least").replaceChildren(
+      ...LEAST_VALUES.map((value) => {
+        const button = h("button", { type: "button", role: "radio", "data-least": String(value), "aria-checked": String(value === this.least) }, String(value));
+        button.addEventListener("click", () => {
+          this.least = value;
+          for (const b of document.querySelectorAll<HTMLButtonElement>("#bind-least button")) b.setAttribute("aria-checked", String(b === button));
+          this.follow();
+        });
+        return button;
+      }),
+    );
     const count = byId("bind-count");
     this.list.follow((rows) => {
       count.textContent = `${rows.length} rows`;
@@ -52,9 +73,10 @@ export class BindPanel {
 
   /** This function writes the binding of a proposal into the text box, and follows the source with it. */
   private pick(index: number): void {
+    this.picked = index;
     const proposal = this.proposals[index]!;
     for (const b of document.querySelectorAll<HTMLButtonElement>("#bind-proposals button")) b.setAttribute("aria-checked", String(b.dataset["shape"] === proposal.shape));
-    this.json.value = JSON.stringify(bindingOf(VISITS, proposal), null, 2);
+    this.json.value = JSON.stringify(bindingOf(VISITS, proposal, this.filtered ? [LEAST_STEP] : []), null, 2);
     this.follow();
   }
 
@@ -70,7 +92,7 @@ export class BindPanel {
       return;
     }
     // bindLive checks the document first, so a text that is not a binding gives an error with its path.
-    this.stop = bindLive(binding as Binding, this.adapters, {}, (result) => {
+    this.stop = bindLive(binding as Binding, this.adapters, { runStep, state: { least: this.least } }, (result) => {
       if (result.tag === "err") {
         this.fail(bindErrorText(result.error));
         return;

@@ -22,6 +22,9 @@
       ],
       "@mark1russell7/splay/bind": [
         "../src/bind.ts"
+      ],
+      "@mark1russell7/splay/bind-query": [
+        "../src/bind-query.ts"
       ]
     },
     "rootDir": ".."
