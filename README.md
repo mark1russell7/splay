@@ -58,6 +58,7 @@ Splay is a framework-agnostic rendering engine that uses **type-driven dispatch*
 - **Data Shapes**: The entry `/shapes` names the kinds of data that a viewer draws, and checks data against them. It finds the viewers of a shape, and gives the data as text tables
 - **Bindings**: The entry `/bind` maps a source of rows to a shape with data, checks the rows, and follows a live source
 - **Chart documents**: The entry `/chart` holds a chart as data: a title, a binding, formula columns, a viewer and limit lines
+- **The kit**: The entry `/kit` has a toggle, a choice and a drag, each control with a component record and a mount
 
 ## Architecture
 
@@ -773,6 +774,32 @@ const checked = checkChart(chart, { catalog });
 
 The entry `/chart` uses `@mark1russell7/optional`, as the entry `/bind` does. It does no I/O.
 
+### 11. The Kit
+
+The entry `@mark1russell7/splay/kit` has the controls of a page, with no framework: a toggle, a choice in place of a dropdown, the drag with one pointer, and the element builder that they use.
+
+```ts
+import { KIT_COMPONENTS, choiceNodes, dragFrom, h, toggle } from "@mark1russell7/splay/kit";
+
+const row = toggle({ label: "Notifications", on: false, onChange: (on) => save(on), onError: (error) => report(error) });
+const order = choiceNodes({ label: "Order", options: [{ value: "new", label: "Newest first" }, { value: "old", label: "Oldest first" }] });
+document.body.append(h("main", null, row, order));
+
+const catalog = [...KIT_COMPONENTS, ...myRecords];
+```
+
+- `toggle` shows the asked state at once. While a promise of `onChange` runs, the row takes no press. When the promise fails, the switch goes back.
+- `choiceNodes` shows its options as buttons in the flow of the page. A list with more than six options folds to its value. The box has `value`, `disabled` and the events of a `select`.
+- `suggestNodes` gives the words that a text field suggests.
+- `dragFrom` and `startDrag` give the points of a drag with a mouse, a pen or a finger. The page tells what a drop means.
+- `h`, `s` and `el` make elements of HTML and SVG from attributes and children.
+
+**The records:** `KIT_COMPONENTS` has a component record for the toggle and for the choice. Their mounts `toggleMount` and `choiceMount` follow the mount contract, so `defineMount` and `mountComponent` can draw them. The host serves the files of `dist/` below `/shared/splay/`, or it changes `module.href`.
+
+**The telemetry:** each act of a person on a mounted control gives one point of the counter `splay.kit.acts` and one span. They have the attributes `splay.component.name` and `splay.kit.act` (`press`, `open` or `choose`). They do not have a word of the props.
+
+The entry has no dependency. Its types need the DOM types of TypeScript. The other entries do not need them.
+
 ## API Reference
 
 ### Types
@@ -1057,7 +1084,7 @@ export const Viewer = memo(function Viewer({
 
 ### Production
 
-The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes` and `@mark1russell7/splay/bind` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React.
+The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes` and `@mark1russell7/splay/bind` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React. The entry `@mark1russell7/splay/kit` has no dependency.
 
 ### Development
 
@@ -1093,10 +1120,13 @@ splay/
 │   ├── mount-host.ts     # The host of one component, shared by /element and /react
 │   ├── element.ts        # The entry /element (defineMount)
 │   ├── react.ts          # The entry /react (mountComponent)
+│   ├── kit.ts            # The entry /kit: the element builder, the toggle, the choice and the drag
+│   ├── kit-*.ts          # The modules of /kit. Only they use the DOM types
 │   └── __tests__/        # Unit tests
 ├── dist/                 # Compiled output
 ├── package.json
 ├── tsconfig.json
+├── tsconfig.core.json    # The check that no other module uses the DOM types
 └── vitest.config.ts
 ```
 

@@ -39,6 +39,11 @@
       "import": "./dist/element.js",
       "default": "./dist/element.js"
     },
+    "./kit": {
+      "types": "./dist/kit.d.ts",
+      "import": "./dist/kit.js",
+      "default": "./dist/kit.js"
+    },
     "./react": {
       "types": "./dist/react.d.ts",
       "import": "./dist/react.js",
@@ -109,7 +114,7 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json && pnpm --filter @splay/site run typecheck",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.core.json && tsc -p tsconfig.test.json && pnpm --filter @splay/site run typecheck",
     "clean": "rm -rf dist .tsbuildinfo",
     "test": "vitest run && pnpm --filter @splay/site run test",
     "test:watch": "vitest",
