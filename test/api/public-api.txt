@@ -92,10 +92,21 @@ resolveArgs: dist/bind.d.ts#resolveArgs
 
 Accept: dist/catalog.d.ts#Accept
 ActionOut: dist/catalog.d.ts#ActionOut
+CONTROL_KINDS: dist/controls.d.ts#CONTROL_KINDS
+CONTROL_RULES: dist/controls.d.ts#CONTROL_RULES
+CONTROL_SHOWS: dist/controls.d.ts#CONTROL_SHOWS
+CONTROL_SIZES: dist/controls.d.ts#CONTROL_SIZES
 Catalog: dist/catalog.d.ts#Catalog
-CatalogProblem: dist/catalog.d.ts#CatalogProblem
+type CatalogProblem: dist/catalog-check.d.ts#CatalogProblem
 ComponentDescription: dist/catalog.d.ts#ComponentDescription
 ComponentRecord: dist/catalog.d.ts#ComponentRecord
+type ControlCost: dist/controls.d.ts#ControlCost
+type ControlKind: dist/controls.d.ts#ControlKind
+type ControlRecord: dist/controls.d.ts#ControlRecord
+type ControlRule: dist/controls.d.ts#ControlRule
+type ControlShow: dist/controls.d.ts#ControlShow
+type ControlSize: dist/controls.d.ts#ControlSize
+type ControlsCost: dist/controls.d.ts#ControlsCost
 Fit: dist/catalog.d.ts#Fit
 Fixture: dist/catalog.d.ts#Fixture
 type JsonSchema: @mark1russell7/optional/schema#JsonSchema (external)
@@ -103,7 +114,7 @@ ListFilter: dist/catalog.d.ts#ListFilter
 Migration: dist/catalog.d.ts#Migration
 MigrationStep: dist/catalog.d.ts#MigrationStep
 Misfit: dist/catalog.d.ts#Misfit
-ModuleAddress: dist/catalog.d.ts#ModuleAddress
+type ModuleAddress: dist/catalog-check.d.ts#ModuleAddress
 type Mount: dist/mount.d.ts#Mount
 type MountAttributes: dist/mount.d.ts#MountAttributes
 type MountCounter: dist/mount.d.ts#MountCounter
@@ -125,8 +136,11 @@ TextFunction: dist/catalog.d.ts#TextFunction
 VIEW_KINDS: dist/catalog.d.ts#VIEW_KINDS
 ViewKind: dist/catalog.d.ts#ViewKind
 checkCatalog: dist/catalog.d.ts#checkCatalog
+checkControl: dist/controls.d.ts#checkControl
+checkControls: dist/controls.d.ts#checkControls
 checkRecord: dist/catalog.d.ts#checkRecord
 checkRecordTests: dist/catalog.d.ts#checkRecordTests
+costOfControls: dist/controls.d.ts#costOfControls
 describe: dist/catalog.d.ts#describe
 list: dist/catalog.d.ts#list
 rank: dist/catalog.d.ts#rank
@@ -342,6 +356,18 @@ export declare function proposeBindings(source: SourceDescription, shapes?: read
 ### dist/bind.d.ts#resolveArgs
 export declare function resolveArgs(args: Readonly<Record<string, Arg>> | undefined, values?: ArgValues): Result<Fields, DecodeError>;
 
+### dist/catalog-check.d.ts#CatalogProblem
+export interface CatalogProblem {
+    readonly pointer: string;
+    readonly words: string;
+}
+
+### dist/catalog-check.d.ts#ModuleAddress
+export interface ModuleAddress {
+    readonly href: string;
+    readonly export: string;
+}
+
 ### dist/catalog.d.ts#Accept
 export interface Accept {
     readonly shape: string;
@@ -358,12 +384,6 @@ export interface ActionOut {
 
 ### dist/catalog.d.ts#Catalog
 export type Catalog = readonly ComponentRecord[];
-
-### dist/catalog.d.ts#CatalogProblem
-export interface CatalogProblem {
-    readonly pointer: string;
-    readonly words: string;
-}
 
 ### dist/catalog.d.ts#ComponentDescription
 export interface ComponentDescription {
@@ -445,12 +465,6 @@ export type MigrationStep = {
 ### dist/catalog.d.ts#Misfit
 export interface Misfit extends Fixture {
     readonly field: string;
-}
-
-### dist/catalog.d.ts#ModuleAddress
-export interface ModuleAddress {
-    readonly href: string;
-    readonly export: string;
 }
 
 ### dist/catalog.d.ts#OlderMajor
@@ -607,6 +621,69 @@ export declare function choiceOfChart(doc: ChartDoc, options?: ChoiceOptions): R
 
 ### dist/chart.d.ts#proposeCharts
 export declare function proposeCharts(source: Source, fields: SourceDescription, catalog: Catalog, shapes?: readonly Shape[]): ChartDoc[];
+
+### dist/controls.d.ts#CONTROL_KINDS
+export declare const CONTROL_KINDS: readonly ControlKind[];
+
+### dist/controls.d.ts#CONTROL_RULES
+export declare const CONTROL_RULES: Readonly<Record<ControlRule, string>>;
+
+### dist/controls.d.ts#CONTROL_SHOWS
+export declare const CONTROL_SHOWS: readonly ControlShow[];
+
+### dist/controls.d.ts#CONTROL_SIZES
+export declare const CONTROL_SIZES: readonly ControlSize[];
+
+### dist/controls.d.ts#ControlCost
+export interface ControlCost {
+    readonly cssBytes: number;
+    readonly scriptBytes: number;
+    readonly renderMs?: number;
+}
+
+### dist/controls.d.ts#ControlKind
+export type ControlKind = "primary" | "secondary" | "toggle" | "more" | "link" | "field";
+
+### dist/controls.d.ts#ControlRecord
+export interface ControlRecord {
+    readonly id: string;
+    readonly class: string;
+    readonly size: ControlSize;
+    readonly kind?: ControlKind;
+    readonly needs?: readonly string[];
+    readonly use: string;
+    readonly rules: readonly string[];
+    readonly shows: readonly ControlShow[];
+    readonly state: readonly string[];
+    readonly module?: ModuleAddress;
+    readonly cost?: ControlCost;
+}
+
+### dist/controls.d.ts#ControlRule
+export type ControlRule = "primary-last" | "one-primary" | "whole-part" | "has-name" | "state-in-control";
+
+### dist/controls.d.ts#ControlShow
+export type ControlShow = "action" | "state" | "value" | "count";
+
+### dist/controls.d.ts#ControlSize
+export type ControlSize = "md" | "sm" | "text";
+
+### dist/controls.d.ts#ControlsCost
+export interface ControlsCost {
+    readonly cssBytes: number;
+    readonly scriptBytes: number;
+    readonly renderMs: number;
+    readonly unmeasured: readonly string[];
+}
+
+### dist/controls.d.ts#checkControl
+export declare function checkControl(record: unknown, rules?: Readonly<Record<string, string>>): Result<ControlRecord, readonly CatalogProblem[]>;
+
+### dist/controls.d.ts#checkControls
+export declare function checkControls(controls: unknown, rules?: Readonly<Record<string, string>>): Result<readonly ControlRecord[], readonly CatalogProblem[]>;
+
+### dist/controls.d.ts#costOfControls
+export declare function costOfControls(controls: readonly ControlRecord[], counts: Readonly<Record<string, number>>): ControlsCost;
 
 ### dist/dispatch.d.ts#DispatchConfig
 export interface DispatchConfig<Output> {

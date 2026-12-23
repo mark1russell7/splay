@@ -704,6 +704,38 @@ await wordsOf(searched, (href) => import(base + href), { title: "Plan" }, { item
 // { tag: "ok", value: [...] }
 ```
 
+**The control records:** A button, a field or a toggle of a design kit is a class. It mounts no view of data, so it has its own kind of record. A gate can then read a page as its parts, hold the rules and add the costs.
+
+```typescript
+import { checkControls, costOfControls, type ControlRecord } from "@mark1russell7/splay/catalog";
+
+const button: ControlRecord = {
+  id: "button",
+  class: "k-btn",
+  size: "md",
+  use: "Each action that is not the main action.",
+  rules: ["state-in-control"],
+  shows: ["action", "state"],
+  state: ["aria-pressed", "disabled"],
+  cost: { cssBytes: 400, scriptBytes: 0, renderMs: 0.2 },
+};
+
+checkControls([button]).tag; // "ok"
+costOfControls([button], { button: 10 }); // { cssBytes: 400, scriptBytes: 0, renderMs: 2, unmeasured: [] }
+```
+
+| Field | What it holds |
+| --- | --- |
+| `id`, `class` | The id of the part, and the one class that makes an element this part |
+| `size`, `kind?` | The size step (`md`, `sm` or `text`), and the kind that the class gives, for example `primary` |
+| `needs?` | The ids of the parts that this part changes. The class of one of them is on the same element |
+| `use`, `rules` | When a page uses the part, and the ids of its composition rules in `CONTROL_RULES` |
+| `shows`, `state` | The facts that the part shows, and the attributes that show its state |
+| `module?` | `{ href, export }` of the script that makes the part. A part with no module is only a class |
+| `cost?` | `{ cssBytes, scriptBytes, renderMs? }`. A tool of the host measures it. `renderMs` is the time to draw one control |
+
+`checkControls` refuses two records with one id or one class, and a part that needs an absent part. A host with its own rules gives them as the second argument. In `costOfControls`, the bytes of a part and of a shared module count one time. The render time counts for each control. `unmeasured` names the used parts with no render time.
+
 The entry `/catalog` uses the entry `/schema` of `@mark1russell7/optional` for each JSON Schema. It has no JSON Schema code of its own.
 
 ### 10. Chart Documents
@@ -1055,6 +1087,8 @@ splay/
 │   ├── shape-tables.ts   # The text tables of a shape (shapeTables), part of /shapes
 │   ├── bind.ts           # The entry /bind (checkBinding, bindRows, proposeBindings, bindLive)
 │   ├── catalog.ts        # The entry /catalog (checkCatalog, list, describe, rank, validate, wordsOf)
+│   ├── controls.ts       # The control records (checkControls, costOfControls), part of /catalog
+│   ├── catalog-check.ts  # The checks that the two kinds of record share, part of /catalog
 │   ├── mount.ts          # The types of the mount contract, part of /catalog
 │   ├── mount-host.ts     # The host of one component, shared by /element and /react
 │   ├── element.ts        # The entry /element (defineMount)
