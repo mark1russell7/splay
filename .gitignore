@@ -34,6 +34,8 @@ dist/element.*
 dist/react.*
 dist/kit.*
 dist/kit-*
+dist/sounds.*
+dist/sound-*
 dist/document-shapes.*
 dist/shape-tables.*
 # The build output of the fixtures of the tests

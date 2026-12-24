@@ -54,6 +54,11 @@
       "import": "./dist/kit.js",
       "default": "./dist/kit.js"
     },
+    "./sounds": {
+      "types": "./dist/sounds.d.ts",
+      "import": "./dist/sounds.js",
+      "default": "./dist/sounds.js"
+    },
     "./react": {
       "types": "./dist/react.d.ts",
       "import": "./dist/react.js",

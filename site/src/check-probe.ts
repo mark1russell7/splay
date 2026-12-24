@@ -221,6 +221,16 @@ check("a value in the page state filters the rows", await until(() => bindState(
 click("#bind-step");
 check("without the step, the binding draws each row", await until(() => bindState() === "ok" && bindRows() === 5), bindText());
 
+// The sounds panel. The browser renders each sound in an OfflineAudioContext.
+const soundButtons = (): HTMLElement[] => $$("#sounds-events button");
+const peaks = (key: string): number[] => soundButtons().map((b) => Number(b.dataset[key] ?? "NaN"));
+check("each event has a sound with a signal", await until(() => soundButtons().length === 14 && peaks("peak").every((p) => p > 0.05), 15_000), soundButtons().map((b) => `${b.dataset["sound"]} ${b.dataset["peak"]}`).join());
+check("a mute of the sounds gives no signal", peaks("offPeak").every((p) => p === 0), peaks("offPeak").join());
+click('#sounds-events [data-sound="send"]');
+check("the sounds are off until the visitor turns them on", await until(() => $("#sounds-note")?.dataset["outcome"] === "off"), $("#sounds-note")?.textContent);
+type("#sounds-move", "120");
+check("a move of nine boxes gives a snap for each one, and at most eight in one frame", await until(() => $("#sounds-stage")?.dataset["snaps"] === "8"), $("#sounds-stage")?.dataset["snaps"]);
+
 // The API list and the sample.
 const outputs = (): HTMLElement[] => $$("#api-rows output");
 check("each API example shows its live result", await until(() => outputs().length >= 12 && outputs().every((o) => o.textContent !== "…" && !(o.textContent ?? "").startsWith("Error"))), outputs().map((o) => o.textContent).join(" | "));

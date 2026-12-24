@@ -271,6 +271,46 @@ toggleMount: dist/kit-mounts.d.ts#toggleMount
 toggleOn: dist/kit-toggle.d.ts#toggleOn
 watchTheme: dist/kit-dom.d.ts#watchTheme
 
+## ./sounds (dist/sounds.d.ts): names
+
+ATTR_SOUND_EVENT: dist/sound-player.d.ts#ATTR_SOUND_EVENT
+ATTR_SOUND_REASON: dist/sound-player.d.ts#ATTR_SOUND_REASON
+CLICKY: dist/sound-set.d.ts#CLICKY
+LONGEST_SOUND: dist/sound-set.d.ts#LONGEST_SOUND
+LONGEST_WAIT: dist/sound-player.d.ts#LONGEST_WAIT
+MOST_STEPS: dist/sound-set.d.ts#MOST_STEPS
+MOST_VOICES: dist/sound-player.d.ts#MOST_VOICES
+MotionFrame: dist/sound-motion.d.ts#MotionFrame
+MotionOptions: dist/sound-motion.d.ts#MotionOptions
+MotionPiece: dist/sound-motion.d.ts#MotionPiece
+MotionTracker: dist/sound-motion.d.ts#MotionTracker
+NoiseStep: dist/sound-set.d.ts#NoiseStep
+PressTarget: dist/sound-player.d.ts#PressTarget
+RIPPLE_SECONDS: dist/sound-player.d.ts#RIPPLE_SECONDS
+SOUNDS_DROPPED: dist/sound-player.d.ts#SOUNDS_DROPPED
+SOUNDS_PLAYED: dist/sound-player.d.ts#SOUNDS_PLAYED
+SOUNDS_START: dist/sound-player.d.ts#SOUNDS_START
+SOUND_EVENTS: dist/sound-set.d.ts#SOUND_EVENTS
+SOUND_SETS: dist/sound-set.d.ts#SOUND_SETS
+Sound: dist/sound-set.d.ts#Sound
+SoundContext: dist/sound-player.d.ts#SoundContext
+SoundEvent: dist/sound-set.d.ts#SoundEvent
+SoundHit: dist/sound-player.d.ts#SoundHit
+SoundNode: dist/sound-player.d.ts#SoundNode
+SoundNote: dist/sound-player.d.ts#SoundNote
+SoundOptions: dist/sound-player.d.ts#SoundOptions
+SoundOutcome: dist/sound-player.d.ts#SoundOutcome
+SoundParam: dist/sound-player.d.ts#SoundParam
+SoundSet: dist/sound-set.d.ts#SoundSet
+SoundSource: dist/sound-player.d.ts#SoundSource
+SoundStep: dist/sound-set.d.ts#SoundStep
+Sounds: dist/sound-player.d.ts#Sounds
+ToneStep: dist/sound-set.d.ts#ToneStep
+createSounds: dist/sound-player.d.ts#createSounds
+motionSounds: dist/sound-motion.d.ts#motionSounds
+soundSetProblems: dist/sound-set.d.ts#soundSetProblems
+startOnPress: dist/sound-player.d.ts#startOnPress
+
 ## ./react (dist/react.d.ts): names
 
 MountComponentOptions: dist/react.d.ts#MountComponentOptions
@@ -1439,6 +1479,235 @@ export declare function shaped<T extends object>(id: string, data: T): T & {
 
 ### dist/shapes.d.ts#viewersOf
 export declare function viewersOf<V extends ViewerDeclaration>(viewers: readonly V[], id: string): V[];
+
+### dist/sound-motion.d.ts#MotionFrame
+export interface MotionFrame {
+    readonly pieces: Iterable<MotionPiece>;
+    readonly width: number;
+    readonly height: number;
+    readonly out?: boolean;
+}
+
+### dist/sound-motion.d.ts#MotionOptions
+export interface MotionOptions {
+    readonly step?: number;
+    readonly pieces?: number;
+    readonly most?: number;
+    readonly read?: number;
+}
+
+### dist/sound-motion.d.ts#MotionPiece
+export interface MotionPiece {
+    readonly id: string;
+    readonly x: number;
+    readonly y: number;
+    readonly w: number;
+    readonly h: number;
+    readonly parent?: string | undefined;
+    readonly depth?: number;
+    readonly shape?: string;
+}
+
+### dist/sound-motion.d.ts#MotionTracker
+export interface MotionTracker {
+    next(frame: MotionFrame): SoundHit[];
+    reset(): void;
+}
+
+### dist/sound-motion.d.ts#motionSounds
+export declare function motionSounds(options?: MotionOptions): MotionTracker;
+
+### dist/sound-player.d.ts#ATTR_SOUND_EVENT
+export declare const ATTR_SOUND_EVENT = "splay.sound.event";
+
+### dist/sound-player.d.ts#ATTR_SOUND_REASON
+export declare const ATTR_SOUND_REASON = "splay.sound.reason";
+
+### dist/sound-player.d.ts#LONGEST_WAIT
+export declare const LONGEST_WAIT = 0.16;
+
+### dist/sound-player.d.ts#MOST_VOICES
+export declare const MOST_VOICES = 32;
+
+### dist/sound-player.d.ts#PressTarget
+export interface PressTarget {
+    addEventListener(type: string, listener: () => void, options?: {
+        readonly capture?: boolean;
+        readonly passive?: boolean;
+    }): void;
+    removeEventListener(type: string, listener: () => void, options?: {
+        readonly capture?: boolean;
+    }): void;
+}
+
+### dist/sound-player.d.ts#RIPPLE_SECONDS
+export declare const RIPPLE_SECONDS = 0.021;
+
+### dist/sound-player.d.ts#SOUNDS_DROPPED
+export declare const SOUNDS_DROPPED = "splay.sounds.dropped";
+
+### dist/sound-player.d.ts#SOUNDS_PLAYED
+export declare const SOUNDS_PLAYED = "splay.sounds.played";
+
+### dist/sound-player.d.ts#SOUNDS_START
+export declare const SOUNDS_START = "splay.sounds.start";
+
+### dist/sound-player.d.ts#SoundContext
+export interface SoundContext {
+    readonly currentTime: number;
+    readonly sampleRate: number;
+    readonly state: string;
+    readonly destination: SoundNode;
+    createGain(): SoundNode & {
+        readonly gain: SoundParam;
+    };
+    createOscillator(): SoundSource & {
+        readonly frequency: SoundParam;
+    };
+    createBufferSource(): SoundSource & {
+        buffer: unknown;
+    };
+    createBuffer(channels: number, length: number, sampleRate: number): {
+        getChannelData(channel: number): {
+            readonly length: number;
+            [index: number]: number;
+        };
+    };
+    createBiquadFilter(): SoundNode & {
+        type: string;
+        readonly frequency: SoundParam;
+        readonly Q: SoundParam;
+    };
+    createStereoPanner(): SoundNode & {
+        readonly pan: SoundParam;
+    };
+    createDynamicsCompressor(): SoundNode;
+    resume(): Promise<void>;
+    suspend(): Promise<void>;
+    close(): Promise<void>;
+}
+
+### dist/sound-player.d.ts#SoundHit
+export interface SoundHit extends SoundNote {
+    readonly event: SoundEvent;
+}
+
+### dist/sound-player.d.ts#SoundNode
+export interface SoundNode {
+    connect(to: SoundNode): unknown;
+}
+
+### dist/sound-player.d.ts#SoundNote
+export interface SoundNote {
+    readonly pitch?: number;
+    readonly pan?: number;
+    readonly reverse?: boolean;
+}
+
+### dist/sound-player.d.ts#SoundOptions
+export interface SoundOptions {
+    readonly set?: SoundSet;
+    readonly on?: boolean;
+    readonly volume?: number;
+    readonly voices?: number;
+    readonly context?: () => SoundContext;
+    readonly telemetry?: MountTelemetry | undefined;
+    readonly logger?: MountLogger | undefined;
+}
+
+### dist/sound-player.d.ts#SoundOutcome
+export type SoundOutcome = "played" | "off" | "locked" | "late" | "voices";
+
+### dist/sound-player.d.ts#SoundParam
+export interface SoundParam {
+    value: number;
+    setValueAtTime(value: number, time: number): unknown;
+    exponentialRampToValueAtTime(value: number, time: number): unknown;
+}
+
+### dist/sound-player.d.ts#SoundSource
+export interface SoundSource extends SoundNode {
+    start(time: number): void;
+    stop(time: number): void;
+}
+
+### dist/sound-player.d.ts#Sounds
+export interface Sounds {
+    readonly on: boolean;
+    readonly volume: number;
+    readonly set: SoundSet;
+    turn(on: boolean): void;
+    setVolume(volume: number): void;
+    useSet(set: SoundSet): void;
+    start(): Promise<boolean>;
+    play(event: SoundEvent, note?: SoundNote): SoundOutcome;
+    playAll(hits: Iterable<SoundHit>): number;
+    close(): void;
+}
+
+### dist/sound-player.d.ts#createSounds
+export declare function createSounds(options?: SoundOptions): Sounds;
+
+### dist/sound-player.d.ts#startOnPress
+export declare function startOnPress(target: PressTarget, sounds: Pick<Sounds, "start">): () => void;
+
+### dist/sound-set.d.ts#CLICKY
+export declare const CLICKY: SoundSet;
+
+### dist/sound-set.d.ts#LONGEST_SOUND
+export declare const LONGEST_SOUND = 1;
+
+### dist/sound-set.d.ts#MOST_STEPS
+export declare const MOST_STEPS = 8;
+
+### dist/sound-set.d.ts#NoiseStep
+export interface NoiseStep {
+    readonly kind: "noise";
+    readonly at: number;
+    readonly frequency: number;
+    readonly level: number;
+    readonly seconds: number;
+}
+
+### dist/sound-set.d.ts#SOUND_EVENTS
+export declare const SOUND_EVENTS: readonly ["touch", "let-go", "split", "join", "shape", "shift", "open", "connect", "zoom-in", "zoom-out", "send", "reply", "run-finished", "run-failed"];
+
+### dist/sound-set.d.ts#SOUND_SETS
+export declare const SOUND_SETS: readonly SoundSet[];
+
+### dist/sound-set.d.ts#Sound
+export interface Sound {
+    readonly source: readonly SoundStep[];
+    readonly reverse?: readonly SoundStep[];
+    readonly level: number;
+}
+
+### dist/sound-set.d.ts#SoundEvent
+export type SoundEvent = (typeof SOUND_EVENTS)[number];
+
+### dist/sound-set.d.ts#SoundSet
+export interface SoundSet {
+    readonly id: string;
+    readonly name: string;
+    readonly license: string;
+    readonly sounds: Readonly<Record<SoundEvent, Sound>>;
+}
+
+### dist/sound-set.d.ts#SoundStep
+export type SoundStep = NoiseStep | ToneStep;
+
+### dist/sound-set.d.ts#ToneStep
+export interface ToneStep {
+    readonly kind: "tone";
+    readonly at: number;
+    readonly from: number;
+    readonly to: number;
+    readonly level: number;
+    readonly seconds: number;
+}
+
+### dist/sound-set.d.ts#soundSetProblems
+export declare function soundSetProblems(set: SoundSet): string[];
 
 ### dist/types.d.ts#ComponentFactory
 export type ComponentFactory<T = unknown> = (ctx: RenderContext<T>) => ComponentOutput;
