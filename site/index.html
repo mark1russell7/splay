@@ -38,6 +38,7 @@
         <a href="#playground">Playground</a>
         <a href="#layout">Layout</a>
         <a href="#shapes">Shapes</a>
+        <a href="#sounds">Sounds</a>
         <a href="#how">How it works</a>
         <a href="#api">API</a>
         <a href="releases/">Releases</a>
@@ -163,6 +164,23 @@
               <div id="bind-out" aria-label="The rows of the source, drawn by each viewer"></div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section id="sounds" class="section" aria-labelledby="sounds-title">
+        <div class="section-head">
+          <h2 id="sounds-title">Sounds, live</h2>
+          <p class="hint">A page can click when a piece opens, moves or answers. A set of sounds is data, so there is no sound file. The sounds are off until you turn them on, and each wave below is the sound of its event.</p>
+        </div>
+        <div class="card sounds-card">
+          <div class="sounds-controls">
+            <button type="button" class="chip" id="sounds-on" aria-pressed="false">Sounds: off</button>
+            <label class="range"><span>Volume</span><input type="range" id="sounds-volume" min="0" max="100" step="1" value="100" /><output>100</output></label>
+            <label class="range"><span>Move the boxes</span><input type="range" id="sounds-move" min="0" max="150" step="1" value="0" /></label>
+          </div>
+          <div class="sounds-stage" id="sounds-stage"></div>
+          <div class="sounds-events" id="sounds-events" role="group" aria-label="The sound of each event"></div>
+          <p class="hint" id="sounds-note" role="status">Turn the sounds on, then press an event.</p>
         </div>
       </section>
 

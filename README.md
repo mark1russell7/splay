@@ -61,6 +61,7 @@ Splay is a framework-agnostic rendering engine that uses **type-driven dispatch*
 - **Live sources**: The entry `/bind-live` binds a part to the rows of a table with a small config, and the part follows each change
 - **Chart documents**: The entry `/chart` holds a chart as data: a title, a binding, formula columns, a viewer and limit lines
 - **The kit**: The entry `/kit` has a toggle, a choice and a drag, each control with a component record and a mount
+- **Sounds**: The entry `/sounds` plays a short sound for each event of a page, from sets of sounds as data, with no sound file
 
 ## Architecture
 
@@ -866,6 +867,41 @@ const catalog = [...KIT_COMPONENTS, ...myRecords];
 
 The entry has no dependency. Its types need the DOM types of TypeScript. The other entries do not need them.
 
+### 12. The Sounds
+
+The entry `@mark1russell7/splay/sounds` plays a short sound for an event of a page: a piece splits, a view zooms, an answer comes in. It uses Web Audio. A set of sounds is data, so there is no sound file.
+
+```ts
+import { createSounds, motionSounds, startOnPress } from "@mark1russell7/splay/sounds";
+
+const sounds = createSounds({ volume: 0.6, telemetry, logger });
+button.onclick = async () => {
+  sounds.turn(!sounds.on);
+  await sounds.start(); // A browser starts audio only in the handler of a press.
+};
+const stop = startOnPress(document, sounds); // For a choice that the page kept from the last visit.
+
+sounds.play("send");
+sounds.play("split", { pitch: 1.2, pan: -0.4 });
+
+const motion = motionSounds();
+const draw = (frame) => sounds.playAll(motion.next({ pieces: frame.boxes, width, height, out: frame.zoomsOut }));
+```
+
+- **The events:** `SOUND_EVENTS` has them: `touch`, `let-go`, `split`, `join`, `shape`, `shift`, `open`, `connect`, `zoom-in`, `zoom-out`, `send`, `reply`, `run-finished` and `run-failed`.
+- **Off by default:** A player that is off makes no audio context, plays nothing and records nothing. `turn(false)` is silent at once.
+- **The iPhone:** Where the browser has `navigator.audioSession`, the player sets its type to `playback`. Then the silent switch does not mute the page.
+- **The bounds:** Sounds that fall together start 21 ms apart, so one second has at most 50 sounds. A sound that has to wait more than 160 ms is dropped. At most 32 voices play or wait at one time, and the option `voices` changes this bound.
+- **The outcome:** `play` gives `played`, `off`, `locked` (no press yet), `late` or `voices`.
+
+**The sets:** `CLICKY` is the first set. A set has an id, a name, a license, and one sound for each event. A sound has a level and its steps: a burst of noise in a band, or a tone that glides. The optional steps `reverse` are the sound of a view that goes out. `soundSetProblems` names the path of each problem, and `useSet` refuses a set with a problem.
+
+**A picture that moves:** `motionSounds` compares the boxes of two frames. Each piece snaps one time for each 60 pixels of its way, so a small move gives one or two snaps and a large move gives many. Pieces that appear in one parent give one `split`, and pieces that go give one `join`. One frame gives at most eight sounds, and a picture with many pieces needs a longer way for each snap.
+
+**The telemetry:** the counter `splay.sounds.played` has the attribute `splay.sound.event`. The counter `splay.sounds.dropped` also has `splay.sound.reason`. The start of the audio gives the span `splay.sounds.start`.
+
+The entry has no dependency, and its types do not need the DOM types.
+
 ## API Reference
 
 ### Types
@@ -1150,7 +1186,7 @@ export const Viewer = memo(function Viewer({
 
 ### Production
 
-The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes`, `@mark1russell7/splay/bind` and `@mark1russell7/splay/bind-live` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entry `@mark1russell7/splay/bind-query` also uses `@mark1russell7/coeval`, an optional peer dependency. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React. The entry `@mark1russell7/splay/kit` has no dependency.
+The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes`, `@mark1russell7/splay/bind` and `@mark1russell7/splay/bind-live` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entry `@mark1russell7/splay/bind-query` also uses `@mark1russell7/coeval`, an optional peer dependency. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React. The entries `@mark1russell7/splay/kit` and `@mark1russell7/splay/sounds` have no dependency.
 
 ### Development
 
@@ -1190,6 +1226,8 @@ splay/
 │   ├── react.ts          # The entry /react (mountComponent)
 │   ├── kit.ts            # The entry /kit: the element builder, the toggle, the choice and the drag
 │   ├── kit-*.ts          # The modules of /kit. Only they use the DOM types
+│   ├── sounds.ts         # The entry /sounds: the sets, the player and the sounds of a picture that moves
+│   ├── sound-*.ts        # The modules of /sounds
 │   └── __tests__/        # Unit tests
 ├── dist/                 # Compiled output
 ├── package.json

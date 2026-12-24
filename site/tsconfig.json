@@ -25,6 +25,9 @@
       ],
       "@mark1russell7/splay/bind-query": [
         "../src/bind-query.ts"
+      ],
+      "@mark1russell7/splay/sounds": [
+        "../src/sounds.ts"
       ]
     },
     "rootDir": ".."
