@@ -202,8 +202,8 @@ importers:
         specifier: ^0.70.0
         version: 0.70.1
       '@mark1russell7/cue':
-        specifier: ^2.0.0
-        version: 2.1.6
+        specifier: ^5.0.0
+        version: 5.0.0
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.10
         version: 0.2.10
@@ -251,8 +251,8 @@ importers:
         version: 0.73.0(@mark1russell7/otel-ts@0.16.9(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0))
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^2.0.0
-        version: 2.1.6
+        specifier: ^5.0.0
+        version: 5.0.0
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.12
@@ -430,8 +430,8 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mark1russell7/cue@2.1.6':
-    resolution: {integrity: sha512-msYQ8yMDaI0Q0sRPPpy+uzvZvXNaBbddbvkKtfTCFcklVdfgDFzjuIynbI0OQpJwZrmrnNT/vm20mYnf0bOCPg==}
+  '@mark1russell7/cue@5.0.0':
+    resolution: {integrity: sha512-H5yYxFoO3xeJRwdk80hjD10oE9h8X+vIok5jhIdf4pMeHCVinPEq/Z7FGMsBZw7u/94YW8SvG8PsD1ZnhXsmVQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -664,6 +664,10 @@ packages:
 
   '@mark1russell7/text@0.0.41':
     resolution: {integrity: sha512-06CBZU/0j+KZKDuH0q6mDz4JBKNY/UiO8Od4Pn68W8Z8720T9N01ZDa+Tsp++A52GTRMOZdb69ri4fdyiV7Zag==}
+    engines: {node: '>=22.12'}
+
+  '@mark1russell7/text@0.0.48':
+    resolution: {integrity: sha512-8A2/FNmIfL2QEYJOAiwbJMM/TOG45ZLBfMzY9qD2vrAar1BYfxu2AEYtKyIWllHiYP/VLG2FzZwPWJCzVK49Pw==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/text@0.0.6':
@@ -1623,7 +1627,9 @@ snapshots:
       acorn: 8.19.2
       yaml: 2.9.1
 
-  '@mark1russell7/cue@2.1.6': {}
+  '@mark1russell7/cue@5.0.0':
+    dependencies:
+      '@mark1russell7/text': 0.0.48
 
   '@mark1russell7/files@0.0.13': {}
 
@@ -1715,6 +1721,8 @@ snapshots:
   '@mark1russell7/text@0.0.40': {}
 
   '@mark1russell7/text@0.0.41': {}
+
+  '@mark1russell7/text@0.0.48': {}
 
   '@mark1russell7/text@0.0.6': {}
 

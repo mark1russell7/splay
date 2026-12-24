@@ -18,7 +18,7 @@
     "@procedures/client": "^0.73.0"
   },
   "devDependencies": {
-    "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/cue": "^5.0.0",
     "@types/node": "^26.6.6",
     "typescript": "^7.0.0",
     "vite": "^8.3.5",
