@@ -38,6 +38,7 @@ export {
   type ControlSize,
   type ControlsCost,
 } from "./controls.js";
+export { schemaFields, type SchemaField } from "./schema-fields.js";
 export type {
   Mount,
   MountAttributes,
