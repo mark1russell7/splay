@@ -188,16 +188,39 @@ function frameScript({ api = FRAME_API, modules = {}, full = false }: FrameDocum
 
 const BASE_STYLE = ":root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}body{margin:0}";
 
-const STYLE_PLACES = /<style\b[^>]*>[\s\S]*?<\/style>|\sstyle\s*=\s*(?:"[^"]*"|'[^']*')/gi;
-const SCREEN_UNITS = /(^|[^\w.#-])(-?\d*\.?\d+)[dsl]?vh\b/gi;
+/** The start of a style element, or the start of a style attribute with its quote. */
+const STYLE_START = /<style\b|\sstyle\s*=\s*(["'])/gi;
+/** A length in `vh`. Its number has one form for each text, so a long run of digits costs one pass. */
+const SCREEN_UNITS = /(^|[^\w.#-])(-?(?:\d+(?:\.\d+)?|\.\d+))[dsl]?vh\b/gi;
 
 /**
  * This function changes each length in `vh` in the styles of a page into pixels of a screen of `screen` pixels.
  * In a frame that is as high as its page, `100vh` is the height of the page, not of the screen. A part with `100vh` then grows with its frame.
- * The words of the page stay as they are.
+ * The words of the page stay as they are. The time is linear in the length of the page, because a page that is not trusted can have any text.
  */
 export function screenUnits(html: string, screen: number): string {
-  return html.replace(STYLE_PLACES, (style) => style.replace(SCREEN_UNITS, (_all, before: string, n: string) => `${before}${Number(((Number(n) * screen) / 100).toFixed(2))}px`));
+  const pixels = (_all: string, before: string, n: string): string => `${before}${Number(((Number(n) * screen) / 100).toFixed(2))}px`;
+  const starts = new RegExp(STYLE_START);
+  const ends = /<\/style>/gi;
+  let out = "";
+  let done = 0;
+  // A style element with no end tag has no later end tag for the next one, so the search for an end tag stops at the first miss.
+  let closed = true;
+  for (let start = starts.exec(html); start !== null; start = starts.exec(html)) {
+    let end: number;
+    if (start[1] !== undefined) end = html.indexOf(start[1], starts.lastIndex) + 1;
+    else {
+      const open: number = closed ? html.indexOf(">", starts.lastIndex) : -1;
+      ends.lastIndex = open + 1;
+      closed = open !== -1 && ends.test(html);
+      end = closed ? ends.lastIndex : 0;
+    }
+    if (end === 0) continue;
+    out += html.slice(done, start.index) + html.slice(start.index, end).replace(SCREEN_UNITS, pixels);
+    done = end;
+    starts.lastIndex = end;
+  }
+  return out + html.slice(done);
 }
 
 /**
@@ -239,6 +262,13 @@ export function probeScript(): string {
 })();`;
 }
 
+/** This function gives the place directly after the start tag of the head, or `undefined`. The search for the end of the tag occurs one time. */
+function headStart(page: string): number | undefined {
+  const head = /<head(?=[\s>])/i.exec(page);
+  const end = head === null ? -1 : page.indexOf(">", head.index);
+  return end === -1 ? undefined : end + 1;
+}
+
 /** The options of `withProbe`. */
 export interface ProbeOptions {
   /** The style that a page with no doctype gets, for example `body{margin:0}`. */
@@ -257,8 +287,7 @@ export function withProbe(page: string, { reset = "", more = "" }: ProbeOptions 
   const tag = `<script>${probeScript()}</script>${more}`;
   const doctype = /^\s*<!doctype[^>]*>/i.exec(page);
   if (doctype === null) return `<!doctype html>${reset === "" ? "" : `<style>${reset}</style>`}${tag}${page}`;
-  const head = /<head(\s[^>]*)?>/i.exec(page);
-  const at = head === null ? doctype[0].length : head.index + head[0].length;
+  const at = headStart(page) ?? doctype[0].length;
   return `${page.slice(0, at)}${tag}${page.slice(at)}`;
 }
 

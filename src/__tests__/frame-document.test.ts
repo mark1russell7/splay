@@ -1,5 +1,6 @@
 // Tests of the text of a sandboxed frame, and of its scripts with fakes of a browser.
 import { runInNewContext } from "node:vm";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { frameDocument, FRAME_MESSAGES, probeScript, readFrameMessage, screenUnits, withProbe, type FrameDocumentOptions } from "../frame.js";
 
@@ -93,6 +94,34 @@ describe("the text of a frame", () => {
 
   it("changes the screen units in the styles only", () => {
     expect(screenUnits('<style>.a{height:50vh;top:-10dvh}</style><p style="height:100vh">100vh</p>', 800)).toBe('<style>.a{height:400px;top:-80px}</style><p style="height:800px">100vh</p>');
+    expect(screenUnits("<STYLE media='x'>a{top:.5VH;left:1.5svh}b1vh.2vh{}</STYLE><i STYLE = 'top:1vh'>", 1000)).toBe("<STYLE media='x'>a{top:5px;left:15px}b1vh.2vh{}</STYLE><i STYLE = 'top:10px'>");
+  });
+
+  it("changes the same places as one expression over the page", () => {
+    // The expressions are easy to read, and they are slow on a hostile page. So they are the model of the test only.
+    const places = /<style\b[^>]*>[\s\S]*?<\/style>|\sstyle\s*=\s*(?:"[^"]*"|'[^']*')/gi;
+    const units = /(^|[^\w.#-])(-?\d*\.?\d+)[dsl]?vh\b/gi;
+    const model = (html: string): string => html.replace(places, (part) => part.replace(units, (_all, before: string, n: string) => `${before}${Number((Number(n) * 9).toFixed(2))}px`));
+    const words = fc.constantFrom("<style", "<styles", "</style>", "</STYLE>", ">", " style", "style", " ", "=", '"', "'", "1", "50", ".", "-", "#", ":", "vh", "dvh", "a", "\u0130");
+    fc.assert(
+      fc.property(fc.array(words, { maxLength: 40 }), (parts) => {
+        const html = parts.join("");
+        expect(screenUnits(html, 900)).toBe(model(html));
+      }),
+      { seed: 1225, numRuns: 5000 },
+    );
+  });
+
+  it.each([
+    ["digits", `<style>${"9".repeat(200_000)}</style>`],
+    ["starts of a style element", "<style ".repeat(60_000)],
+    ["style elements with no end", "<style>".repeat(150_000)],
+    ["starts of a style attribute", " style=".repeat(60_000)],
+  ])("reads a hostile page with many %s in linear time", (_name, html) => {
+    const from = performance.now();
+    expect(screenUnits(html, 800)).toBe(html);
+    // The linear scan takes some milliseconds. An expression that starts again at each place takes many seconds.
+    expect(performance.now() - from).toBeLessThan(2000);
   });
 });
 
@@ -224,6 +253,15 @@ describe("the probe of a page that a server sends", () => {
     expect(withProbe("<p>x</p>", { reset: "body{margin:0}" })).toBe(`<!doctype html><style>body{margin:0}</style>${tag}<p>x</p>`);
     // The text of a script can hold the end of a head.
     expect(withProbe('<!doctype html><script>const t = "</head><body>";</script>')).toBe(`<!doctype html>${tag}<script>const t = "</head><body>";</script>`);
+    // A header is not a head, and a head with no end of its tag is not a place.
+    expect(withProbe("<!doctype html><header>x</header>")).toBe(`<!doctype html>${tag}<header>x</header>`);
+    expect(withProbe("<!doctype html><head lang")).toBe(`<!doctype html>${tag}<head lang`);
+  });
+
+  it("reads a hostile page with many starts of a head in linear time", () => {
+    const from = performance.now();
+    expect(withProbe(`<!doctype html>${"<head ".repeat(100_000)}`)).toContain("splay-frame-height");
+    expect(performance.now() - from).toBeLessThan(2000);
   });
 });
 
