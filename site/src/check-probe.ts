@@ -231,6 +231,16 @@ check("the sounds are off until the visitor turns them on", await until(() => $(
 type("#sounds-move", "120");
 check("a move of nine boxes gives a snap for each one, and at most eight in one frame", await until(() => $("#sounds-stage")?.dataset["snaps"] === "8"), $("#sounds-stage")?.dataset["snaps"]);
 
+// The frame panel. The browser runs the script of the frame with an opaque origin.
+const stage = (key: string): string | undefined => $("#frame-stage")?.dataset[key];
+const frameHeight = (): number => $("#frame-stage iframe")?.getBoundingClientRect().height ?? 0;
+check("the script in the frame cannot read the page", await until(() => stage("reach") === "refused", 15_000), stage("reach"));
+check("the frame draws the data of the page", await until(() => stage("drawn") === "3"), stage("drawn"));
+check("the page answers a request of the frame", await until(() => stage("told") === "The page says 6"), stage("told"));
+const low = frameHeight();
+type("#frame-rows", "12");
+check("the frame grows with its content", await until(() => stage("drawn") === "12" && frameHeight() > low + 150), `${low} to ${frameHeight()}`);
+
 // The API list and the sample.
 const outputs = (): HTMLElement[] => $$("#api-rows output");
 check("each API example shows its live result", await until(() => outputs().length >= 12 && outputs().every((o) => o.textContent !== "…" && !(o.textContent ?? "").startsWith("Error"))), outputs().map((o) => o.textContent).join(" | "));

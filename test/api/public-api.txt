@@ -170,6 +170,7 @@ RankQuery: dist/catalog.d.ts#RankQuery
 Ranked: dist/catalog.d.ts#Ranked
 ResolvedBlock: dist/catalog.d.ts#ResolvedBlock
 SHAPE_SCORE: dist/catalog.d.ts#SHAPE_SCORE
+type SchemaField: dist/schema-fields.d.ts#SchemaField
 TextFunction: dist/catalog.d.ts#TextFunction
 VIEW_KINDS: dist/catalog.d.ts#VIEW_KINDS
 ViewKind: dist/catalog.d.ts#ViewKind
@@ -183,6 +184,7 @@ describe: dist/catalog.d.ts#describe
 list: dist/catalog.d.ts#list
 rank: dist/catalog.d.ts#rank
 resolveMajor: dist/catalog.d.ts#resolveMajor
+schemaFields: dist/schema-fields.d.ts#schemaFields
 validate: dist/catalog.d.ts#validate
 wordsOf: dist/catalog.d.ts#wordsOf
 
@@ -242,6 +244,12 @@ KIT_ACTS: dist/kit-mounts.d.ts#KIT_ACTS
 KIT_COMPONENTS: dist/kit-records.d.ts#KIT_COMPONENTS
 Kid: dist/kit-dom.d.ts#Kid
 KitAct: dist/kit-mounts.d.ts#KitAct
+RENDER_PREFIX: dist/kit-render.d.ts#RENDER_PREFIX
+RenderCause: dist/kit-render.d.ts#RenderCause
+RenderFacts: dist/kit-render.d.ts#RenderFacts
+RenderNames: dist/kit-render.d.ts#RenderNames
+RenderRecorderOptions: dist/kit-render.d.ts#RenderRecorderOptions
+RenderState: dist/kit-render.d.ts#RenderState
 SUGGESTED: dist/kit-choice.d.ts#SUGGESTED
 SVG_NS: dist/kit-dom.d.ts#SVG_NS
 SVG_TAGS: dist/kit-dom.d.ts#SVG_TAGS
@@ -261,6 +269,10 @@ el: dist/kit-dom.d.ts#el
 h: dist/kit-dom.d.ts#h
 isDarkPage: dist/kit-dom.d.ts#isDarkPage
 mounted: dist/kit-dom.d.ts#mounted
+prefersCalm: dist/kit-clock.d.ts#prefersCalm
+renderNames: dist/kit-render.d.ts#renderNames
+renderRecorder: dist/kit-render.d.ts#renderRecorder
+runInView: dist/kit-clock.d.ts#runInView
 s: dist/kit-dom.d.ts#s
 setAttrs: dist/kit-dom.d.ts#setAttrs
 setToggle: dist/kit-toggle.d.ts#setToggle
@@ -270,6 +282,39 @@ toggle: dist/kit-toggle.d.ts#toggle
 toggleMount: dist/kit-mounts.d.ts#toggleMount
 toggleOn: dist/kit-toggle.d.ts#toggleOn
 watchTheme: dist/kit-dom.d.ts#watchTheme
+
+## ./frame (dist/frame.d.ts): names
+
+DOCUMENT_ADDRESS: dist/frame-mount.d.ts#DOCUMENT_ADDRESS
+DOCUMENT_HEIGHT_MAX: dist/frame-mount.d.ts#DOCUMENT_HEIGHT_MAX
+DOCUMENT_HEIGHT_MIN: dist/frame-mount.d.ts#DOCUMENT_HEIGHT_MIN
+DOCUMENT_ID: dist/frame-mount.d.ts#DOCUMENT_ID
+DocumentFact: dist/frame-mount.d.ts#DocumentFact
+DocumentProps: dist/frame-mount.d.ts#DocumentProps
+FRAME_API: dist/frame-document.d.ts#FRAME_API
+FRAME_ASK: dist/frame-sandbox.d.ts#FRAME_ASK
+FRAME_COMPONENTS: dist/frame-records.d.ts#FRAME_COMPONENTS
+FRAME_FAULTS: dist/frame-sandbox.d.ts#FRAME_FAULTS
+FRAME_FULL_MAX: dist/frame-sandbox.d.ts#FRAME_FULL_MAX
+FRAME_HEIGHT_MAX: dist/frame-sandbox.d.ts#FRAME_HEIGHT_MAX
+FRAME_HEIGHT_MIN: dist/frame-sandbox.d.ts#FRAME_HEIGHT_MIN
+FRAME_MESSAGES: dist/frame-document.d.ts#FRAME_MESSAGES
+FRAME_SANDBOX: dist/frame-sandbox.d.ts#FRAME_SANDBOX
+FRAME_START: dist/frame-sandbox.d.ts#FRAME_START
+FrameDocumentOptions: dist/frame-document.d.ts#FrameDocumentOptions
+FrameMessage: dist/frame-document.d.ts#FrameMessage
+ProbeOptions: dist/frame-document.d.ts#ProbeOptions
+SandboxFrame: dist/frame-sandbox.d.ts#SandboxFrame
+SandboxFrameOptions: dist/frame-sandbox.d.ts#SandboxFrameOptions
+documentMount: dist/frame-mount.d.ts#documentMount
+documentProblem: dist/frame-mount.d.ts#documentProblem
+documentWords: dist/frame-mount.d.ts#documentWords
+frameDocument: dist/frame-document.d.ts#frameDocument
+probeScript: dist/frame-document.d.ts#probeScript
+readFrameMessage: dist/frame-document.d.ts#readFrameMessage
+sandboxFrame: dist/frame-sandbox.d.ts#sandboxFrame
+screenUnits: dist/frame-document.d.ts#screenUnits
+withProbe: dist/frame-document.d.ts#withProbe
 
 ## ./sounds (dist/sounds.d.ts): names
 
@@ -1007,6 +1052,162 @@ export interface PageElement extends HostElement {
 ### dist/element.d.ts#defineMount
 export declare function defineMount<Props, Rows, El extends PageElement, PageEvent>(page: MountPage<El, PageEvent>, tag: string, mount: Mount<Props, Rows, El>, options?: MountElementOptions): void;
 
+### dist/frame-document.d.ts#FRAME_API
+export declare const FRAME_API = "page";
+
+### dist/frame-document.d.ts#FRAME_MESSAGES
+export declare const FRAME_MESSAGES: {
+    readonly height: "splay-frame-height";
+    readonly hash: "splay-frame-hash";
+    readonly ready: "splay-frame-ready";
+    readonly ask: "splay-frame-ask";
+    readonly fault: "splay-frame-fault";
+    readonly data: "splay-frame-data";
+    readonly theme: "splay-frame-theme";
+    readonly answer: "splay-frame-answer";
+    readonly measure: "splay-frame-measure";
+};
+
+### dist/frame-document.d.ts#FrameDocumentOptions
+export interface FrameDocumentOptions {
+    readonly api?: string | undefined;
+    readonly styles?: readonly string[] | undefined;
+    readonly modules?: Readonly<Record<string, string>> | undefined;
+    readonly style?: string | undefined;
+    readonly script?: string | undefined;
+    readonly full?: boolean | undefined;
+}
+
+### dist/frame-document.d.ts#FrameMessage
+export type FrameMessage = {
+    readonly type: "height";
+    readonly height: number;
+} | {
+    readonly type: "hash";
+    readonly hash: string;
+} | {
+    readonly type: "ready";
+} | {
+    readonly type: "ask";
+    readonly n: number;
+    readonly name: string;
+    readonly payload: unknown;
+} | {
+    readonly type: "fault";
+    readonly name: string;
+    readonly message: string;
+};
+
+### dist/frame-document.d.ts#ProbeOptions
+export interface ProbeOptions {
+    readonly reset?: string | undefined;
+    readonly more?: string | undefined;
+}
+
+### dist/frame-document.d.ts#frameDocument
+export declare function frameDocument(html: string, options?: FrameDocumentOptions): string;
+
+### dist/frame-document.d.ts#probeScript
+export declare function probeScript(): string;
+
+### dist/frame-document.d.ts#readFrameMessage
+export declare function readFrameMessage(data: unknown): FrameMessage | undefined;
+
+### dist/frame-document.d.ts#screenUnits
+export declare function screenUnits(html: string, screen: number): string;
+
+### dist/frame-document.d.ts#withProbe
+export declare function withProbe(page: string, { reset, more }?: ProbeOptions): string;
+
+### dist/frame-mount.d.ts#DOCUMENT_ADDRESS
+export declare const DOCUMENT_ADDRESS = "^(?:/(?!/)|https://[^/])[^\\s\\\\<>\"#]*$";
+
+### dist/frame-mount.d.ts#DOCUMENT_HEIGHT_MAX
+export declare const DOCUMENT_HEIGHT_MAX = 20000;
+
+### dist/frame-mount.d.ts#DOCUMENT_HEIGHT_MIN
+export declare const DOCUMENT_HEIGHT_MIN = 240;
+
+### dist/frame-mount.d.ts#DOCUMENT_ID
+export declare const DOCUMENT_ID = "frame.document";
+
+### dist/frame-mount.d.ts#DocumentFact
+export interface DocumentFact {
+    readonly name: string;
+    readonly value: string;
+}
+
+### dist/frame-mount.d.ts#DocumentProps
+export interface DocumentProps {
+    readonly title: string;
+    readonly src?: string | undefined;
+    readonly hash?: string | undefined;
+    readonly facts?: readonly DocumentFact[] | undefined;
+    readonly about?: string | undefined;
+    readonly note?: string | undefined;
+    readonly link?: {
+        readonly href: string;
+        readonly label: string;
+    } | undefined;
+    readonly minHeight?: number | undefined;
+    readonly maxHeight?: number | undefined;
+}
+
+### dist/frame-mount.d.ts#documentMount
+export declare const documentMount: Mount<DocumentProps, unknown, HTMLElement>;
+
+### dist/frame-mount.d.ts#documentProblem
+export declare function documentProblem(props: DocumentProps | null | undefined): string | undefined;
+
+### dist/frame-mount.d.ts#documentWords
+export declare const documentWords: (props: DocumentProps | null | undefined) => readonly string[];
+
+### dist/frame-records.d.ts#FRAME_COMPONENTS
+export declare const FRAME_COMPONENTS: readonly ComponentRecord[];
+
+### dist/frame-sandbox.d.ts#FRAME_ASK
+export declare const FRAME_ASK = "splay.frame.ask.duration";
+
+### dist/frame-sandbox.d.ts#FRAME_FAULTS
+export declare const FRAME_FAULTS = "splay.frame.faults";
+
+### dist/frame-sandbox.d.ts#FRAME_FULL_MAX
+export declare const FRAME_FULL_MAX = 100000;
+
+### dist/frame-sandbox.d.ts#FRAME_HEIGHT_MAX
+export declare const FRAME_HEIGHT_MAX = 4000;
+
+### dist/frame-sandbox.d.ts#FRAME_HEIGHT_MIN
+export declare const FRAME_HEIGHT_MIN = 60;
+
+### dist/frame-sandbox.d.ts#FRAME_SANDBOX
+export declare const FRAME_SANDBOX = "allow-scripts allow-forms allow-popups";
+
+### dist/frame-sandbox.d.ts#FRAME_START
+export declare const FRAME_START = "splay.frame.start.duration";
+
+### dist/frame-sandbox.d.ts#SandboxFrame
+export interface SandboxFrame {
+    readonly frame: HTMLIFrameElement;
+    setData(data: unknown): void;
+    close(): void;
+}
+
+### dist/frame-sandbox.d.ts#SandboxFrameOptions
+export interface SandboxFrameOptions extends FrameDocumentOptions {
+    readonly title: string;
+    readonly className?: string | undefined;
+    readonly data?: unknown;
+    readonly answer?: ((name: string, payload: unknown) => unknown) | undefined;
+    readonly minHeight?: number | undefined;
+    readonly maxHeight?: number | undefined;
+    readonly logger?: MountLogger | undefined;
+    readonly telemetry?: MountTelemetry | undefined;
+}
+
+### dist/frame-sandbox.d.ts#sandboxFrame
+export declare function sandboxFrame(html: string, options: SandboxFrameOptions): SandboxFrame;
+
 ### dist/infer.d.ts#inferType
 export declare function inferType(value: unknown): DataType;
 
@@ -1069,6 +1270,12 @@ export declare function suggestNodes(field: HTMLInputElement, options: {
     readonly list?: boolean | undefined;
     readonly onAct?: ((act: ChoiceAct) => void) | undefined;
 }): HTMLElement;
+
+### dist/kit-clock.d.ts#prefersCalm
+export declare const prefersCalm: () => boolean;
+
+### dist/kit-clock.d.ts#runInView
+export declare function runInView(el: Element, every: number, step: () => void): () => void;
 
 ### dist/kit-dom.d.ts#Attrs
 export type Attrs = Readonly<Record<string, unknown>> | null | undefined;
@@ -1186,6 +1393,46 @@ export declare const toggleMount: Mount<ToggleProps, unknown, HTMLElement>;
 
 ### dist/kit-records.d.ts#KIT_COMPONENTS
 export declare const KIT_COMPONENTS: readonly ComponentRecord[];
+
+### dist/kit-render.d.ts#RENDER_PREFIX
+export declare const RENDER_PREFIX = "splay.component";
+
+### dist/kit-render.d.ts#RenderCause
+export type RenderCause = "create" | "data" | "time" | "theme" | "stage" | "context";
+
+### dist/kit-render.d.ts#RenderFacts
+export interface RenderFacts {
+    readonly state: RenderState;
+    readonly marks: number;
+    readonly faults: number;
+    readonly error?: unknown;
+}
+
+### dist/kit-render.d.ts#RenderNames
+export interface RenderNames {
+    readonly span: string;
+    readonly renders: string;
+    readonly duration: string;
+    readonly component: string;
+    readonly cause: string;
+    readonly state: string;
+    readonly marks: string;
+    readonly faults: string;
+}
+
+### dist/kit-render.d.ts#RenderRecorderOptions
+export interface RenderRecorderOptions {
+    readonly prefix?: string | undefined;
+}
+
+### dist/kit-render.d.ts#RenderState
+export type RenderState = "ready" | "empty" | "fault" | "loading" | "fallback";
+
+### dist/kit-render.d.ts#renderNames
+export declare const renderNames: (prefix?: string) => RenderNames;
+
+### dist/kit-render.d.ts#renderRecorder
+export declare function renderRecorder(id: string, telemetry: MountTelemetry | undefined, options?: RenderRecorderOptions): (cause: RenderCause, run: () => RenderFacts) => void;
 
 ### dist/kit-toggle.d.ts#TOGGLE_STYLE
 export declare const TOGGLE_STYLE: string;
@@ -1390,6 +1637,17 @@ export declare function isDynamic(value: unknown): value is (ctx: ResolveContext
 
 ### dist/resolve.d.ts#resolve
 export declare function resolve<T>(value: DynamicValue<T>, context?: ResolveContext): Promise<T>;
+
+### dist/schema-fields.d.ts#SchemaField
+export interface SchemaField {
+    readonly at: string;
+    readonly name: string;
+    readonly required: boolean;
+    readonly says: string;
+}
+
+### dist/schema-fields.d.ts#schemaFields
+export declare function schemaFields(schema: JsonSchema, at?: string): SchemaField[];
 
 ### dist/shape-tables.d.ts#ShapeTable
 export interface ShapeTable {

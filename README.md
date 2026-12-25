@@ -62,6 +62,7 @@ Splay is a framework-agnostic rendering engine that uses **type-driven dispatch*
 - **Chart documents**: The entry `/chart` holds a chart as data: a title, a binding, formula columns, a viewer and limit lines
 - **The kit**: The entry `/kit` has a toggle, a choice and a drag, each control with a component record and a mount
 - **Sounds**: The entry `/sounds` plays a short sound for each event of a page, from sets of sounds as data, with no sound file
+- **Frames**: The entry `/frame` shows HTML that a page does not trust in a sandboxed frame, and a finished page of the host as a component
 
 ## Architecture
 
@@ -687,6 +688,7 @@ resolveMajor([timeline], "timeline@1", { title: "Plan" }); // the module and the
 | `describe(catalog, id)` | It gives the record, its props schema, its module address and its preview |
 | `rank(catalog, { rows?, shapes?, words?, place? }, shapes?)` | It gives the ids with a score and the reasons, the best first |
 | `validate(catalog, id, props, rows?, shapes?)` | It checks the props and the rows, and gives each problem with its JSON Pointer |
+| `schemaFields(schema)` | It gives the fields of a JSON Schema as a flat list, for a table of the options of a component |
 | `checkRecordTests(record, shapes?)` | It runs the `fit` and `misfit` fixtures of a record |
 | `resolveMajor(catalog, ref, props)` | It gives the module and the props for a block that names `id` or `id@major` |
 | `wordsOf(record, load, props, rows?)` | It loads the function of the field `text` and gives its words |
@@ -860,12 +862,16 @@ const catalog = [...KIT_COMPONENTS, ...myRecords];
 - `suggestNodes` gives the words that a text field suggests.
 - `dragFrom` and `startDrag` give the points of a drag with a mouse, a pen or a finger. The page tells what a drop means.
 - `h`, `s` and `el` make elements of HTML and SVG from attributes and children.
+- `runInView` calls a step at an interval while a part is on the screen and the tab is in view. It does not start for a person who asks for less motion, and `prefersCalm` tells that.
+- `renderRecorder` records each render of a component that draws again on its own: at new data, at a new time or at a new theme.
 
 **The records:** `KIT_COMPONENTS` has a component record for the toggle and for the choice. Their mounts `toggleMount` and `choiceMount` follow the mount contract, so `defineMount` and `mountComponent` can draw them. The host serves the files of `dist/` below `/shared/splay/`, or it changes `module.href`.
 
 **The telemetry:** each act of a person on a mounted control gives one point of the counter `splay.kit.acts` and one span. They have the attributes `splay.component.name` and `splay.kit.act` (`press`, `open` or `choose`). They do not have a word of the props.
 
-The entry has no dependency. Its types need the DOM types of TypeScript. The other entries do not need them.
+`renderRecorder(id, telemetry)` gives each render one span `splay.component.render`, one point of the counter `splay.component.renders` and one point of the histogram `splay.component.render.duration`. The option `prefix` changes the start of these names, and `renderNames` gives them.
+
+The entry has no dependency. Its types need the DOM types of TypeScript. Only this entry and the entry `/frame` need them.
 
 ### 12. The Sounds
 
@@ -901,6 +907,40 @@ const draw = (frame) => sounds.playAll(motion.next({ pieces: frame.boxes, width,
 **The telemetry:** the counter `splay.sounds.played` has the attribute `splay.sound.event`. The counter `splay.sounds.dropped` also has `splay.sound.reason`. The start of the audio gives the span `splay.sounds.start`.
 
 The entry has no dependency, and its types do not need the DOM types.
+
+### 13. The Frames
+
+The entry `@mark1russell7/splay/frame` shows HTML in a sandboxed frame. The sandbox has no `allow-same-origin`, so the scripts of the frame cannot read the page, its storage or its cookies.
+
+```ts
+import { sandboxFrame, withProbe, FRAME_COMPONENTS } from "@mark1russell7/splay/frame";
+
+const { frame, setData, close } = sandboxFrame(html, {
+  title: "The answer as a picture",
+  data: rows,
+  styles: ["/shared/tokens.css"],
+  answer: (name, payload) => (name === "row" ? rowOf(payload) : undefined),
+  telemetry,
+  logger,
+});
+document.body.append(frame);
+setData(newRows);
+```
+
+**A piece of HTML:** `sandboxFrame` makes a whole page from the piece. The height of the frame follows its content, and the frame follows the theme of the page. A script in the piece uses the API `window.page`:
+
+- `page.data()` gives a promise of the data, and `page.onData(fn)` calls `fn` at each change of the data.
+- `page.ask(name, payload)` sends a request, and `answer` of the page answers it. With no `answer`, each request fails.
+- The option `api` changes the name `page`. The option `modules` loads modules into `window` before the first data.
+- The option `full` makes the frame as high as its whole page. A page that grows with its own frame stops at the height that it had before.
+
+**A finished page:** the component `frame.document` shows a page of the host with its title and its facts. `FRAME_COMPONENTS` has its record, and `documentMount` is its mount. The server adds the probe to that page with `withProbe(page)`, and the probe tells the height and the fragment. An address with a script scheme does not pass.
+
+**The rights:** a request of a frame is not trusted. `answer` gets a name and a payload that the HTML chose, so check the two. The words of an error of `answer` go into the frame.
+
+**The telemetry:** the histogram `splay.frame.start.duration` has the time to the first message. The histogram `splay.frame.ask.duration` and the span `splay.frame ask` have each request, with `error.type` for a failure. The counter `splay.frame.faults` counts the errors that no code of the frame caught. No signal has the name or the payload of a request.
+
+The entry has no dependency. Its types need the DOM types of TypeScript. `frameDocument`, `screenUnits` and `withProbe` have no DOM, so a server uses them in Node.js.
 
 ## API Reference
 
@@ -1186,7 +1226,7 @@ export const Viewer = memo(function Viewer({
 
 ### Production
 
-The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes`, `@mark1russell7/splay/bind` and `@mark1russell7/splay/bind-live` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entry `@mark1russell7/splay/bind-query` also uses `@mark1russell7/coeval`, an optional peer dependency. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React. The entries `@mark1russell7/splay/kit` and `@mark1russell7/splay/sounds` have no dependency.
+The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes`, `@mark1russell7/splay/bind` and `@mark1russell7/splay/bind-live` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entry `@mark1russell7/splay/bind-query` also uses `@mark1russell7/coeval`, an optional peer dependency. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React. The entries `@mark1russell7/splay/kit`, `@mark1russell7/splay/frame` and `@mark1russell7/splay/sounds` have no dependency.
 
 ### Development
 
@@ -1219,13 +1259,16 @@ splay/
 │   ├── bind-live.ts      # The entry /bind-live (liveBinding, liveAdapter, pageApiOpen)
 │   ├── catalog.ts        # The entry /catalog (checkCatalog, list, describe, rank, validate, wordsOf)
 │   ├── controls.ts       # The control records (checkControls, costOfControls), part of /catalog
+│   ├── schema-fields.ts  # The fields of a JSON Schema as a list (schemaFields), part of /catalog
 │   ├── catalog-check.ts  # The checks that the two kinds of record share, part of /catalog
 │   ├── mount.ts          # The types of the mount contract, part of /catalog
 │   ├── mount-host.ts     # The host of one component, shared by /element and /react
 │   ├── element.ts        # The entry /element (defineMount)
 │   ├── react.ts          # The entry /react (mountComponent)
 │   ├── kit.ts            # The entry /kit: the element builder, the toggle, the choice and the drag
-│   ├── kit-*.ts          # The modules of /kit. Only they use the DOM types
+│   ├── kit-*.ts          # The modules of /kit. Only they and the modules of /frame use the DOM types
+│   ├── frame.ts          # The entry /frame: the sandboxed frame and the framed document
+│   ├── frame-*.ts        # The modules of /frame
 │   ├── sounds.ts         # The entry /sounds: the sets, the player and the sounds of a picture that moves
 │   ├── sound-*.ts        # The modules of /sounds
 │   └── __tests__/        # Unit tests
