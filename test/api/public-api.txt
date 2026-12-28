@@ -145,7 +145,7 @@ type ControlRule: dist/controls.d.ts#ControlRule
 type ControlShow: dist/controls.d.ts#ControlShow
 type ControlSize: dist/controls.d.ts#ControlSize
 type ControlsCost: dist/controls.d.ts#ControlsCost
-type EntryFill: dist/record-entries.d.ts#EntryFill
+type EntryFill: dist/records.d.ts#EntryFill
 Fit: dist/catalog.d.ts#Fit
 Fixture: dist/catalog.d.ts#Fixture
 type JsonSchema: @mark1russell7/optional/schema#JsonSchema (external)
@@ -169,15 +169,15 @@ type Mounted: dist/mount.d.ts#Mounted
 OlderMajor: dist/catalog.d.ts#OlderMajor
 RankQuery: dist/catalog.d.ts#RankQuery
 Ranked: dist/catalog.d.ts#Ranked
-type RecordEntry: dist/record-entries.d.ts#RecordEntry
-type RecordsOptions: dist/record-entries.d.ts#RecordsOptions
+type RecordEntry: dist/records.d.ts#RecordEntry
+type RecordsOptions: dist/records.d.ts#RecordsOptions
 ResolvedBlock: dist/catalog.d.ts#ResolvedBlock
 SHAPE_SCORE: dist/catalog.d.ts#SHAPE_SCORE
-type SchemaField: dist/schema-fields.d.ts#SchemaField
+type SchemaField: dist/records.d.ts#SchemaField
 TextFunction: dist/catalog.d.ts#TextFunction
 VIEW_KINDS: dist/catalog.d.ts#VIEW_KINDS
 ViewKind: dist/catalog.d.ts#ViewKind
-bareRecord: dist/catalog.d.ts#bareRecord
+bareRecord: dist/records.d.ts#bareRecord
 checkCatalog: dist/catalog.d.ts#checkCatalog
 checkControl: dist/controls.d.ts#checkControl
 checkControls: dist/controls.d.ts#checkControls
@@ -187,12 +187,24 @@ costOfControls: dist/controls.d.ts#costOfControls
 describe: dist/catalog.d.ts#describe
 list: dist/catalog.d.ts#list
 rank: dist/catalog.d.ts#rank
-recordsOf: dist/record-entries.d.ts#recordsOf
+recordsOf: dist/records.d.ts#recordsOf
 resolveMajor: dist/catalog.d.ts#resolveMajor
-schemaFields: dist/schema-fields.d.ts#schemaFields
-unknownFields: dist/schema-fields.d.ts#unknownFields
+schemaFields: dist/records.d.ts#schemaFields
+unknownFields: dist/records.d.ts#unknownFields
 validate: dist/catalog.d.ts#validate
 wordsOf: dist/catalog.d.ts#wordsOf
+
+## ./records (dist/records.d.ts): names
+
+EntryFill: dist/records.d.ts#EntryFill
+RECORD_KEYS: dist/records.d.ts#RECORD_KEYS
+RecordEntry: dist/records.d.ts#RecordEntry
+RecordsOptions: dist/records.d.ts#RecordsOptions
+SchemaField: dist/records.d.ts#SchemaField
+bareRecord: dist/records.d.ts#bareRecord
+recordsOf: dist/records.d.ts#recordsOf
+schemaFields: dist/records.d.ts#schemaFields
+unknownFields: dist/records.d.ts#unknownFields
 
 ## ./chart (dist/chart.d.ts): names
 
@@ -298,6 +310,11 @@ toggle: dist/kit-toggle.d.ts#toggle
 toggleMount: dist/kit-mounts.d.ts#toggleMount
 toggleOn: dist/kit-toggle.d.ts#toggleOn
 watchTheme: dist/kit-dom.d.ts#watchTheme
+
+## ./kit-clock (dist/kit-clock.d.ts): names
+
+prefersCalm: dist/kit-clock.d.ts#prefersCalm
+runInView: dist/kit-clock.d.ts#runInView
 
 ## ./kit-drag (dist/kit-drag.d.ts): names
 
@@ -880,9 +897,6 @@ export declare const VIEW_KINDS: readonly ViewKind[];
 
 ### dist/catalog.d.ts#ViewKind
 export type ViewKind = "chart" | "table" | "diagram" | "cards" | "sequence" | "figures" | "text" | "frame";
-
-### dist/catalog.d.ts#bareRecord
-export declare function bareRecord(record: ComponentRecord): ComponentRecord;
 
 ### dist/catalog.d.ts#checkCatalog
 export declare function checkCatalog(catalog: unknown, shapes?: readonly Shape[]): Result<Catalog, readonly CatalogProblem[]>;
@@ -1744,20 +1758,40 @@ export interface ReactRef<T> {
 ### dist/react.d.ts#mountComponent
 export declare function mountComponent<Props, Rows, El extends HostElement, Node>(react: ReactParts<Node>, mount: Mount<Props, Rows, El>, options: MountComponentOptions): MountView<Props, Rows, Node>;
 
-### dist/record-entries.d.ts#EntryFill
+### dist/records.d.ts#EntryFill
 export type EntryFill = Pick<ComponentRecord, "places" | "module"> & Partial<Omit<ComponentRecord, "id" | "hint" | "order">>;
 
-### dist/record-entries.d.ts#RecordEntry
+### dist/records.d.ts#RECORD_KEYS
+export declare const RECORD_KEYS: ReadonlySet<string>;
+
+### dist/records.d.ts#RecordEntry
 export type RecordEntry = Pick<ComponentRecord, "id" | "hint"> & Partial<Omit<ComponentRecord, "id" | "hint" | "order">>;
 
-### dist/record-entries.d.ts#RecordsOptions
+### dist/records.d.ts#RecordsOptions
 export interface RecordsOptions<E extends RecordEntry> {
     readonly order?: number;
     fill(entry: E): EntryFill;
 }
 
-### dist/record-entries.d.ts#recordsOf
+### dist/records.d.ts#SchemaField
+export interface SchemaField {
+    readonly at: string;
+    readonly name: string;
+    readonly required: boolean;
+    readonly says: string;
+}
+
+### dist/records.d.ts#bareRecord
+export declare function bareRecord(record: ComponentRecord): ComponentRecord;
+
+### dist/records.d.ts#recordsOf
 export declare function recordsOf<E extends RecordEntry>(entries: readonly E[], options: RecordsOptions<E>): readonly (E & ComponentRecord)[];
+
+### dist/records.d.ts#schemaFields
+export declare function schemaFields(schema: JsonSchema, at?: string): SchemaField[];
+
+### dist/records.d.ts#unknownFields
+export declare function unknownFields(value: unknown, schema: JsonSchema): string[];
 
 ### dist/registry.d.ts#Registry
 export interface Registry<Output> {
@@ -1782,20 +1816,6 @@ export declare function isDynamic(value: unknown): value is (ctx: ResolveContext
 
 ### dist/resolve.d.ts#resolve
 export declare function resolve<T>(value: DynamicValue<T>, context?: ResolveContext): Promise<T>;
-
-### dist/schema-fields.d.ts#SchemaField
-export interface SchemaField {
-    readonly at: string;
-    readonly name: string;
-    readonly required: boolean;
-    readonly says: string;
-}
-
-### dist/schema-fields.d.ts#schemaFields
-export declare function schemaFields(schema: JsonSchema, at?: string): SchemaField[];
-
-### dist/schema-fields.d.ts#unknownFields
-export declare function unknownFields(value: unknown, schema: JsonSchema): string[];
 
 ### dist/shape-tables.d.ts#ShapeTable
 export interface ShapeTable {

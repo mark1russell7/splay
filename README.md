@@ -711,6 +711,8 @@ const parts = recordsOf(
 checkCatalog(parts.map(bareRecord)).tag; // "ok"
 ```
 
+**A page with a kit:** The entry `@mark1russell7/splay/records` has `recordsOf`, `bareRecord`, `schemaFields` and `unknownFields` in one file that imports nothing. A page that needs no check and no rank loads it in place of `/catalog`.
+
 **The record check:** The check refuses a function and each other value that JSON cannot hold. It also refuses an `href` outside `/shared/` and a shape that is not in the registry. A bad version and a bad props schema fail too. It refuses a field that version 1 does not have, for example `static`. The preview must pass `validate`.
 
 **The rank:** A fit list adds its weight when the question has one of its words. With `rows` or `shapes`, only a record with a fit is a candidate. The data must fit one of its shapes, within its counts. That fit adds `SHAPE_SCORE`. Records of an equal score keep the catalog order.
@@ -902,7 +904,7 @@ const catalog = [...KIT_COMPONENTS, ...myRecords];
 
 `renderRecorder(id, telemetry)` gives each render one span `splay.component.render`, one point of the counter `splay.component.renders` and one point of the histogram `splay.component.render.duration`. The option `prefix` changes the start of these names, and `renderNames` gives them.
 
-**One control only:** The entry `/kit-drag` has the drag, and the entry `/kit-render` has `renderRecorder`. A page with no bundler loads one file for the drag and two small files for the render record.
+**One control only:** The entry `/kit-drag` has the drag, and `/kit-clock` has `runInView` and `prefersCalm`. A page with no bundler loads one file for each. The entry `/kit-render` has `renderRecorder` in two small files.
 
 **The links of a part:** The entry `@mark1russell7/splay/links` has `safeHref` and `dataHref`. The props of `frame.document` have a stricter rule, because a fragment has its own prop there. A part gives them an address from a document, and draws a link only when an address comes back. An address with `javascript:` or `data:`, an address that starts with `//` and an address with a control character give `undefined`.
 
@@ -1309,8 +1311,7 @@ splay/
 │   ├── bind-live.ts      # The entry /bind-live (liveBinding, liveAdapter, pageApiOpen)
 │   ├── catalog.ts        # The entry /catalog (checkCatalog, list, describe, rank, validate, wordsOf)
 │   ├── controls.ts       # The control records (checkControls, costOfControls), part of /catalog
-│   ├── schema-fields.ts  # The fields of a JSON Schema as a list (schemaFields, unknownFields), part of /catalog
-│   ├── record-entries.ts # The records of short entries (recordsOf), part of /catalog
+│   ├── records.ts        # The entry /records: short entries of records and the fields of a JSON Schema
 │   ├── chart-viewers.ts  # The entry /chart-viewers: the records of five chart viewers
 │   ├── links.ts          # The entry /links (safeHref, dataHref)
 │   ├── catalog-check.ts  # The checks that the two kinds of record share, part of /catalog
@@ -1319,7 +1320,7 @@ splay/
 │   ├── element.ts        # The entry /element (defineMount)
 │   ├── react.ts          # The entry /react (mountComponent)
 │   ├── kit.ts            # The entry /kit: the element builder, the toggle, the choice and the drag
-│   ├── kit-*.ts          # The modules of /kit, and the entries /kit-drag and /kit-render. Only they and the modules of /frame use the DOM types
+│   ├── kit-*.ts          # The modules of /kit, and the entries /kit-clock, /kit-drag and /kit-render. Only they and the modules of /frame use the DOM types
 │   ├── frame.ts          # The entry /frame: the sandboxed frame and the framed document
 │   ├── frame-*.ts        # The modules of /frame
 │   ├── sounds.ts         # The entry /sounds: the sets, the player and the sounds of a picture that moves

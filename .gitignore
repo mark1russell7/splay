@@ -22,6 +22,7 @@ dist/bind.*
 dist/bind-query.*
 dist/bind-live.*
 dist/catalog.*
+dist/records.*
 dist/chart.*
 dist/chart-viewers.*
 dist/links.*
@@ -38,8 +39,6 @@ dist/kit.*
 dist/kit-*
 dist/frame.*
 dist/frame-*
-dist/schema-fields.*
-dist/record-entries.*
 dist/sounds.*
 dist/sound-*
 dist/document-shapes.*

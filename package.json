@@ -39,6 +39,11 @@
       "import": "./dist/catalog.js",
       "default": "./dist/catalog.js"
     },
+    "./records": {
+      "types": "./dist/records.d.ts",
+      "import": "./dist/records.js",
+      "default": "./dist/records.js"
+    },
     "./chart": {
       "types": "./dist/chart.d.ts",
       "import": "./dist/chart.js",
@@ -58,6 +63,11 @@
       "types": "./dist/kit.d.ts",
       "import": "./dist/kit.js",
       "default": "./dist/kit.js"
+    },
+    "./kit-clock": {
+      "types": "./dist/kit-clock.d.ts",
+      "import": "./dist/kit-clock.js",
+      "default": "./dist/kit-clock.js"
     },
     "./kit-drag": {
       "types": "./dist/kit-drag.d.ts",

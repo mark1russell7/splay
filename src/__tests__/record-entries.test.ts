@@ -1,5 +1,6 @@
 // Tests of the short entries of component records, and of the fields that a value has and its schema does not have.
 import fc from "fast-check";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { bareRecord, checkCatalog, list, rank, recordsOf, unknownFields, type RecordEntry } from "../catalog.js";
 
@@ -86,5 +87,12 @@ describe("the unknown fields of a value", () => {
   it("does not take a name of the prototype for a known field", () => {
     const flat = { type: "object", properties: { unit: { type: "string" } } };
     expect(unknownFields(JSON.parse('{ "constructor": 1, "__proto__": 2, "toString": 3 }'), flat)).toEqual(["constructor", "__proto__", "toString"]);
+  });
+});
+
+describe("an entry for the start of a page", () => {
+  it.each(["records", "links", "chart-viewers", "kit-clock", "kit-drag"])("%s is one file: it imports only types", (name) => {
+    const source = readFileSync(new URL(`../${name}.ts`, import.meta.url), "utf8");
+    expect(source.match(/^(?:import(?! type )|export .* from ).*$/gm)).toBeNull();
   });
 });
