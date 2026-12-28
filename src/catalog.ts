@@ -38,7 +38,8 @@ export {
   type ControlSize,
   type ControlsCost,
 } from "./controls.js";
-export { schemaFields, type SchemaField } from "./schema-fields.js";
+export { recordsOf, type EntryFill, type RecordEntry, type RecordsOptions } from "./record-entries.js";
+export { schemaFields, unknownFields, type SchemaField } from "./schema-fields.js";
 export type {
   Mount,
   MountAttributes,
@@ -209,6 +210,14 @@ const RECORD_KEYS: ReadonlySet<string> = new Set([
   "majors",
   "migrations",
 ]);
+
+/**
+ * This function gives a record with only the fields of a component record. A host can keep fields of its own on a record,
+ * for example a longer text for its gallery, but `checkRecord` refuses each field that it does not know.
+ */
+export function bareRecord(record: ComponentRecord): ComponentRecord {
+  return Object.fromEntries(Object.entries(record).filter(([key]) => RECORD_KEYS.has(key))) as unknown as ComponentRecord;
+}
 
 /** The result of `schemaChecker` for each schema object. A record is data that does not change, so one read is enough. */
 const checkers = new WeakMap<object, ReturnType<typeof schemaChecker>>();
