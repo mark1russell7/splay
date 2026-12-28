@@ -1,6 +1,7 @@
 // Tests of the drag with one pointer. The page and its window are event targets of Node.js.
+import fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DRAG_START_PX, dragFrom, HOLD_MS, startDrag, type DragOptions } from "../kit.js";
+import { DRAG_START_PX, dragFrom, HOLD_MS, startDrag, type DragOptions } from "../kit-drag.js";
 
 interface Pointer {
   readonly x?: number;
@@ -95,6 +96,51 @@ describe("the drag with one pointer", () => {
     win.dispatchEvent(pointer("pointerup", { x: 9 }));
     expect(log).toEqual(["start", "move 9,0", "end"]);
     expect(ghosts).toEqual([]);
+  });
+
+  it.each(["mouse", "touch", "pen"])("gives the same drag for a %s, and no drop when that pointer is lost", (type) => {
+    const drag = (end: string): string[] => {
+      const log = press({}, { type, x: 2 });
+      win.dispatchEvent(pointer("pointermove", { type, x: 12, y: 3 }));
+      win.dispatchEvent(pointer("pointermove", { type, x: 30, y: 4 }));
+      win.dispatchEvent(pointer(end, { type, x: 30, y: 4 }));
+      expect(ghosts).toEqual([]);
+      win.dispatchEvent(pointer("pointermove", { type, x: 60 }));
+      win.dispatchEvent(pointer("pointerup", { type, x: 60 }));
+      return log;
+    };
+    expect(drag("pointerup")).toEqual(["start", "move 12,3", "move 30,4", "drop 30,4", "end"]);
+    expect(drag("pointercancel")).toEqual(["start", "move 12,3", "move 30,4", "end"]);
+  });
+
+  it("ends each start one time, with one drop at most and nothing left, for each order of the events (property)", () => {
+    const event = fc.record({
+      name: fc.constantFrom("pointermove", "pointermove", "pointerup", "pointercancel", "pointerdown", "keydown", "wait"),
+      x: fc.integer({ min: 0, max: 40 }), id: fc.constantFrom(1, 1, 1, 2),
+    });
+    fc.assert(
+      fc.property(fc.constantFrom("mouse", "touch", "pen"), fc.boolean(), fc.array(event, { maxLength: 12 }), (type, hold, events) => {
+        const add = vi.spyOn(win, "addEventListener"), remove = vi.spyOn(win, "removeEventListener");
+        const log = press(hold ? { hold: HOLD_MS } : {}, { type });
+        for (const { name, x, id } of events) {
+          if (name === "wait") vi.advanceTimersByTime(HOLD_MS);
+          else win.dispatchEvent(pointer(name, { x, id, type, key: "Escape" }));
+        }
+        // The last events of each pointer: the browser takes the pointer, also after a press that did not drag.
+        win.dispatchEvent(pointer("pointercancel", { type }));
+        vi.runAllTimers();
+        const count = (word: string): number => log.filter((line) => line.startsWith(word)).length;
+        expect(count("end")).toBe(count("start"));
+        expect(count("start")).toBeLessThanOrEqual(1);
+        expect(count("drop") + count("held")).toBeLessThanOrEqual(count("start"));
+        if (count("start") > 0) expect([log[0], log.at(-1)]).toEqual(["start", "end"]);
+        expect(ghosts).toEqual([]);
+        const left = add.mock.calls.filter(([name, run]) => !remove.mock.calls.some(([other, gone]) => other === name && gone === run)).map(([name]) => name);
+        vi.restoreAllMocks();
+        expect(left).toEqual([]);
+      }),
+      { numRuns: 300 },
+    );
   });
 
   it("ignores a second button, a second finger and the events of a different pointer", () => {
