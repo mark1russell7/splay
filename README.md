@@ -902,7 +902,7 @@ const catalog = [...KIT_COMPONENTS, ...myRecords];
 
 `renderRecorder(id, telemetry)` gives each render one span `splay.component.render`, one point of the counter `splay.component.renders` and one point of the histogram `splay.component.render.duration`. The option `prefix` changes the start of these names, and `renderNames` gives them.
 
-**One control only:** The entry `/kit-drag` has the drag, and the entry `/kit-render` has `renderRecorder`. Each one is a single module with no import, so a page with no bundler loads one file.
+**One control only:** The entry `/kit-drag` has the drag, and the entry `/kit-render` has `renderRecorder`. A page with no bundler loads one file for the drag and two small files for the render record.
 
 **The links of a part:** The entry `@mark1russell7/splay/links` has `safeHref` and `dataHref`. A part gives them an address from a document, and draws a link only when an address comes back. An address with `javascript:` or `data:`, an address that starts with `//` and an address with a control character give `undefined`.
 
