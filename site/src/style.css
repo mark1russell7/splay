@@ -1523,6 +1523,18 @@ main {
   }
 }
 
+/* The frame panel */
+.frame-stage {
+  margin: 0.7rem 0;
+}
+
+.frame-stage iframe {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+
 /* The sounds panel */
 .sounds-controls {
   display: flex;

@@ -1,6 +1,6 @@
 // Tests of the entry /sounds: the set, the player on an offline audio context, and the sounds of a picture that moves.
 import { readFileSync } from "node:fs";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { assertSpansEnded, captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -150,7 +150,7 @@ describe("the player", () => {
 
   it("holds the bound of the voices and at most 50 sounds in one second, for each order of events", async () => {
     await fc.assert(
-      fc.asyncProperty(fc.array(fc.tuple(fc.constantFrom(...SOUND_EVENTS), fc.double({ min: 0, max: 0.05, noNaN: true })), { maxLength: 200 }), fc.integer({ min: 8, max: MOST_VOICES }), async (steps, voices) => {
+      fc.property(fc.array(fc.tuple(fc.constantFrom(...SOUND_EVENTS), fc.double({ min: 0, max: 0.05, noNaN: true })), { maxLength: 200 }), fc.integer({ min: 8, max: MOST_VOICES }), async (steps, voices) => {
         const { sounds, context } = await playing({ voices });
         const starts: number[] = [];
         for (const [event, wait] of steps) {

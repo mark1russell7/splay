@@ -2,7 +2,7 @@ import * as filters from "@procedures/client/query";
 import { QUERY_ATTRIBUTES, QUERY_SPAN } from "@mark1russell7/coeval/query";
 import { seedOf } from "@mark1russell7/rigor-generators";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { bindErrorText, bindRows, type Binding, type Step } from "../bind.js";
 import { checkQueryStep, queryProblemsText, queryStep, type FilterLanguage } from "../bind-query.js";
@@ -179,8 +179,8 @@ describe("checkQueryStep", () => {
     expect(ran.tag).toBe("err");
   });
 
-  it("does not throw for any value", () => {
-    fc.assert(fc.property(fc.anything(), fc.anything(), (columns, query) => ["ok", "err"].includes(checkQueryStep({ columns, query }, filters).tag)), { seed: seedOf("splay bind-query: any value"), numRuns: 200 });
+  it("does not throw for any value", async () => {
+    await fc.assert(fc.property(fc.anything(), fc.anything(), (columns, query) => ["ok", "err"].includes(checkQueryStep({ columns, query }, filters).tag)), { seed: seedOf("splay bind-query: any value"), numRuns: 200 });
   });
 
   it("gives the text of the problems, one line for each", () => {
@@ -191,8 +191,8 @@ describe("checkQueryStep", () => {
 describe("queryStep: the properties", () => {
   const rows = fc.array(fc.record({ site: fc.constantFrom("a", "b", "c"), cost: fc.integer({ min: -9, max: 9 }) }, { requiredKeys: ["site"] }), { maxLength: 30 });
 
-  it("gives the same rows as a filter of the list, for a picked site and for none", () => {
-    fc.assert(
+  it("gives the same rows as a filter of the list, for a picked site and for none", async () => {
+    await fc.assert(
       fc.property(rows, fc.constantFrom("a", "b", null), (list, picked) => {
         expect(run({ where: { "rows.site": { $state: "picked" } } }, { picked }, list)).toEqual(list.filter((row) => picked === null || row.site === picked));
       }),
@@ -200,8 +200,8 @@ describe("queryStep: the properties", () => {
     );
   });
 
-  it("gives groups whose totals have the sum of the list, and changes no row", () => {
-    fc.assert(
+  it("gives groups whose totals have the sum of the list, and changes no row", async () => {
+    await fc.assert(
       fc.property(rows, (list) => {
         const before = structuredClone(list);
         const groups = run({ group: { by: ["rows.site"], totals: [{ as: "spent", fn: "sum", column: "rows.cost" }, { as: "n", fn: "count" }] } }, {}, list) as { site: string; spent?: number; n: number }[];

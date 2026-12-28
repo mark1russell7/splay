@@ -28,6 +28,9 @@
       ],
       "@mark1russell7/splay/sounds": [
         "../src/sounds.ts"
+      ],
+      "@mark1russell7/splay/frame": [
+        "../src/frame.ts"
       ]
     },
     "rootDir": ".."

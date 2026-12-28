@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { seedOf } from "@mark1russell7/rigor-generators";
 import { err, ok, type Result } from "@mark1russell7/optional";
 import type { Path } from "@mark1russell7/optional/read";
@@ -229,9 +229,9 @@ describe("bindRows: a path to a nested field", () => {
     expect(at(nested({ series: "/cost/by/0/team" }))).toEqual(["map", "points", "fields", "value"]);
   });
 
-  it("reads the same value as the walk of the keys, for each record", () => {
+  it("reads the same value as the walk of the keys, for each record", async () => {
     const key = fc.string({ minLength: 1, maxLength: 4 }).filter((text) => text !== "__proto__");
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(key, { minLength: 1, maxLength: 4 }), fc.double({ noNaN: true, noDefaultInfinity: true }), (keys, value) => {
         const row = keys.reduceRight<unknown>((inner, name) => ({ [name]: inner }), value);
         const pointer = keys.map((name) => `/${name.replaceAll("~", "~0").replaceAll("/", "~1")}`).join("");
@@ -367,8 +367,8 @@ describe("checkBinding", () => {
     expect(checkBinding(good, [shapeById("time-series")!]).tag).toBe("ok");
   });
 
-  it("does not throw for any value", () => {
-    fc.assert(fc.property(fc.anything(), fc.anything(), (binding, output) => ["ok", "err"].includes(checkBinding(binding).tag) && ["ok", "err"].includes(bindRows(binding as Binding, output).tag)));
+  it("does not throw for any value", async () => {
+    await fc.assert(fc.property(fc.anything(), fc.anything(), (binding, output) => ["ok", "err"].includes(checkBinding(binding).tag) && ["ok", "err"].includes(bindRows(binding as Binding, output).tag)));
   });
 });
 
@@ -666,9 +666,9 @@ describe("proposeBindings", () => {
     return fields.some((s, i) => !s.optional && (s.kind === first!.kind || (first!.kind === "key" && (s.kind === "text" || s.kind === "number")) || (first!.kind === "time" && s.kind === "number" && s.role === "time")) && canFill(rest, fields.filter((_, j) => j !== i)));
   };
 
-  it("proposes a shape with one required part when, and only when, the fields can fill its required fields", () => {
+  it("proposes a shape with one required part when, and only when, the fields can fill its required fields", async () => {
     const customShape = fc.array(fc.tuple(fc.constantFrom("id", "time", "value", "name", "p", "q", "r"), fc.constantFrom(...kinds), fc.boolean()), { minLength: 1, maxLength: 5 }).map((fields) => part(fields.filter(([name], i) => fields.findIndex(([other]) => other === name) === i)));
-    fc.assert(
+    await fc.assert(
       fc.property(sourceFields, customShape, (fields, custom) => {
         for (const shape of [...SHAPES, custom]) {
           const required = shape.parts.filter((p) => !p.optional);
@@ -682,8 +682,8 @@ describe("proposeBindings", () => {
     );
   });
 
-  it("gives maps that pass the check of a binding, with each source field in one place", () => {
-    fc.assert(
+  it("gives maps that pass the check of a binding, with each source field in one place", async () => {
+    await fc.assert(
       fc.property(sourceFields, (fields) => {
         const proposals = proposeBindings(fields);
         return proposals.every((proposal, i) => {
@@ -789,8 +789,8 @@ describe("proposeBindings: a source with more than one list", () => {
       .map(({ rows, fields }) => ({ from, ...(rows === undefined ? {} : { rows }), fields: fields.map(({ role, ...field }) => ({ ...field, ...(role === undefined ? {} : { role }) })) }));
   const schemas = fc.tuple(list("x"), list("y"), fc.constantFrom("y", "x")).map(([x, y, key]) => ({ lists: [x, { ...y, from: key }] }));
 
-  it("gives maps that pass the check, with a different key for each part and the rows that each part accepts", () => {
-    fc.assert(
+  it("gives maps that pass the check, with a different key for each part and the rows that each part accepts", async () => {
+    await fc.assert(
       fc.property(schemas, ({ lists }) => {
         const proposals = proposeBindings({ lists });
         return proposals.every((proposal, i) => {
@@ -809,8 +809,8 @@ describe("proposeBindings: a source with more than one list", () => {
     );
   });
 
-  it("gives the proposals of one list among the proposals of the schema, with a fit as high or higher", () => {
-    fc.assert(
+  it("gives the proposals of one list among the proposals of the schema, with a fit as high or higher", async () => {
+    await fc.assert(
       fc.property(schemas, ({ lists }) => {
         const all = proposeBindings({ lists });
         return lists.every((one) => proposeBindings(one).every((proposal) => (all.find((p) => p.shape === proposal.shape)?.score ?? -1) >= proposal.score));

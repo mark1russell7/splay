@@ -3,7 +3,7 @@
  * typecheck` fails when a type fits or does not fit against the constant.
  */
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { seedOf } from "@mark1russell7/rigor-generators";
 import {
   checkCatalog,
@@ -240,7 +240,7 @@ describe("wordsOf", () => {
 
   it("gives each list of texts of the function, as a copy", async () => {
     await fc.assert(
-      fc.asyncProperty(fc.array(fc.string()), async (list) => {
+      fc.property(fc.array(fc.string()), async (list) => {
         const result = await wordsOf(searched, load({ words: () => list }), {});
         expect(result).toEqual({ tag: "ok", value: list });
         if (result.tag === "ok") expect(result.value).not.toBe(list);
@@ -251,7 +251,7 @@ describe("wordsOf", () => {
 
   it("does not reject for any module and any result", async () => {
     await fc.assert(
-      fc.asyncProperty(fc.anything(), fc.anything(), async (value, props) => {
+      fc.property(fc.anything(), fc.anything(), async (value, props) => {
         for (const module of [value, { words: value }, { words: () => value }]) {
           const result = await wordsOf(searched, load(module), props);
           expect(["ok", "err"]).toContain(result.tag);

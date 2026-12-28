@@ -1,5 +1,5 @@
 import { seedOf } from "@mark1russell7/rigor-generators";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { bindErrorText, bindLive, bindOnce, checkBinding, type Binding, type BindOptions } from "../bind.js";
 import {
@@ -113,10 +113,10 @@ describe("liveQueryOf", () => {
     expect(request({ order: { field: "due" } })).toMatchObject({ value: { order: { field: "due", direction: "asc" } } });
   });
 
-  it("removes only the conditions with the value null, and keeps the order of the others", () => {
+  it("removes only the conditions with the value null, and keeps the order of the others", async () => {
     const value = fc.oneof(fc.constant(null), fc.integer(), fc.string(), fc.boolean());
     const condition = fc.record({ field: fc.constantFrom("a", "b", "c"), op: fc.constantFrom(...LIVE_OPERATORS.slice(0, 6)), value });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(condition, { maxLength: 6 }), (where) => {
         expect(request({ where })).toMatchObject({ tag: "ok", value: { where: where.filter((one) => one.value !== null) } });
       }),

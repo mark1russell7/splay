@@ -15,6 +15,7 @@ export const alias = [
   { find: /^@mark1russell7\/splay\/bind$/, replacement: fileURLToPath(new URL("../src/bind.ts", import.meta.url)) },
   { find: /^@mark1russell7\/splay\/bind-query$/, replacement: fileURLToPath(new URL("../src/bind-query.ts", import.meta.url)) },
   { find: /^@mark1russell7\/splay\/sounds$/, replacement: fileURLToPath(new URL("../src/sounds.ts", import.meta.url)) },
+  { find: /^@mark1russell7\/splay\/frame$/, replacement: fileURLToPath(new URL("../src/frame.ts", import.meta.url)) },
 ];
 
 // The site has one page: the playground, the layout panel, the steps and the API. The deploy adds `status/` and `releases/`.

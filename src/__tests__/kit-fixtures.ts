@@ -25,6 +25,7 @@ export class FakeEl {
   tabIndex: number = 0;
   value: string = "";
   form: FakeEl | null = null;
+  readonly style: Record<string, string> = {};
   readonly tag: string;
   constructor(tag: string) {
     this.tag = tag;
@@ -82,7 +83,7 @@ export function fakePage(): FakePage {
 
 export interface FakeTelemetry {
   readonly telemetry: MountTelemetry;
-  readonly spans: { readonly name: string; readonly attributes: MountAttributes | undefined; ended: boolean }[];
+  readonly spans: { readonly name: string; readonly attributes: MountAttributes | undefined; ended: boolean; more?: MountAttributes; status?: number }[];
   readonly points: { readonly name: string; readonly value: number; readonly attributes: MountAttributes | undefined }[];
 }
 
@@ -93,14 +94,14 @@ export function fakeTelemetry(): FakeTelemetry {
   const telemetry: MountTelemetry = {
     tracer: {
       startSpan(name, options) {
-        const span = { name, attributes: options?.attributes, ended: false };
+        const span: FakeTelemetry["spans"][number] = { name, attributes: options?.attributes, ended: false };
         spans.push(span);
-        return { setAttributes: vi.fn(), setStatus: vi.fn(), recordException: vi.fn(), end: () => { span.ended = true; } };
+        return { setAttributes: (more) => void (span.more = more), setStatus: ({ code }) => void (span.status = code), recordException: vi.fn(), end: () => { span.ended = true; } };
       },
     },
     meter: {
       createCounter: (name) => ({ add: (value, attributes) => void points.push({ name, value, attributes }) }),
-      createHistogram: () => ({ record: () => undefined }),
+      createHistogram: (name) => ({ record: (value, attributes) => void points.push({ name, value, attributes }) }),
     },
   };
   return { telemetry, spans, points };
