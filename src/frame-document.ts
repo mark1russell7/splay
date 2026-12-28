@@ -7,6 +7,8 @@
  *   The page finds the frame by the window that sent the message, not by an origin.
  */
 
+import { framePolicy, type FrameRules } from "./frame-rules.js";
+
 /** The types of the messages between a frame and its page. */
 export const FRAME_MESSAGES = {
   /** From the frame: the height of its page in pixels. */
@@ -57,6 +59,11 @@ export interface FrameDocumentOptions {
   readonly script?: string | undefined;
   /** True: the frame is as high as its whole page, with its margins and its overflow, so the page has no scroll in the frame. */
   readonly full?: boolean | undefined;
+  /**
+   * The rules of the frame. The default is `FRAME_RULES`. With `content`, the head has a Content Security Policy, so the rules must also
+   * allow the addresses of `styles` and `modules`. The frame tells its page each load that the policy refuses.
+   */
+  readonly rules?: FrameRules | undefined;
 }
 
 /**
@@ -140,6 +147,7 @@ function frameScript({ api = FRAME_API, modules = {}, full = false }: FrameDocum
   };
   addEventListener("error", (e) => fault(e.error, e.message));
   addEventListener("unhandledrejection", (e) => fault(e.reason));
+  addEventListener("securitypolicyviolation", (e) => fault({ name: "SecurityPolicyViolation", message: "The rules of the frame refused a load: " + e.effectiveDirective + "." }));
   let told = -1;${full ? FULL_MEASURE : CONTENT_MEASURE}
   const size = (again) => {
     const height = measure();
@@ -228,10 +236,14 @@ export function screenUnits(html: string, screen: number): string {
  * A `script` or a `style` with its end tag in it is refused, because the end tag ends the head. A name that is not a name of JavaScript is refused too.
  */
 export function frameDocument(html: string, options: FrameDocumentOptions = {}): string {
-  const { script = "", style = "", styles = [] } = options;
+  const { script = "", style = "", styles = [], rules } = options;
+  const policy = framePolicy(rules);
   if (/<\/script/i.test(script) || /<\/style/i.test(style)) throw new RangeError("A script or a style of a frame cannot have its end tag.");
   return (
-    '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank">' +
+    '<!doctype html><html><head><meta charset="utf-8">' +
+    // The policy holds only for the content after it, so it comes before each style and script.
+    (policy === "" ? "" : `<meta http-equiv="Content-Security-Policy" content="${attribute(policy)}">`) +
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank">' +
     styles.map((href) => `<link rel="stylesheet" href="${attribute(href)}">`).join("") +
     `<style>${BASE_STYLE}${style}</style><script>${frameScript(options)}${script === "" ? "" : `\n${script}`}</script>` +
     `</head><body>${html}</body></html>`

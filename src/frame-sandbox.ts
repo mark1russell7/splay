@@ -8,11 +8,12 @@
  */
 
 import { frameDocument, FRAME_MESSAGES, readFrameMessage, screenUnits, type FrameDocumentOptions } from "./frame-document.js";
+import { frameSandbox } from "./frame-rules.js";
 import { watchTheme } from "./kit-dom.js";
 import { errorTypeOf, errorWordsOf, quietly, STATUS_ERROR } from "./kit-quiet.js";
 import type { MountAttributes, MountHistogram, MountLogger, MountTelemetry } from "./mount.js";
 
-/** The rights of each frame. There is no `allow-same-origin`. */
+/** The rights of a frame with the rules `FRAME_RULES`, as the attribute `sandbox`. There is no `allow-same-origin`. */
 export const FRAME_SANDBOX = "allow-scripts allow-forms allow-popups";
 
 /** The least height of a frame in pixels, when the page gives none. */
@@ -194,7 +195,7 @@ function startWatch(): NonNullable<typeof watch> {
 export function sandboxFrame(html: string, options: SandboxFrameOptions): SandboxFrame {
   const page = frameDocument(options.full === true ? screenUnits(html, window.innerHeight) : html, options);
   const frame = document.createElement("iframe");
-  frame.setAttribute("sandbox", FRAME_SANDBOX);
+  frame.setAttribute("sandbox", frameSandbox(options.rules));
   frame.setAttribute("referrerpolicy", "no-referrer");
   frame.title = options.title;
   if (options.className !== undefined) frame.className = options.className;
