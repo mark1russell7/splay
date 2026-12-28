@@ -60,9 +60,11 @@ Splay is a framework-agnostic rendering engine that uses **type-driven dispatch*
 - **Query steps**: The entry `/bind-query` filters, sorts and groups the rows of a binding with a query as data
 - **Live sources**: The entry `/bind-live` binds a part to the rows of a table with a small config, and the part follows each change
 - **Chart documents**: The entry `/chart` holds a chart as data: a title, a binding, formula columns, a viewer and limit lines
+- **Chart viewers**: The entry `/chart-viewers` has the component records of five chart viewers
+- **Safe links**: The entry `/links` refuses a link address that runs a script
 - **The kit**: The entry `/kit` has a toggle, a choice and a drag, each control with a component record and a mount
 - **Sounds**: The entry `/sounds` plays a short sound for each event of a page, from sets of sounds as data, with no sound file
-- **Frames**: The entry `/frame` shows HTML that a page does not trust in a sandboxed frame, and a finished page of the host as a component
+- **Frames**: The entry `/frame` shows HTML that a page does not trust in a sandboxed frame, with its rules as data, and a finished page of the host as a component
 
 ## Architecture
 
@@ -689,9 +691,25 @@ resolveMajor([timeline], "timeline@1", { title: "Plan" }); // the module and the
 | `rank(catalog, { rows?, shapes?, words?, place? }, shapes?)` | It gives the ids with a score and the reasons, the best first |
 | `validate(catalog, id, props, rows?, shapes?)` | It checks the props and the rows, and gives each problem with its JSON Pointer |
 | `schemaFields(schema)` | It gives the fields of a JSON Schema as a flat list, for a table of the options of a component |
+| `unknownFields(value, fields)` | It names each field of a value that the list of `schemaFields` does not have, with its place |
+| `recordsOf(entries, { order?, fill })` | It makes records from short entries |
+| `bareRecord(record)` | It gives a record without the fields that a host added |
 | `checkRecordTests(record, shapes?)` | It runs the `fit` and `misfit` fixtures of a record |
 | `resolveMajor(catalog, ref, props)` | It gives the module and the props for a block that names `id` or `id@major` |
 | `wordsOf(record, load, props, rows?)` | It loads the function of the field `text` and gives its words |
+
+**Many small parts:** A kit gives each part as a short entry. `recordsOf` adds the fields that the entry leaves out. The order of the entries is the order of the records.
+
+```typescript
+const parts = recordsOf(
+  [
+    { id: "kit.stat", hint: "One number with its name." },
+    { id: "kit.meter", hint: "A share of a whole.", fits: [{ words: ["share", "percent"], weight: 2 }] },
+  ],
+  { order: 100, fill: ({ id }) => ({ places: ["page"], module: { href: `/shared/kit/${id.slice(4)}.js`, export: "mount" } }) },
+);
+checkCatalog(parts.map(bareRecord)).tag; // "ok"
+```
 
 **The record check:** The check refuses a function and each other value that JSON cannot hold. It also refuses an `href` outside `/shared/` and a shape that is not in the registry. A bad version and a bad props schema fail too. It refuses a field that version 1 does not have, for example `static`. The preview must pass `validate`.
 
@@ -843,6 +861,17 @@ const checked = checkChart(chart, { catalog });
 
 The entry `/chart` uses `@mark1russell7/optional`, as the entry `/bind` does. It does no I/O.
 
+**The viewers:** The entry `@mark1russell7/splay/chart-viewers` has the records of the viewers `chart.line`, `chart.bars`, `chart.lanes`, `chart.matrix` and `chart.ranges`. The host draws them, and names the module of each one that it has. A viewer with no module has no record.
+
+```ts
+import { chartViewers } from "@mark1russell7/splay/chart-viewers";
+
+const catalog = chartViewers({
+  "chart.line": { href: "/shared/charts.js", export: "lineMount" },
+  "chart.bars": { href: "/shared/charts.js", export: "barsMount" },
+});
+```
+
 ### 11. The Kit
 
 The entry `@mark1russell7/splay/kit` has the controls of a page, with no framework: a toggle, a choice in place of a dropdown, the drag with one pointer, and the element builder that they use.
@@ -861,6 +890,8 @@ const catalog = [...KIT_COMPONENTS, ...myRecords];
 - `choiceNodes` shows its options as buttons in the flow of the page. A list with more than six options folds to its value. The box has `value`, `disabled` and the events of a `select`.
 - `suggestNodes` gives the words that a text field suggests.
 - `dragFrom` and `startDrag` give the points of a drag with a mouse, a pen or a finger. The page tells what a drop means.
+- The option `scroll` of a drag scrolls a list while the pointer is near its upper or its lower end. `cover` tells the edge of a box over the end of the list.
+- A lost pointer, Escape and a second finger stop a drag. Then `end` runs, and `drop` does not.
 - `h`, `s` and `el` make elements of HTML and SVG from attributes and children.
 - `runInView` calls a step at an interval while a part is on the screen and the tab is in view. It does not start for a person who asks for less motion, and `prefersCalm` tells that.
 - `renderRecorder` records each render of a component that draws again on its own: at new data, at a new time or at a new theme.
@@ -871,7 +902,11 @@ const catalog = [...KIT_COMPONENTS, ...myRecords];
 
 `renderRecorder(id, telemetry)` gives each render one span `splay.component.render`, one point of the counter `splay.component.renders` and one point of the histogram `splay.component.render.duration`. The option `prefix` changes the start of these names, and `renderNames` gives them.
 
-The entry has no dependency. Its types need the DOM types of TypeScript. Only this entry and the entry `/frame` need them.
+**One control only:** The entry `/kit-drag` has the drag, and the entry `/kit-render` has `renderRecorder`. Each one is a single module with no import, so a page with no bundler loads one file.
+
+**The links of a part:** The entry `@mark1russell7/splay/links` has `safeHref` and `dataHref`. A part gives them an address from a document, and draws a link only when an address comes back. An address with `javascript:` or `data:`, an address that starts with `//` and an address with a control character give `undefined`.
+
+The entry has no dependency. Its types need the DOM types of TypeScript. Only this entry, its two small entries and the entry `/frame` need them.
 
 ### 12. The Sounds
 
@@ -936,9 +971,24 @@ setData(newRows);
 
 **A finished page:** the component `frame.document` shows a page of the host with its title and its facts. `FRAME_COMPONENTS` has its record, and `documentMount` is its mount. The server adds the probe to that page with `withProbe(page)`, and the probe tells the height and the fragment. An address with a script scheme does not pass.
 
-**The rights:** a request of a frame is not trusted. `answer` gets a name and a payload that the HTML chose, so check the two. The words of an error of `answer` go into the frame.
+**The rules:** the option `rules` has the rights of the frame and the content that it can load. The two are data, so a settings file can hold them.
 
-**The telemetry:** the histogram `splay.frame.start.duration` has the time to the first message. The histogram `splay.frame.ask.duration` and the span `splay.frame ask` have each request, with `error.type` for a failure. The counter `splay.frame.faults` counts the errors that no code of the frame caught. No signal has the name or the payload of a request.
+```ts
+import { CLOSED_FRAME_RULES, frameRuleProblems, sandboxFrame, type FrameRules } from "@mark1russell7/splay/frame";
+
+sandboxFrame(html, { title: "A picture", rules: CLOSED_FRAME_RULES }); // It loads nothing from the network.
+const rules: FrameRules = { rights: ["allow-scripts"], content: { "default-src": ["'none'"], "script-src": ["'unsafe-inline'"], "style-src": ["'unsafe-inline'"], "img-src": ["https://images.example.com"] } };
+frameRuleProblems(rules); // [], or the pointer and the words of each bad rule
+```
+
+- `rights` is a list from `FRAME_RIGHTS`. The list has no right to the origin of the page or to its window, so no rule can open the page to a frame.
+- `content` becomes a Content Security Policy in the head of the frame. With no `content`, the frame has only the policy of its page.
+- A bad rule makes no frame. `sandboxFrame` and `frameDocument` throw a `RangeError` with the pointer of the rule.
+- A frame can always go to a different address, and that address can carry data. So do not give a secret to HTML that the page does not trust.
+
+**The requests:** a request of a frame is not trusted. `answer` gets a name and a payload that the HTML chose, so check the two. The words of an error of `answer` go into the frame.
+
+**The telemetry:** the histogram `splay.frame.start.duration` has the time to the first message. The histogram `splay.frame.ask.duration` and the span `splay.frame ask` have each request, with `error.type` for a failure. The counter `splay.frame.faults` counts the errors that no code of the frame caught, and the loads that its policy refused. No signal has the name or the payload of a request.
 
 The entry has no dependency. Its types need the DOM types of TypeScript. `frameDocument`, `screenUnits` and `withProbe` have no DOM, so a server uses them in Node.js.
 
@@ -1259,14 +1309,17 @@ splay/
 │   ├── bind-live.ts      # The entry /bind-live (liveBinding, liveAdapter, pageApiOpen)
 │   ├── catalog.ts        # The entry /catalog (checkCatalog, list, describe, rank, validate, wordsOf)
 │   ├── controls.ts       # The control records (checkControls, costOfControls), part of /catalog
-│   ├── schema-fields.ts  # The fields of a JSON Schema as a list (schemaFields), part of /catalog
+│   ├── schema-fields.ts  # The fields of a JSON Schema as a list (schemaFields, unknownFields), part of /catalog
+│   ├── record-entries.ts # The records of short entries (recordsOf), part of /catalog
+│   ├── chart-viewers.ts  # The entry /chart-viewers: the records of five chart viewers
+│   ├── links.ts          # The entry /links (safeHref, dataHref)
 │   ├── catalog-check.ts  # The checks that the two kinds of record share, part of /catalog
 │   ├── mount.ts          # The types of the mount contract, part of /catalog
 │   ├── mount-host.ts     # The host of one component, shared by /element and /react
 │   ├── element.ts        # The entry /element (defineMount)
 │   ├── react.ts          # The entry /react (mountComponent)
 │   ├── kit.ts            # The entry /kit: the element builder, the toggle, the choice and the drag
-│   ├── kit-*.ts          # The modules of /kit. Only they and the modules of /frame use the DOM types
+│   ├── kit-*.ts          # The modules of /kit, and the entries /kit-drag and /kit-render. Only they and the modules of /frame use the DOM types
 │   ├── frame.ts          # The entry /frame: the sandboxed frame and the framed document
 │   ├── frame-*.ts        # The modules of /frame
 │   ├── sounds.ts         # The entry /sounds: the sets, the player and the sounds of a picture that moves
