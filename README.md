@@ -691,7 +691,7 @@ resolveMajor([timeline], "timeline@1", { title: "Plan" }); // the module and the
 | `rank(catalog, { rows?, shapes?, words?, place? }, shapes?)` | It gives the ids with a score and the reasons, the best first |
 | `validate(catalog, id, props, rows?, shapes?)` | It checks the props and the rows, and gives each problem with its JSON Pointer |
 | `schemaFields(schema)` | It gives the fields of a JSON Schema as a flat list, for a table of the options of a component |
-| `unknownFields(value, fields)` | It names each field of a value that the list of `schemaFields` does not have, with its place |
+| `unknownFields(value, schema)` | It names each field of a value that its JSON Schema does not name, with its place |
 | `recordsOf(entries, { order?, fill })` | It makes records from short entries |
 | `bareRecord(record)` | It gives a record without the fields that a host added |
 | `checkRecordTests(record, shapes?)` | It runs the `fit` and `misfit` fixtures of a record |
@@ -890,7 +890,7 @@ const catalog = [...KIT_COMPONENTS, ...myRecords];
 - `choiceNodes` shows its options as buttons in the flow of the page. A list with more than six options folds to its value. The box has `value`, `disabled` and the events of a `select`.
 - `suggestNodes` gives the words that a text field suggests.
 - `dragFrom` and `startDrag` give the points of a drag with a mouse, a pen or a finger. The page tells what a drop means.
-- The option `scroll` of a drag scrolls a list while the pointer is near its upper or its lower end. `cover` tells the edge of a box over the end of the list.
+- The option `scroll` of a drag scrolls a list while the pointer is near its upper or its lower end. `cover` tells the edge of a box over the end of the list. Below the list, a drag does not scroll it.
 - A lost pointer, Escape and a second finger stop a drag. Then `end` runs, and `drop` does not.
 - `h`, `s` and `el` make elements of HTML and SVG from attributes and children.
 - `runInView` calls a step at an interval while a part is on the screen and the tab is in view. It does not start for a person who asks for less motion, and `prefersCalm` tells that.
@@ -904,7 +904,7 @@ const catalog = [...KIT_COMPONENTS, ...myRecords];
 
 **One control only:** The entry `/kit-drag` has the drag, and the entry `/kit-render` has `renderRecorder`. A page with no bundler loads one file for the drag and two small files for the render record.
 
-**The links of a part:** The entry `@mark1russell7/splay/links` has `safeHref` and `dataHref`. A part gives them an address from a document, and draws a link only when an address comes back. An address with `javascript:` or `data:`, an address that starts with `//` and an address with a control character give `undefined`.
+**The links of a part:** The entry `@mark1russell7/splay/links` has `safeHref` and `dataHref`. The props of `frame.document` have a stricter rule, because a fragment has its own prop there. A part gives them an address from a document, and draws a link only when an address comes back. An address with `javascript:` or `data:`, an address that starts with `//` and an address with a control character give `undefined`.
 
 The entry has no dependency. Its types need the DOM types of TypeScript. Only this entry, its two small entries and the entry `/frame` need them.
 

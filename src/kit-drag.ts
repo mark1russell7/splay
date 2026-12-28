@@ -60,7 +60,7 @@ export const EDGE_SPEED = 900;
 
 /**
  * This function gives the speed of the scroll for a height of the pointer: below 0 is up, and 0 is no scroll.
- * The speed rises to the end of the list. Below `bottom` is a box with places for a drop, so the list stays there.
+ * The speed rises to the end of the list. Above `top` it stays the largest speed. Below `bottom` there can be a place for a drop, so the speed is 0.
  */
 export function edgeSpeed(y: number, top: number, bottom: number): number {
   if (y > bottom) return 0;
@@ -92,8 +92,8 @@ function edgeScroll({ of, cover }: DragScroll, win: Window, from: DragPoint, now
     const { y } = now();
     const edge = box?.getBoundingClientRect();
     const top = Math.max(0, edge?.top ?? 0), end = Math.min(win.innerHeight, edge?.bottom ?? win.innerHeight), covered = cover?.();
-    // A mouse outside the window counts as a mouse at its edge.
-    const speed = covered === undefined || covered >= end ? edgeSpeed(Math.min(y, end), top, end) : edgeSpeed(y, top, covered);
+    // A mouse outside the window counts as a mouse at its edge. Below the list there can be a place for a drop, so the list stays there.
+    const speed = edgeSpeed(Math.min(y, win.innerHeight), top, Math.min(end, covered ?? end));
     ready ||= speed === 0 || (y - from.y) * speed > 0;
     if (!ready || speed === 0) return void (rest = 0);
     // A browser can round the place of the scroll, so the part of a pixel waits for the next frame.

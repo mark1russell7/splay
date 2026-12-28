@@ -52,6 +52,9 @@ async function sizeOf(file: string): Promise<number> {
   return gzipSync(outputs.map((part) => (part.type === "chunk" ? part.code : "")).join("")).length;
 }
 
+/** The stop of one build in ms. It is no speed gate: a slow runner needs more than the 5 s of the test program. */
+const BUILD_STOP = 60_000;
+
 describe("the size of an entry", () => {
   it("has a budget for each entry, and no budget for an entry that is gone", () => {
     expect(Object.keys(BUDGET).sort()).toEqual(entries.map(({ name }) => name).sort());
@@ -61,5 +64,5 @@ describe("the size of an entry", () => {
     const size = await sizeOf(file);
     expect(size, `${name} has ${size} bytes`).toBeGreaterThan(0);
     expect(size, `${name} has ${size} bytes`).toBeLessThanOrEqual(BUDGET[name] ?? 0);
-  });
+  }, BUILD_STOP);
 });

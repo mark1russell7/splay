@@ -1795,7 +1795,7 @@ export interface SchemaField {
 export declare function schemaFields(schema: JsonSchema, at?: string): SchemaField[];
 
 ### dist/schema-fields.d.ts#unknownFields
-export declare function unknownFields(value: unknown, fields: readonly SchemaField[]): string[];
+export declare function unknownFields(value: unknown, schema: JsonSchema): string[];
 
 ### dist/shape-tables.d.ts#ShapeTable
 export interface ShapeTable {

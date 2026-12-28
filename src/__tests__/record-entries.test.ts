@@ -1,7 +1,7 @@
 // Tests of the short entries of component records, and of the fields that a value has and its schema does not have.
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { bareRecord, checkCatalog, list, rank, recordsOf, schemaFields, unknownFields, type RecordEntry, type SchemaField } from "../catalog.js";
+import { bareRecord, checkCatalog, list, rank, recordsOf, unknownFields, type RecordEntry } from "../catalog.js";
 
 const module = { href: "/shared/kit/parts.js", export: "draw" };
 const fill = (): { places: readonly string[]; module: typeof module } => ({ places: ["page"], module });
@@ -66,20 +66,25 @@ describe("the unknown fields of a value", () => {
       rows: { type: "array", items: { type: "object", properties: { name: { type: "string" }, parts: { type: "array", items: { type: "object", properties: { value: { type: "number" } } } } } } },
     },
   };
-  const fields = schemaFields(schema);
 
   it("names each one with its place", () => {
-    expect(unknownFields({ colour: "red", rows: [{ name: "A" }, { parts: [{ value: 1, hue: 2 }], nmae: "B" }], band: { from: 1, mid: 2 } }, fields)).toEqual(["colour", "rows 2, parts 1: hue", "rows 2: nmae", "band: mid"]);
+    expect(unknownFields({ colour: "red", rows: [{ name: "A" }, { parts: [{ value: 1, hue: 2 }], nmae: "B" }], band: { from: 1, mid: 2 } }, schema)).toEqual(["colour", "rows 2, parts 1: hue", "rows 2: nmae", "band: mid"]);
   });
 
-  it("gives no word for a good value, for the keys of a free map, for a value that is no object and for an empty list of fields", () => {
-    expect(unknownFields({ unit: "GB", names: { any: "x" }, rows: [{ name: "A" }, 3, null] }, fields)).toEqual([]);
-    for (const value of [null, 3, "text", [{ colour: 1 }]]) expect(unknownFields(value, fields)).toEqual([]);
-    expect(unknownFields({ colour: 1 }, [])).toEqual([]);
+  it("gives no word for a good value, for the keys of a free map, for a value that is no object and for a schema with no properties", () => {
+    expect(unknownFields({ unit: "GB", names: { any: "x" }, rows: [{ name: "A" }, 3, null] }, schema)).toEqual([]);
+    for (const value of [null, 3, "text", [{ colour: 1 }]]) expect(unknownFields(value, schema)).toEqual([]);
+    expect(unknownFields({ colour: 1 }, {})).toEqual([]);
+  });
+
+  it("gives no word for a field that the schema takes with no name, and still looks into its named fields", () => {
+    const inner = { type: "object", properties: { size: { type: "number" } } };
+    const open = { type: "object", properties: { labels: { type: "object", properties: { default: inner }, additionalProperties: { type: "string" } } } };
+    expect(unknownFields({ labels: { default: { size: 1, sise: 2 }, fr: "y" } }, open)).toEqual(["labels, default: sise"]);
   });
 
   it("does not take a name of the prototype for a known field", () => {
-    const flat: readonly SchemaField[] = [{ at: "", name: "unit", required: false, says: "" }];
+    const flat = { type: "object", properties: { unit: { type: "string" } } };
     expect(unknownFields(JSON.parse('{ "constructor": 1, "__proto__": 2, "toString": 3 }'), flat)).toEqual(["constructor", "__proto__", "toString"]);
   });
 });

@@ -37,29 +37,28 @@ export function schemaFields(schema: JsonSchema, at: string = ""): SchemaField[]
 }
 
 /**
- * This function gives each field of a value that the list of fields does not name, with its place: `colour`, or `rows 2: colour`
+ * This function gives each field of a value that its JSON Schema does not name, with its place: `colour`, or `rows 2: colour`
  * for the second row. A gate writes these words next to a value that a person typed, so a mistyped field does not pass.
  *
- * It goes only into an object or a list of objects whose fields are in the list. So the keys of a free map give no word.
+ * It reads the same keywords as `schemaFields`. An object that takes more fields (`additionalProperties` with `true` or a schema) and an
+ * object with no `properties` give no word. An object with `properties` only gives a word, also when a JSON Schema allows the field.
  */
-export function unknownFields(value: unknown, fields: readonly SchemaField[]): string[] {
-  const known = new Map<string, Set<string>>();
-  for (const { at, name } of fields) known.set(at, (known.get(at) ?? new Set()).add(name));
+export function unknownFields(value: unknown, schema: JsonSchema): string[] {
   const out: string[] = [];
-  const walk = (here: unknown, at: string, where: string): void => {
-    const names = known.get(at);
-    if (names === undefined || !isPlainObject(here)) return;
+  const walk = (here: unknown, at: unknown, where: string): void => {
+    const { properties, additionalProperties: more = false } = fieldsIn(at);
+    if (!isPlainObject(properties) || !isPlainObject(here)) return;
     for (const [key, child] of Object.entries(here)) {
-      if (!names.has(key)) {
-        out.push(where === "" ? key : `${where}: ${key}`);
+      if (!Object.hasOwn(properties, key)) {
+        if (more === false) out.push(where === "" ? key : `${where}: ${key}`);
         continue;
       }
-      const inner = at === "" ? key : `${at}.${key}`;
       const place = where === "" ? key : `${where}, ${key}`;
-      if (Array.isArray(child)) child.forEach((item: unknown, i) => walk(item, inner, `${place} ${i + 1}`));
-      else walk(child, inner, place);
+      const field = properties[key];
+      if (Array.isArray(child)) child.forEach((item: unknown, i) => walk(item, fieldsIn(field)["items"], `${place} ${i + 1}`));
+      else walk(child, field, place);
     }
   };
-  walk(value, "", "");
+  walk(value, schema, "");
   return out;
 }

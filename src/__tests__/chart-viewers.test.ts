@@ -35,7 +35,9 @@ describe("the viewers of a chart document", () => {
   it("give a line for a date and bars for a text in the proposals, and never the ranges", () => {
     const value = { name: "n", kind: "number", role: "measure" } as const;
     const proposed = (x: { name: string; kind: "time" | "text"; role: "time" | "dimension" }): string[] => proposeCharts({ kind: "query", name: "t" }, [x, value], all).map(({ view }) => view.viewer);
-    expect(proposed({ name: "day", kind: "time", role: "time" })).toContain("chart.line");
+    const day = proposed({ name: "day", kind: "time", role: "time" });
+    expect(day).toContain("chart.line");
+    expect(day).not.toContain("chart.ranges");
     expect(proposed({ name: "part", kind: "text", role: "dimension" })).toEqual(["chart.bars"]);
   });
 

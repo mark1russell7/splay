@@ -65,6 +65,7 @@ const isIn = (names: readonly string[], value: unknown): boolean => typeof value
 
 /** This function names each bad rule of a record, for example of a record from a settings file. An empty list is a good record. */
 export function frameRuleProblems(rules: FrameRules): readonly FrameRuleProblem[] {
+  if (Object(rules) !== rules) return [{ pointer: "", words: "expected { rights, content }" }];
   const out: FrameRuleProblem[] = [];
   const bad = (path: readonly (string | number)[], words: string): void => void out.push({ pointer: pointer(...path), words });
   for (const key of Object.keys(rules)) if (key !== "rights" && key !== "content") bad([key], "expected no other field");
@@ -104,7 +105,7 @@ export function frameRuleProblems(rules: FrameRules): readonly FrameRuleProblem[
 /** This function refuses bad rules with the words of each problem. */
 function checked(rules: FrameRules): FrameRules {
   const problems = frameRuleProblems(rules);
-  if (problems.length > 0) throw new RangeError(`The rules of a frame are not good. ${problems.map(({ pointer: at, words }) => `${at}: ${words}.`).join(" ")}`);
+  if (problems.length > 0) throw new RangeError(`The rules of a frame are not good. ${problems.map(({ pointer: at, words }) => `${at === "" ? "The root" : at}: ${words}.`).join(" ")}`);
   return rules;
 }
 

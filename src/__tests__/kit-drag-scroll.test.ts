@@ -113,6 +113,23 @@ describe("a drag near the end of a list", () => {
     expect([list.scrollTop > 0, page.scrollTop, body.scrollTop]).toEqual([true, 0, 0]);
   });
 
+  it("does not scroll a box while the pointer is below it, also when the cover is lower", () => {
+    overflow = "auto";
+    press(300);
+    send("pointermove", 600);
+    draw(20);
+    cover = 700;
+    draw(20);
+    expect(list.scrollTop).toBe(0);
+  });
+
+  it("scrolls the page while a mouse is below the window", () => {
+    press(400);
+    send("pointermove", HIGH + 50);
+    draw(20);
+    expect(page.scrollTop).toBeGreaterThan(0);
+  });
+
   it("scrolls above a box that covers the last rows, and stays while the pointer is over the box", () => {
     cover = 500;
     press(300);

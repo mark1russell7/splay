@@ -49,6 +49,8 @@ describe("the rules of a frame", () => {
   it("name each bad rule by its pointer", () => {
     const rights = ["allow-scripts"];
     const cases: [unknown, string[]][] = [
+      [null, [""]],
+      ["allow-scripts", [""]],
       [{ rights: "allow-scripts" }, ["/rights"]],
       [{ rights, more: 1 }, ["/more"]],
       [{ rights: ["allow-forms", "allow-forms"] }, ["/rights/1"]],
@@ -61,6 +63,7 @@ describe("the rules of a frame", () => {
       [{ rights, content: { "img-src": ["data:", "'none'"] } }, ["/content/img-src/1"]],
       [JSON.parse('{ "rights": [], "content": { "__proto__": ["x"] } }'), ["/content/__proto__"]],
     ];
+    expect(() => frameSandbox(null as never)).toThrow("The root: expected { rights, content }.");
     for (const [rules, expected] of cases) expect(pointers(rules), JSON.stringify(rules)).toEqual(expected);
   });
 
