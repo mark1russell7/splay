@@ -60,17 +60,17 @@ const SOURCE = /^[!-+\--:<-~]+$/;
 /** The sources that switch `'unsafe-inline'` off. */
 const NO_INLINE = /^'(?:nonce-|sha(?:256|384|512)-|strict-dynamic')/i;
 
-const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> => typeof value === "object" && value !== null && !Array.isArray(value);
 const pointer = (...path: readonly (string | number)[]): string => path.map((part) => `/${String(part).replace(/~/g, "~0").replace(/\//g, "~1")}`).join("");
 const isIn = (names: readonly string[], value: unknown): boolean => typeof value === "string" && names.includes(value);
 
-/** This function names each bad rule of a value. An empty list is a good value. It does not throw. */
-export function frameRuleProblems(rules: unknown): readonly FrameRuleProblem[] {
-  if (!isRecord(rules)) return [{ pointer: "", words: "expected { rights, content }" }];
+/** This function names each bad rule of a record, for example of a record from a settings file. An empty list is a good record. */
+export function frameRuleProblems(rules: FrameRules): readonly FrameRuleProblem[] {
   const out: FrameRuleProblem[] = [];
   const bad = (path: readonly (string | number)[], words: string): void => void out.push({ pointer: pointer(...path), words });
   for (const key of Object.keys(rules)) if (key !== "rights" && key !== "content") bad([key], "expected no other field");
-  const { rights, content } = rules;
+  // The type gives the shape, and a file can still hold a different one. So each list is read as an unknown value.
+  const { rights }: { readonly rights: unknown } = rules;
+  const content: Readonly<Record<string, unknown>> = rules.content === undefined ? {} : rules.content;
   if (!Array.isArray(rights)) bad(["rights"], "expected a list of rights");
   else {
     rights.forEach((right: unknown, i) => {
@@ -78,11 +78,8 @@ export function frameRuleProblems(rules: unknown): readonly FrameRuleProblem[] {
       else if (rights.indexOf(right) !== i) bad(["rights", i], "expected each right one time");
     });
   }
-  if (content === undefined) return out;
-  if (!isRecord(content)) {
-    bad(["content"], "expected the sources of each directive");
-    return out;
-  }
+  // A list or a text here gives no policy at all, so it is a bad rule and not an empty one.
+  if (Object(content) !== content || Array.isArray(content)) return [...out, { pointer: "/content", words: "expected the sources of each directive" }];
   for (const [directive, sources] of Object.entries(content)) {
     if (!isIn(FRAME_DIRECTIVES, directive)) bad(["content", directive], `expected one of ${FRAME_DIRECTIVES.join(", ")}`);
     else if (!Array.isArray(sources) || sources.length === 0) bad(["content", directive], "expected a list with one source or more. The source 'none' refuses each address");
@@ -107,7 +104,7 @@ export function frameRuleProblems(rules: unknown): readonly FrameRuleProblem[] {
 /** This function refuses bad rules with the words of each problem. */
 function checked(rules: FrameRules): FrameRules {
   const problems = frameRuleProblems(rules);
-  if (problems.length > 0) throw new RangeError(`The rules of a frame are not good. ${problems.map(({ pointer: at, words }) => `${at === "" ? "The root" : at}: ${words}.`).join(" ")}`);
+  if (problems.length > 0) throw new RangeError(`The rules of a frame are not good. ${problems.map(({ pointer: at, words }) => `${at}: ${words}.`).join(" ")}`);
   return rules;
 }
 

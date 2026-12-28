@@ -3,7 +3,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CLOSED_FRAME_RULES, FRAME_DIRECTIVES, FRAME_RIGHTS, FRAME_RULES, FRAME_SANDBOX, frameDocument, framePolicy, frameRuleProblems, frameSandbox, type FrameRules } from "../frame.js";
 
-const pointers = (rules: unknown): string[] => frameRuleProblems(rules).map(({ pointer }) => pointer);
+const pointers = (rules: unknown): string[] => frameRuleProblems(rules as FrameRules).map(({ pointer }) => pointer);
 /** The rights that give a frame the origin or the window of its page. */
 const REACH = ["allow-same-origin", "allow-top-navigation", "allow-top-navigation-by-user-activation", "allow-top-navigation-to-custom-protocols", "allow-popups-to-escape-sandbox", "allow-storage-access-by-user-activation"];
 
@@ -49,11 +49,12 @@ describe("the rules of a frame", () => {
   it("name each bad rule by its pointer", () => {
     const rights = ["allow-scripts"];
     const cases: [unknown, string[]][] = [
-      [null, [""]],
       [{ rights: "allow-scripts" }, ["/rights"]],
       [{ rights, more: 1 }, ["/more"]],
       [{ rights: ["allow-forms", "allow-forms"] }, ["/rights/1"]],
       [{ rights, content: [] }, ["/content"]],
+      [{ rights, content: "img-src data:" }, ["/content"]],
+      [{ rights, content: null }, ["/content"]],
       [{ rights, content: { "report-uri": ["/x"], "a/b~c": [] } }, ["/content/report-uri", "/content/a~1b~0c"]],
       [{ rights, content: { "img-src": [] } }, ["/content/img-src"]],
       [{ rights, content: { "img-src": ["data: https:", "data:,x", "data:;x", 3] } }, ["/content/img-src/0", "/content/img-src/1", "/content/img-src/2", "/content/img-src/3"]],
