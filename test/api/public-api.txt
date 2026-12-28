@@ -6,397 +6,666 @@
 
 ## . (dist/index.d.ts): names
 
-type ComponentFactory: dist/types.d.ts#ComponentFactory
-type ComponentOutput: dist/types.d.ts#ComponentOutput
-DataType: dist/types.d.ts#DataType
-type DispatchConfig: dist/dispatch.d.ts#DispatchConfig
-type DynamicValue: dist/resolve.d.ts#DynamicValue
-type LayoutItem: dist/layout.d.ts#LayoutItem
-Position: dist/types.d.ts#Position
-type Registry: dist/registry.d.ts#Registry
-RenderContext: dist/types.d.ts#RenderContext
-type ResolveContext: dist/resolve.d.ts#ResolveContext
-Size: dist/types.d.ts#Size
-TYPE_SYMBOL: dist/types.d.ts#TYPE_SYMBOL
-ViewerFactory: dist/types.d.ts#ViewerFactory
-arrayPath: dist/path.d.ts#arrayPath
-createRegistry: dist/registry.d.ts#createRegistry
-dispatch: dist/dispatch.d.ts#dispatch
-gridLayout: dist/layout.d.ts#gridLayout
-inferType: dist/infer.d.ts#inferType
-isDynamic: dist/resolve.d.ts#isDynamic
-listLayout: dist/layout.d.ts#listLayout
-objectPath: dist/path.d.ts#objectPath
-pathDepth: dist/path.d.ts#pathDepth
-resolve: dist/resolve.d.ts#resolve
-splitLayout: dist/layout.d.ts#splitLayout
+type ComponentFactory: .#ComponentFactory
+type ComponentOutput: .#ComponentOutput
+DataType: .#DataType
+type DispatchConfig: .#DispatchConfig
+type DynamicValue: .#DynamicValue
+type LayoutItem: .#LayoutItem
+Position: .#Position
+type Registry: .#Registry
+RenderContext: .#RenderContext
+type ResolveContext: .#ResolveContext
+Size: .#Size
+TYPE_SYMBOL: .#TYPE_SYMBOL
+ViewerFactory: .#ViewerFactory
+arrayPath: .#arrayPath
+createRegistry: .#createRegistry
+dispatch: .#dispatch
+gridLayout: .#gridLayout
+inferType: .#inferType
+isDynamic: .#isDynamic
+listLayout: .#listLayout
+objectPath: .#objectPath
+pathDepth: .#pathDepth
+resolve: .#resolve
+splitLayout: .#splitLayout
 
 ## ./shapes (dist/shapes.d.ts): names
 
 type DecodeError: @mark1russell7/optional/read#DecodeError (external)
-FieldKind: dist/shapes.d.ts#FieldKind
-FieldRole: dist/shapes.d.ts#FieldRole
+FieldKind: ./shapes#FieldKind
+FieldRole: ./shapes#FieldRole
 type JsonSchema: @mark1russell7/optional/schema#JsonSchema (external)
 type Path: @mark1russell7/optional/read#Path (external)
-SHAPES: dist/shapes.d.ts#SHAPES
-Shape: dist/shapes.d.ts#Shape
-ShapeData: dist/shapes.d.ts#ShapeData
-ShapeField: dist/shapes.d.ts#ShapeField
-ShapePart: dist/shapes.d.ts#ShapePart
-ShapeRow: dist/shapes.d.ts#ShapeRow
-type ShapeTable: dist/shape-tables.d.ts#ShapeTable
-ViewerDeclaration: dist/shapes.d.ts#ViewerDeclaration
-checkShape: dist/shapes.d.ts#checkShape
-checkShapeDefinition: dist/shapes.d.ts#checkShapeDefinition
-shapeById: dist/shapes.d.ts#shapeById
-shapeErrorText: dist/shapes.d.ts#shapeErrorText
-shapeTables: dist/shape-tables.d.ts#shapeTables
-shapeType: dist/shapes.d.ts#shapeType
-shaped: dist/shapes.d.ts#shaped
-viewersOf: dist/shapes.d.ts#viewersOf
+SHAPES: ./shapes#SHAPES
+Shape: ./shapes#Shape
+ShapeData: ./shapes#ShapeData
+ShapeField: ./shapes#ShapeField
+ShapePart: ./shapes#ShapePart
+ShapeRow: ./shapes#ShapeRow
+type ShapeTable: ./shapes#ShapeTable
+ViewerDeclaration: ./shapes#ViewerDeclaration
+checkShape: ./shapes#checkShape
+checkShapeDefinition: ./shapes#checkShapeDefinition
+shapeById: ./shapes#shapeById
+shapeErrorText: ./shapes#shapeErrorText
+shapeTables: ./shapes#shapeTables
+shapeType: ./shapes#shapeType
+shaped: ./shapes#shaped
+viewersOf: ./shapes#viewersOf
 
 ## ./bind (dist/bind.d.ts): names
 
-Arg: dist/bind.d.ts#Arg
-ArgReference: dist/bind.d.ts#ArgReference
-ArgValues: dist/bind.d.ts#ArgValues
-BindError: dist/bind.d.ts#BindError
-BindOptions: dist/bind.d.ts#BindOptions
-BindStage: dist/bind.d.ts#BindStage
-Binding: dist/bind.d.ts#Binding
-BindingProposal: dist/bind.d.ts#BindingProposal
-Bound: dist/bind.d.ts#Bound
-PartMap: dist/bind.d.ts#PartMap
-RowCount: dist/bind.d.ts#RowCount
-Source: dist/bind.d.ts#Source
-SourceAdapter: dist/bind.d.ts#SourceAdapter
-SourceAdapters: dist/bind.d.ts#SourceAdapters
-SourceDescription: dist/bind.d.ts#SourceDescription
-SourceField: dist/bind.d.ts#SourceField
-SourceList: dist/bind.d.ts#SourceList
-SourceRequest: dist/bind.d.ts#SourceRequest
-SourceSchema: dist/bind.d.ts#SourceSchema
-Step: dist/bind.d.ts#Step
-StepContext: dist/bind.d.ts#StepContext
-StepCut: dist/bind.d.ts#StepCut
-StepRunner: dist/bind.d.ts#StepRunner
-bindErrorText: dist/bind.d.ts#bindErrorText
-bindLive: dist/bind.d.ts#bindLive
-bindOnce: dist/bind.d.ts#bindOnce
-bindRows: dist/bind.d.ts#bindRows
-checkBinding: dist/bind.d.ts#checkBinding
-proposeBindings: dist/bind.d.ts#proposeBindings
-resolveArgs: dist/bind.d.ts#resolveArgs
+Arg: ./bind#Arg
+ArgReference: ./bind#ArgReference
+ArgValues: ./bind#ArgValues
+BindError: ./bind#BindError
+BindOptions: ./bind#BindOptions
+BindStage: ./bind#BindStage
+Binding: ./bind#Binding
+BindingProposal: ./bind#BindingProposal
+Bound: ./bind#Bound
+PartMap: ./bind#PartMap
+RowCount: ./bind#RowCount
+Source: ./bind#Source
+SourceAdapter: ./bind#SourceAdapter
+SourceAdapters: ./bind#SourceAdapters
+SourceDescription: ./bind#SourceDescription
+SourceField: ./bind#SourceField
+SourceList: ./bind#SourceList
+SourceRequest: ./bind#SourceRequest
+SourceSchema: ./bind#SourceSchema
+Step: ./bind#Step
+StepContext: ./bind#StepContext
+StepCut: ./bind#StepCut
+StepRunner: ./bind#StepRunner
+bindErrorText: ./bind#bindErrorText
+bindLive: ./bind#bindLive
+bindOnce: ./bind#bindOnce
+bindRows: ./bind#bindRows
+checkBinding: ./bind#checkBinding
+proposeBindings: ./bind#proposeBindings
+resolveArgs: ./bind#resolveArgs
 
 ## ./bind-query (dist/bind-query.d.ts): names
 
-CheckedQueryStep: dist/bind-query.d.ts#CheckedQueryStep
+CheckedQueryStep: ./bind-query#CheckedQueryStep
 type FilterLanguage: @mark1russell7/coeval/query#FilterLanguage (external)
 type QueryColumn: @mark1russell7/coeval/query#QueryColumn (external)
 type QueryColumnType: @mark1russell7/coeval/query#QueryColumnType (external)
 type QueryProblem: @mark1russell7/coeval/query#QueryProblem (external)
-QueryStepColumn: dist/bind-query.d.ts#QueryStepColumn
-QueryStepOptions: dist/bind-query.d.ts#QueryStepOptions
-QueryStepProgram: dist/bind-query.d.ts#QueryStepProgram
-STEP_TABLE: dist/bind-query.d.ts#STEP_TABLE
-checkQueryStep: dist/bind-query.d.ts#checkQueryStep
-queryProblemsText: dist/bind-query.d.ts#queryProblemsText
-queryStep: dist/bind-query.d.ts#queryStep
+QueryStepColumn: ./bind-query#QueryStepColumn
+QueryStepOptions: ./bind-query#QueryStepOptions
+QueryStepProgram: ./bind-query#QueryStepProgram
+STEP_TABLE: ./bind-query#STEP_TABLE
+checkQueryStep: ./bind-query#checkQueryStep
+queryProblemsText: ./bind-query#queryProblemsText
+queryStep: ./bind-query#queryStep
 
 ## ./bind-live (dist/bind-live.d.ts): names
 
-AUTO_TRANSPORTS: dist/bind-live.d.ts#AUTO_TRANSPORTS
-LIVE_KIND: dist/bind-live.d.ts#LIVE_KIND
-LIVE_OPERATORS: dist/bind-live.d.ts#LIVE_OPERATORS
-LIVE_TRANSPORTS: dist/bind-live.d.ts#LIVE_TRANSPORTS
-LiveBindingConfig: dist/bind-live.d.ts#LiveBindingConfig
-LiveCondition: dist/bind-live.d.ts#LiveCondition
-LiveConfig: dist/bind-live.d.ts#LiveConfig
-LiveDocument: dist/bind-live.d.ts#LiveDocument
-LiveOpen: dist/bind-live.d.ts#LiveOpen
-LiveOperator: dist/bind-live.d.ts#LiveOperator
-LiveOrder: dist/bind-live.d.ts#LiveOrder
-LivePageApi: dist/bind-live.d.ts#LivePageApi
-LivePageQuery: dist/bind-live.d.ts#LivePageQuery
-LiveQuery: dist/bind-live.d.ts#LiveQuery
-LiveTransport: dist/bind-live.d.ts#LiveTransport
-checkLiveSource: dist/bind-live.d.ts#checkLiveSource
-liveAdapter: dist/bind-live.d.ts#liveAdapter
-liveBinding: dist/bind-live.d.ts#liveBinding
-liveQueryOf: dist/bind-live.d.ts#liveQueryOf
-pageApiOpen: dist/bind-live.d.ts#pageApiOpen
+AUTO_TRANSPORTS: ./bind-live#AUTO_TRANSPORTS
+LIVE_KIND: ./bind-live#LIVE_KIND
+LIVE_OPERATORS: ./bind-live#LIVE_OPERATORS
+LIVE_TRANSPORTS: ./bind-live#LIVE_TRANSPORTS
+LiveBindingConfig: ./bind-live#LiveBindingConfig
+LiveCondition: ./bind-live#LiveCondition
+LiveConfig: ./bind-live#LiveConfig
+LiveDocument: ./bind-live#LiveDocument
+LiveOpen: ./bind-live#LiveOpen
+LiveOperator: ./bind-live#LiveOperator
+LiveOrder: ./bind-live#LiveOrder
+LivePageApi: ./bind-live#LivePageApi
+LivePageQuery: ./bind-live#LivePageQuery
+LiveQuery: ./bind-live#LiveQuery
+LiveTransport: ./bind-live#LiveTransport
+checkLiveSource: ./bind-live#checkLiveSource
+liveAdapter: ./bind-live#liveAdapter
+liveBinding: ./bind-live#liveBinding
+liveQueryOf: ./bind-live#liveQueryOf
+pageApiOpen: ./bind-live#pageApiOpen
 
 ## ./catalog (dist/catalog.d.ts): names
 
-Accept: dist/catalog.d.ts#Accept
-ActionOut: dist/catalog.d.ts#ActionOut
-CONTROL_KINDS: dist/controls.d.ts#CONTROL_KINDS
-CONTROL_RULES: dist/controls.d.ts#CONTROL_RULES
-CONTROL_SHOWS: dist/controls.d.ts#CONTROL_SHOWS
-CONTROL_SIZES: dist/controls.d.ts#CONTROL_SIZES
-Catalog: dist/catalog.d.ts#Catalog
-type CatalogProblem: dist/catalog-check.d.ts#CatalogProblem
-ComponentDescription: dist/catalog.d.ts#ComponentDescription
-ComponentRecord: dist/catalog.d.ts#ComponentRecord
-type ControlCost: dist/controls.d.ts#ControlCost
-type ControlKind: dist/controls.d.ts#ControlKind
-type ControlRecord: dist/controls.d.ts#ControlRecord
-type ControlRule: dist/controls.d.ts#ControlRule
-type ControlShow: dist/controls.d.ts#ControlShow
-type ControlSize: dist/controls.d.ts#ControlSize
-type ControlsCost: dist/controls.d.ts#ControlsCost
-Fit: dist/catalog.d.ts#Fit
-Fixture: dist/catalog.d.ts#Fixture
+Accept: ./catalog#Accept
+ActionOut: ./catalog#ActionOut
+CONTROL_KINDS: ./catalog#CONTROL_KINDS
+CONTROL_RULES: ./catalog#CONTROL_RULES
+CONTROL_SHOWS: ./catalog#CONTROL_SHOWS
+CONTROL_SIZES: ./catalog#CONTROL_SIZES
+Catalog: ./catalog#Catalog
+type CatalogProblem: ./catalog#CatalogProblem
+ComponentDescription: ./catalog#ComponentDescription
+ComponentRecord: ./catalog#ComponentRecord
+type ControlCost: ./catalog#ControlCost
+type ControlKind: ./catalog#ControlKind
+type ControlRecord: ./catalog#ControlRecord
+type ControlRule: ./catalog#ControlRule
+type ControlShow: ./catalog#ControlShow
+type ControlSize: ./catalog#ControlSize
+type ControlsCost: ./catalog#ControlsCost
+Fit: ./catalog#Fit
+Fixture: ./catalog#Fixture
 type JsonSchema: @mark1russell7/optional/schema#JsonSchema (external)
-ListFilter: dist/catalog.d.ts#ListFilter
-Migration: dist/catalog.d.ts#Migration
-MigrationStep: dist/catalog.d.ts#MigrationStep
-Misfit: dist/catalog.d.ts#Misfit
-type ModuleAddress: dist/catalog-check.d.ts#ModuleAddress
-type Mount: dist/mount.d.ts#Mount
-type MountAttributes: dist/mount.d.ts#MountAttributes
-type MountCounter: dist/mount.d.ts#MountCounter
-type MountHistogram: dist/mount.d.ts#MountHistogram
-type MountInput: dist/mount.d.ts#MountInput
-type MountLogger: dist/mount.d.ts#MountLogger
-type MountMeter: dist/mount.d.ts#MountMeter
-type MountMetricOptions: dist/mount.d.ts#MountMetricOptions
-type MountSpan: dist/mount.d.ts#MountSpan
-type MountTelemetry: dist/mount.d.ts#MountTelemetry
-type MountTracer: dist/mount.d.ts#MountTracer
-type Mounted: dist/mount.d.ts#Mounted
-OlderMajor: dist/catalog.d.ts#OlderMajor
-RankQuery: dist/catalog.d.ts#RankQuery
-Ranked: dist/catalog.d.ts#Ranked
-ResolvedBlock: dist/catalog.d.ts#ResolvedBlock
-SHAPE_SCORE: dist/catalog.d.ts#SHAPE_SCORE
-type SchemaField: dist/schema-fields.d.ts#SchemaField
-TextFunction: dist/catalog.d.ts#TextFunction
-VIEW_KINDS: dist/catalog.d.ts#VIEW_KINDS
-ViewKind: dist/catalog.d.ts#ViewKind
-checkCatalog: dist/catalog.d.ts#checkCatalog
-checkControl: dist/controls.d.ts#checkControl
-checkControls: dist/controls.d.ts#checkControls
-checkRecord: dist/catalog.d.ts#checkRecord
-checkRecordTests: dist/catalog.d.ts#checkRecordTests
-costOfControls: dist/controls.d.ts#costOfControls
-describe: dist/catalog.d.ts#describe
-list: dist/catalog.d.ts#list
-rank: dist/catalog.d.ts#rank
-resolveMajor: dist/catalog.d.ts#resolveMajor
-schemaFields: dist/schema-fields.d.ts#schemaFields
-validate: dist/catalog.d.ts#validate
-wordsOf: dist/catalog.d.ts#wordsOf
+ListFilter: ./catalog#ListFilter
+Migration: ./catalog#Migration
+MigrationStep: ./catalog#MigrationStep
+Misfit: ./catalog#Misfit
+type ModuleAddress: ./catalog#ModuleAddress
+type Mount: ./catalog#Mount
+type MountAttributes: ./catalog#MountAttributes
+type MountCounter: ./catalog#MountCounter
+type MountHistogram: ./catalog#MountHistogram
+type MountInput: ./catalog#MountInput
+type MountLogger: ./catalog#MountLogger
+type MountMeter: ./catalog#MountMeter
+type MountMetricOptions: ./catalog#MountMetricOptions
+type MountSpan: ./catalog#MountSpan
+type MountTelemetry: ./catalog#MountTelemetry
+type MountTracer: ./catalog#MountTracer
+type Mounted: ./catalog#Mounted
+OlderMajor: ./catalog#OlderMajor
+RankQuery: ./catalog#RankQuery
+Ranked: ./catalog#Ranked
+ResolvedBlock: ./catalog#ResolvedBlock
+SHAPE_SCORE: ./catalog#SHAPE_SCORE
+type SchemaField: ./catalog#SchemaField
+TextFunction: ./catalog#TextFunction
+VIEW_KINDS: ./catalog#VIEW_KINDS
+ViewKind: ./catalog#ViewKind
+checkCatalog: ./catalog#checkCatalog
+checkControl: ./catalog#checkControl
+checkControls: ./catalog#checkControls
+checkRecord: ./catalog#checkRecord
+checkRecordTests: ./catalog#checkRecordTests
+costOfControls: ./catalog#costOfControls
+describe: ./catalog#describe
+list: ./catalog#list
+rank: ./catalog#rank
+resolveMajor: ./catalog#resolveMajor
+schemaFields: ./catalog#schemaFields
+validate: ./catalog#validate
+wordsOf: ./catalog#wordsOf
 
 ## ./chart (dist/chart.d.ts): names
 
-BarsChoice: dist/chart.d.ts#BarsChoice
-CHART_FORMAT: dist/chart.d.ts#CHART_FORMAT
-CHOICE_VIEWERS: dist/chart.d.ts#CHOICE_VIEWERS
-ChartCheckOptions: dist/chart.d.ts#ChartCheckOptions
-ChartChoice: dist/chart.d.ts#ChartChoice
-ChartDoc: dist/chart.d.ts#ChartDoc
-ChartLimit: dist/chart.d.ts#ChartLimit
-ChartView: dist/chart.d.ts#ChartView
-ChoiceOptions: dist/chart.d.ts#ChoiceOptions
-ChoiceViewers: dist/chart.d.ts#ChoiceViewers
+BarsChoice: ./chart#BarsChoice
+CHART_FORMAT: ./chart#CHART_FORMAT
+CHOICE_VIEWERS: ./chart#CHOICE_VIEWERS
+ChartCheckOptions: ./chart#ChartCheckOptions
+ChartChoice: ./chart#ChartChoice
+ChartDoc: ./chart#ChartDoc
+ChartLimit: ./chart#ChartLimit
+ChartView: ./chart#ChartView
+ChoiceOptions: ./chart#ChoiceOptions
+ChoiceViewers: ./chart#ChoiceViewers
 type DecodeError: @mark1russell7/optional/read#DecodeError (external)
-FormulaColumn: dist/chart.d.ts#FormulaColumn
-LineChoice: dist/chart.d.ts#LineChoice
+FormulaColumn: ./chart#FormulaColumn
+LineChoice: ./chart#LineChoice
 type Path: @mark1russell7/optional/read#Path (external)
-chartOfChoice: dist/chart.d.ts#chartOfChoice
-checkChart: dist/chart.d.ts#checkChart
-checkChoice: dist/chart.d.ts#checkChoice
-choiceOfChart: dist/chart.d.ts#choiceOfChart
-proposeCharts: dist/chart.d.ts#proposeCharts
+chartOfChoice: ./chart#chartOfChoice
+checkChart: ./chart#checkChart
+checkChoice: ./chart#checkChoice
+choiceOfChart: ./chart#choiceOfChart
+proposeCharts: ./chart#proposeCharts
 
 ## ./element (dist/element.d.ts): names
 
-MOUNT_ERROR_EVENT: dist/element.d.ts#MOUNT_ERROR_EVENT
-MountElement: dist/element.d.ts#MountElement
-MountElementOptions: dist/element.d.ts#MountElementOptions
-MountErrorDetail: dist/element.d.ts#MountErrorDetail
-MountPage: dist/element.d.ts#MountPage
-type MountPhase: dist/mount-host.d.ts#MountPhase
-type MountTheme: dist/mount-host.d.ts#MountTheme
-PageElement: dist/element.d.ts#PageElement
-defineMount: dist/element.d.ts#defineMount
+MOUNT_ERROR_EVENT: ./element#MOUNT_ERROR_EVENT
+MountElement: ./element#MountElement
+MountElementOptions: ./element#MountElementOptions
+MountErrorDetail: ./element#MountErrorDetail
+MountPage: ./element#MountPage
+type MountPhase: ./element#MountPhase
+type MountTheme: ./element#MountTheme
+PageElement: ./element#PageElement
+defineMount: ./element#defineMount
 
 ## ./kit (dist/kit.d.ts): names
 
-ATTR_KIT_ACT: dist/kit-mounts.d.ts#ATTR_KIT_ACT
-Attrs: dist/kit-dom.d.ts#Attrs
-CHOICE_STYLE: dist/kit-choice.d.ts#CHOICE_STYLE
-COMPONENT_ATTRIBUTE: dist/kit-dom.d.ts#COMPONENT_ATTRIBUTE
-ChoiceAct: dist/kit-choice.d.ts#ChoiceAct
-ChoiceBox: dist/kit-choice.d.ts#ChoiceBox
-ChoiceChange: dist/kit-mounts.d.ts#ChoiceChange
-ChoiceOption: dist/kit-choice.d.ts#ChoiceOption
-ChoiceOptions: dist/kit-choice.d.ts#ChoiceOptions
-ChoiceProps: dist/kit-mounts.d.ts#ChoiceProps
-DRAG_START_PX: dist/kit-drag.d.ts#DRAG_START_PX
-DragOptions: dist/kit-drag.d.ts#DragOptions
-DragPoint: dist/kit-drag.d.ts#DragPoint
-FIND_AT: dist/kit-choice.d.ts#FIND_AT
-FOLD_AT: dist/kit-choice.d.ts#FOLD_AT
-HOLD_MS: dist/kit-drag.d.ts#HOLD_MS
-KIT_ACTS: dist/kit-mounts.d.ts#KIT_ACTS
-KIT_COMPONENTS: dist/kit-records.d.ts#KIT_COMPONENTS
-Kid: dist/kit-dom.d.ts#Kid
-KitAct: dist/kit-mounts.d.ts#KitAct
-RENDER_PREFIX: dist/kit-render.d.ts#RENDER_PREFIX
-RenderCause: dist/kit-render.d.ts#RenderCause
-RenderFacts: dist/kit-render.d.ts#RenderFacts
-RenderNames: dist/kit-render.d.ts#RenderNames
-RenderRecorderOptions: dist/kit-render.d.ts#RenderRecorderOptions
-RenderState: dist/kit-render.d.ts#RenderState
-SUGGESTED: dist/kit-choice.d.ts#SUGGESTED
-SVG_NS: dist/kit-dom.d.ts#SVG_NS
-SVG_TAGS: dist/kit-dom.d.ts#SVG_TAGS
-TOGGLE_STYLE: dist/kit-toggle.d.ts#TOGGLE_STYLE
-ToggleChange: dist/kit-mounts.d.ts#ToggleChange
-ToggleOptions: dist/kit-toggle.d.ts#ToggleOptions
-ToggleProps: dist/kit-mounts.d.ts#ToggleProps
-addChoiceStyle: dist/kit-choice.d.ts#addChoiceStyle
-addToggleStyle: dist/kit-toggle.d.ts#addToggleStyle
-append: dist/kit-dom.d.ts#append
-attrText: dist/kit-dom.d.ts#attrText
-choiceIn: dist/kit-choice.d.ts#choiceIn
-choiceMount: dist/kit-mounts.d.ts#choiceMount
-choiceNodes: dist/kit-choice.d.ts#choiceNodes
-dragFrom: dist/kit-drag.d.ts#dragFrom
-el: dist/kit-dom.d.ts#el
-h: dist/kit-dom.d.ts#h
-isDarkPage: dist/kit-dom.d.ts#isDarkPage
-mounted: dist/kit-dom.d.ts#mounted
-prefersCalm: dist/kit-clock.d.ts#prefersCalm
-renderNames: dist/kit-render.d.ts#renderNames
-renderRecorder: dist/kit-render.d.ts#renderRecorder
-runInView: dist/kit-clock.d.ts#runInView
-s: dist/kit-dom.d.ts#s
-setAttrs: dist/kit-dom.d.ts#setAttrs
-setToggle: dist/kit-toggle.d.ts#setToggle
-startDrag: dist/kit-drag.d.ts#startDrag
-suggestNodes: dist/kit-choice.d.ts#suggestNodes
-toggle: dist/kit-toggle.d.ts#toggle
-toggleMount: dist/kit-mounts.d.ts#toggleMount
-toggleOn: dist/kit-toggle.d.ts#toggleOn
-watchTheme: dist/kit-dom.d.ts#watchTheme
+ATTR_KIT_ACT: ./kit#ATTR_KIT_ACT
+Attrs: ./kit#Attrs
+CHOICE_STYLE: ./kit#CHOICE_STYLE
+COMPONENT_ATTRIBUTE: ./kit#COMPONENT_ATTRIBUTE
+ChoiceAct: ./kit#ChoiceAct
+ChoiceBox: ./kit#ChoiceBox
+ChoiceChange: ./kit#ChoiceChange
+ChoiceOption: ./kit#ChoiceOption
+ChoiceOptions: ./kit#ChoiceOptions
+ChoiceProps: ./kit#ChoiceProps
+DRAG_START_PX: ./kit#DRAG_START_PX
+DragOptions: ./kit#DragOptions
+DragPoint: ./kit#DragPoint
+FIND_AT: ./kit#FIND_AT
+FOLD_AT: ./kit#FOLD_AT
+HOLD_MS: ./kit#HOLD_MS
+KIT_ACTS: ./kit#KIT_ACTS
+KIT_COMPONENTS: ./kit#KIT_COMPONENTS
+Kid: ./kit#Kid
+KitAct: ./kit#KitAct
+RENDER_PREFIX: ./kit#RENDER_PREFIX
+RenderCause: ./kit#RenderCause
+RenderFacts: ./kit#RenderFacts
+RenderNames: ./kit#RenderNames
+RenderRecorderOptions: ./kit#RenderRecorderOptions
+RenderState: ./kit#RenderState
+SUGGESTED: ./kit#SUGGESTED
+SVG_NS: ./kit#SVG_NS
+SVG_TAGS: ./kit#SVG_TAGS
+TOGGLE_STYLE: ./kit#TOGGLE_STYLE
+ToggleChange: ./kit#ToggleChange
+ToggleOptions: ./kit#ToggleOptions
+ToggleProps: ./kit#ToggleProps
+addChoiceStyle: ./kit#addChoiceStyle
+addToggleStyle: ./kit#addToggleStyle
+append: ./kit#append
+attrText: ./kit#attrText
+choiceIn: ./kit#choiceIn
+choiceMount: ./kit#choiceMount
+choiceNodes: ./kit#choiceNodes
+dragFrom: ./kit#dragFrom
+el: ./kit#el
+h: ./kit#h
+isDarkPage: ./kit#isDarkPage
+mounted: ./kit#mounted
+prefersCalm: ./kit#prefersCalm
+renderNames: ./kit#renderNames
+renderRecorder: ./kit#renderRecorder
+runInView: ./kit#runInView
+s: ./kit#s
+setAttrs: ./kit#setAttrs
+setToggle: ./kit#setToggle
+startDrag: ./kit#startDrag
+suggestNodes: ./kit#suggestNodes
+toggle: ./kit#toggle
+toggleMount: ./kit#toggleMount
+toggleOn: ./kit#toggleOn
+watchTheme: ./kit#watchTheme
 
 ## ./frame (dist/frame.d.ts): names
 
-DOCUMENT_ADDRESS: dist/frame-mount.d.ts#DOCUMENT_ADDRESS
-DOCUMENT_HEIGHT_MAX: dist/frame-mount.d.ts#DOCUMENT_HEIGHT_MAX
-DOCUMENT_HEIGHT_MIN: dist/frame-mount.d.ts#DOCUMENT_HEIGHT_MIN
-DOCUMENT_ID: dist/frame-mount.d.ts#DOCUMENT_ID
-DocumentFact: dist/frame-mount.d.ts#DocumentFact
-DocumentProps: dist/frame-mount.d.ts#DocumentProps
-FRAME_API: dist/frame-document.d.ts#FRAME_API
-FRAME_ASK: dist/frame-sandbox.d.ts#FRAME_ASK
-FRAME_COMPONENTS: dist/frame-records.d.ts#FRAME_COMPONENTS
-FRAME_FAULTS: dist/frame-sandbox.d.ts#FRAME_FAULTS
-FRAME_FULL_MAX: dist/frame-sandbox.d.ts#FRAME_FULL_MAX
-FRAME_HEIGHT_MAX: dist/frame-sandbox.d.ts#FRAME_HEIGHT_MAX
-FRAME_HEIGHT_MIN: dist/frame-sandbox.d.ts#FRAME_HEIGHT_MIN
-FRAME_MESSAGES: dist/frame-document.d.ts#FRAME_MESSAGES
-FRAME_SANDBOX: dist/frame-sandbox.d.ts#FRAME_SANDBOX
-FRAME_START: dist/frame-sandbox.d.ts#FRAME_START
-FrameDocumentOptions: dist/frame-document.d.ts#FrameDocumentOptions
-FrameMessage: dist/frame-document.d.ts#FrameMessage
-ProbeOptions: dist/frame-document.d.ts#ProbeOptions
-SandboxFrame: dist/frame-sandbox.d.ts#SandboxFrame
-SandboxFrameOptions: dist/frame-sandbox.d.ts#SandboxFrameOptions
-documentMount: dist/frame-mount.d.ts#documentMount
-documentProblem: dist/frame-mount.d.ts#documentProblem
-documentWords: dist/frame-mount.d.ts#documentWords
-frameDocument: dist/frame-document.d.ts#frameDocument
-probeScript: dist/frame-document.d.ts#probeScript
-readFrameMessage: dist/frame-document.d.ts#readFrameMessage
-sandboxFrame: dist/frame-sandbox.d.ts#sandboxFrame
-screenUnits: dist/frame-document.d.ts#screenUnits
-withProbe: dist/frame-document.d.ts#withProbe
+DOCUMENT_ADDRESS: ./frame#DOCUMENT_ADDRESS
+DOCUMENT_HEIGHT_MAX: ./frame#DOCUMENT_HEIGHT_MAX
+DOCUMENT_HEIGHT_MIN: ./frame#DOCUMENT_HEIGHT_MIN
+DOCUMENT_ID: ./frame#DOCUMENT_ID
+DocumentFact: ./frame#DocumentFact
+DocumentProps: ./frame#DocumentProps
+FRAME_API: ./frame#FRAME_API
+FRAME_ASK: ./frame#FRAME_ASK
+FRAME_COMPONENTS: ./frame#FRAME_COMPONENTS
+FRAME_FAULTS: ./frame#FRAME_FAULTS
+FRAME_FULL_MAX: ./frame#FRAME_FULL_MAX
+FRAME_HEIGHT_MAX: ./frame#FRAME_HEIGHT_MAX
+FRAME_HEIGHT_MIN: ./frame#FRAME_HEIGHT_MIN
+FRAME_MESSAGES: ./frame#FRAME_MESSAGES
+FRAME_SANDBOX: ./frame#FRAME_SANDBOX
+FRAME_START: ./frame#FRAME_START
+FrameDocumentOptions: ./frame#FrameDocumentOptions
+FrameMessage: ./frame#FrameMessage
+ProbeOptions: ./frame#ProbeOptions
+SandboxFrame: ./frame#SandboxFrame
+SandboxFrameOptions: ./frame#SandboxFrameOptions
+documentMount: ./frame#documentMount
+documentProblem: ./frame#documentProblem
+documentWords: ./frame#documentWords
+frameDocument: ./frame#frameDocument
+probeScript: ./frame#probeScript
+readFrameMessage: ./frame#readFrameMessage
+sandboxFrame: ./frame#sandboxFrame
+screenUnits: ./frame#screenUnits
+withProbe: ./frame#withProbe
 
 ## ./sounds (dist/sounds.d.ts): names
 
-ATTR_SOUND_EVENT: dist/sound-player.d.ts#ATTR_SOUND_EVENT
-ATTR_SOUND_REASON: dist/sound-player.d.ts#ATTR_SOUND_REASON
-CLICKY: dist/sound-set.d.ts#CLICKY
-LONGEST_SOUND: dist/sound-set.d.ts#LONGEST_SOUND
-LONGEST_WAIT: dist/sound-player.d.ts#LONGEST_WAIT
-MOST_STEPS: dist/sound-set.d.ts#MOST_STEPS
-MOST_VOICES: dist/sound-player.d.ts#MOST_VOICES
-MotionFrame: dist/sound-motion.d.ts#MotionFrame
-MotionOptions: dist/sound-motion.d.ts#MotionOptions
-MotionPiece: dist/sound-motion.d.ts#MotionPiece
-MotionTracker: dist/sound-motion.d.ts#MotionTracker
-NoiseStep: dist/sound-set.d.ts#NoiseStep
-PressTarget: dist/sound-player.d.ts#PressTarget
-RIPPLE_SECONDS: dist/sound-player.d.ts#RIPPLE_SECONDS
-SOUNDS_DROPPED: dist/sound-player.d.ts#SOUNDS_DROPPED
-SOUNDS_PLAYED: dist/sound-player.d.ts#SOUNDS_PLAYED
-SOUNDS_START: dist/sound-player.d.ts#SOUNDS_START
-SOUND_EVENTS: dist/sound-set.d.ts#SOUND_EVENTS
-SOUND_SETS: dist/sound-set.d.ts#SOUND_SETS
-Sound: dist/sound-set.d.ts#Sound
-SoundContext: dist/sound-player.d.ts#SoundContext
-SoundEvent: dist/sound-set.d.ts#SoundEvent
-SoundHit: dist/sound-player.d.ts#SoundHit
-SoundNode: dist/sound-player.d.ts#SoundNode
-SoundNote: dist/sound-player.d.ts#SoundNote
-SoundOptions: dist/sound-player.d.ts#SoundOptions
-SoundOutcome: dist/sound-player.d.ts#SoundOutcome
-SoundParam: dist/sound-player.d.ts#SoundParam
-SoundSet: dist/sound-set.d.ts#SoundSet
-SoundSource: dist/sound-player.d.ts#SoundSource
-SoundStep: dist/sound-set.d.ts#SoundStep
-Sounds: dist/sound-player.d.ts#Sounds
-ToneStep: dist/sound-set.d.ts#ToneStep
-createSounds: dist/sound-player.d.ts#createSounds
-motionSounds: dist/sound-motion.d.ts#motionSounds
-soundSetProblems: dist/sound-set.d.ts#soundSetProblems
-startOnPress: dist/sound-player.d.ts#startOnPress
+ATTR_SOUND_EVENT: ./sounds#ATTR_SOUND_EVENT
+ATTR_SOUND_REASON: ./sounds#ATTR_SOUND_REASON
+CLICKY: ./sounds#CLICKY
+LONGEST_SOUND: ./sounds#LONGEST_SOUND
+LONGEST_WAIT: ./sounds#LONGEST_WAIT
+MOST_STEPS: ./sounds#MOST_STEPS
+MOST_VOICES: ./sounds#MOST_VOICES
+MotionFrame: ./sounds#MotionFrame
+MotionOptions: ./sounds#MotionOptions
+MotionPiece: ./sounds#MotionPiece
+MotionTracker: ./sounds#MotionTracker
+NoiseStep: ./sounds#NoiseStep
+PressTarget: ./sounds#PressTarget
+RIPPLE_SECONDS: ./sounds#RIPPLE_SECONDS
+SOUNDS_DROPPED: ./sounds#SOUNDS_DROPPED
+SOUNDS_PLAYED: ./sounds#SOUNDS_PLAYED
+SOUNDS_START: ./sounds#SOUNDS_START
+SOUND_EVENTS: ./sounds#SOUND_EVENTS
+SOUND_SETS: ./sounds#SOUND_SETS
+Sound: ./sounds#Sound
+SoundContext: ./sounds#SoundContext
+SoundEvent: ./sounds#SoundEvent
+SoundHit: ./sounds#SoundHit
+SoundNode: ./sounds#SoundNode
+SoundNote: ./sounds#SoundNote
+SoundOptions: ./sounds#SoundOptions
+SoundOutcome: ./sounds#SoundOutcome
+SoundParam: ./sounds#SoundParam
+SoundSet: ./sounds#SoundSet
+SoundSource: ./sounds#SoundSource
+SoundStep: ./sounds#SoundStep
+Sounds: ./sounds#Sounds
+ToneStep: ./sounds#ToneStep
+createSounds: ./sounds#createSounds
+motionSounds: ./sounds#motionSounds
+soundSetProblems: ./sounds#soundSetProblems
+startOnPress: ./sounds#startOnPress
 
 ## ./react (dist/react.d.ts): names
 
-MountComponentOptions: dist/react.d.ts#MountComponentOptions
-type MountFailure: dist/mount-host.d.ts#MountFailure
-type MountPhase: dist/mount-host.d.ts#MountPhase
-type MountTheme: dist/mount-host.d.ts#MountTheme
-MountView: dist/react.d.ts#MountView
-MountViewProps: dist/react.d.ts#MountViewProps
-ReactParts: dist/react.d.ts#ReactParts
-ReactRef: dist/react.d.ts#ReactRef
-mountComponent: dist/react.d.ts#mountComponent
+MountComponentOptions: ./react#MountComponentOptions
+type MountFailure: ./react#MountFailure
+type MountPhase: ./element#MountPhase
+type MountTheme: ./element#MountTheme
+MountView: ./react#MountView
+MountViewProps: ./react#MountViewProps
+ReactParts: ./react#ReactParts
+ReactRef: ./react#ReactRef
+mountComponent: ./react#mountComponent
 
 ## Declarations
 
-### dist/bind-live.d.ts#AUTO_TRANSPORTS
+### .#ComponentFactory
+export type ComponentFactory<T = unknown> = (ctx: RenderContext<T>) => ComponentOutput;
+
+### .#ComponentOutput
+export interface ComponentOutput {
+    type: string;
+    props: Record<string, unknown>;
+    children?: ComponentOutput[];
+    key?: string | number;
+}
+
+### .#DataType
+export type DataType = "null" | "undefined" | "string" | "number" | "boolean" | "date" | "array" | "object" | "function" | string;
+
+### .#DispatchConfig
+export interface DispatchConfig<Output> {
+    registry: Registry<Output>;
+    fallback?: (type: DataType, data: unknown) => Output;
+}
+
+### .#DynamicValue
+export type DynamicValue<T = unknown> = T | ((ctx: ResolveContext) => T | Promise<T>);
+
+### .#LayoutItem
+export interface LayoutItem {
+    pos: Position;
+    size: Size;
+    index: number;
+}
+
+### .#Position
+export interface Position {
+    x: number;
+    y: number;
+}
+
+### .#Registry
+export interface Registry<Output> {
+    register: (type: DataType, factory: ViewerFactory<Output>) => void;
+    get: (type: DataType) => ViewerFactory<Output> | undefined;
+    has: (type: DataType) => boolean;
+}
+
+### .#RenderContext
+export interface RenderContext<T = unknown> {
+    data: T;
+    size: Size;
+    path: string;
+    depth: number;
+    render: (data: unknown, size: Size, path: string) => unknown;
+}
+
+### .#ResolveContext
+export interface ResolveContext {
+    [key: string]: unknown;
+}
+
+### .#Size
+export interface Size {
+    width: number;
+    height: number;
+}
+
+### .#TYPE_SYMBOL
+export declare const TYPE_SYMBOL: unique symbol;
+
+### .#ViewerFactory
+export interface ViewerFactory<Output = unknown> {
+    (ctx: RenderContext): Output;
+}
+
+### .#arrayPath
+export declare function arrayPath(parent: string, index: number): string;
+
+### .#createRegistry
+export declare function createRegistry<Output>(): Registry<Output>;
+
+### .#dispatch
+export declare function dispatch<Output>(data: unknown, size: Size, path: string, config: DispatchConfig<Output>): Output | undefined;
+
+### .#gridLayout
+export declare function gridLayout(container: Size, count: number, cols: number, rowHeight: number): LayoutItem[];
+
+### .#inferType
+export declare function inferType(value: unknown): DataType;
+
+### .#isDynamic
+export declare function isDynamic(value: unknown): value is (ctx: ResolveContext) => unknown;
+
+### .#listLayout
+export declare function listLayout(container: Size, count: number, itemHeight: number): LayoutItem[];
+
+### .#objectPath
+export declare function objectPath(parent: string, key: string): string;
+
+### .#pathDepth
+export declare function pathDepth(path: string): number;
+
+### .#resolve
+export declare function resolve<T>(value: DynamicValue<T>, context?: ResolveContext): Promise<T>;
+
+### .#splitLayout
+export declare function splitLayout(container: Size, ratio?: number): {
+    left: Size;
+    right: Size;
+};
+
+### ./bind#Arg
+export type Arg = string | number | boolean | null | ArgReference | readonly Arg[] | {
+    readonly [key: string]: Arg;
+};
+
+### ./bind#ArgReference
+export type ArgReference = {
+    readonly $state: string;
+} | {
+    readonly $event: string;
+};
+
+### ./bind#ArgValues
+export interface ArgValues {
+    readonly state?: Fields;
+    readonly event?: Fields;
+}
+
+### ./bind#BindError
+export interface BindError extends DecodeError {
+    readonly stage: BindStage;
+    readonly sourceField?: string;
+    readonly cause?: unknown;
+}
+
+### ./bind#BindOptions
+export interface BindOptions extends ArgValues {
+    readonly shapes?: readonly Shape[];
+    readonly runStep?: StepRunner;
+}
+
+### ./bind#BindStage
+export type BindStage = "binding" | "args" | "source" | "step" | "shape";
+
+### ./bind#Binding
+export interface Binding {
+    readonly source: Source;
+    readonly shape: string;
+    readonly map: Readonly<Record<string, PartMap>>;
+    readonly steps?: readonly Step[];
+}
+
+### ./bind#BindingProposal
+export interface BindingProposal {
+    readonly shape: string;
+    readonly part: string;
+    readonly score: number;
+    readonly map: Readonly<Record<string, PartMap>>;
+    readonly choices: Readonly<Record<string, readonly string[]>>;
+    readonly partChoices: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
+}
+
+### ./bind#Bound
+export interface Bound {
+    readonly shape: Shape;
+    readonly data: ShapeData;
+    readonly cuts: readonly StepCut[];
+}
+
+### ./bind#PartMap
+export interface PartMap {
+    readonly from?: string;
+    readonly fields: Readonly<Record<string, string>>;
+    readonly paths?: Readonly<Record<string, string>>;
+}
+
+### ./bind#RowCount
+export type RowCount = "one" | "many";
+
+### ./bind#Source
+export interface Source {
+    readonly kind: string;
+    readonly name: string;
+    readonly args?: Readonly<Record<string, Arg>>;
+}
+
+### ./bind#SourceAdapter
+export interface SourceAdapter {
+    readonly read: (request: SourceRequest) => unknown;
+    readonly subscribe?: (request: SourceRequest, emit: (output: unknown) => void, fail: (cause: unknown) => void) => () => void;
+}
+
+### ./bind#SourceAdapters
+export type SourceAdapters = Readonly<Record<string, SourceAdapter>>;
+
+### ./bind#SourceDescription
+export type SourceDescription = readonly SourceField[] | SourceList | SourceSchema;
+
+### ./bind#SourceField
+export interface SourceField {
+    readonly name: string;
+    readonly path?: string;
+    readonly kind: FieldKind;
+    readonly role?: FieldRole;
+    readonly optional?: boolean;
+}
+
+### ./bind#SourceList
+export interface SourceList {
+    readonly from?: string;
+    readonly rows?: RowCount;
+    readonly fields: readonly SourceField[];
+}
+
+### ./bind#SourceRequest
+export interface SourceRequest {
+    readonly kind: string;
+    readonly name: string;
+    readonly args: Fields;
+}
+
+### ./bind#SourceSchema
+export interface SourceSchema {
+    readonly lists: readonly SourceList[];
+}
+
+### ./bind#Step
+export interface Step {
+    readonly program: Fields;
+    readonly limit: number;
+    readonly budgetMs?: number;
+    readonly part?: string;
+}
+
+### ./bind#StepContext
+export interface StepContext {
+    readonly state: Fields;
+    readonly part: string;
+}
+
+### ./bind#StepCut
+export interface StepCut {
+    readonly step: number;
+    readonly part: string;
+    readonly limit: number;
+    readonly total: number;
+}
+
+### ./bind#StepRunner
+export type StepRunner = (step: Step, rows: readonly unknown[], context: StepContext) => Result<readonly unknown[], string>;
+
+### ./bind#bindErrorText
+export declare function bindErrorText(error: BindError): string;
+
+### ./bind#bindLive
+export declare function bindLive(binding: Binding, adapters: SourceAdapters, options: BindOptions, onResult: (result: Result<Bound, BindError>) => void): () => void;
+
+### ./bind#bindOnce
+export declare function bindOnce(binding: Binding, adapters: SourceAdapters, options?: BindOptions): Promise<Result<Bound, BindError>>;
+
+### ./bind#bindRows
+export declare function bindRows(binding: Binding, output: unknown, options?: BindOptions): Result<Bound, BindError>;
+
+### ./bind#checkBinding
+export declare function checkBinding(definition: unknown, shapes?: readonly Shape[]): Result<Binding, DecodeError>;
+
+### ./bind#proposeBindings
+export declare function proposeBindings(source: SourceDescription, shapes?: readonly Shape[]): BindingProposal[];
+
+### ./bind#resolveArgs
+export declare function resolveArgs(args: Readonly<Record<string, Arg>> | undefined, values?: ArgValues): Result<Fields, DecodeError>;
+
+### ./bind-live#AUTO_TRANSPORTS
 export declare const AUTO_TRANSPORTS: readonly LiveTransport[];
 
-### dist/bind-live.d.ts#LIVE_KIND
+### ./bind-live#LIVE_KIND
 export declare const LIVE_KIND = "live";
 
-### dist/bind-live.d.ts#LIVE_OPERATORS
+### ./bind-live#LIVE_OPERATORS
 export declare const LIVE_OPERATORS: readonly ["==", "!=", "<", "<=", ">", ">=", "in", "not-in", "array-contains", "array-contains-any"];
 
-### dist/bind-live.d.ts#LIVE_TRANSPORTS
+### ./bind-live#LIVE_TRANSPORTS
 export declare const LIVE_TRANSPORTS: readonly ["websocket", "http-stream", "long-poll", "poll"];
 
-### dist/bind-live.d.ts#LiveBindingConfig
+### ./bind-live#LiveBindingConfig
 export interface LiveBindingConfig extends LiveConfig {
     readonly shape: string;
     readonly map: Readonly<Record<string, PartMap>>;
     readonly steps?: readonly Step[];
 }
 
-### dist/bind-live.d.ts#LiveCondition
+### ./bind-live#LiveCondition
 export interface LiveCondition {
     readonly field: string;
     readonly op: LiveOperator;
     readonly value: Arg;
 }
 
-### dist/bind-live.d.ts#LiveConfig
+### ./bind-live#LiveConfig
 export interface LiveConfig {
     readonly table: string;
     readonly where?: readonly LiveCondition[];
@@ -405,30 +674,30 @@ export interface LiveConfig {
     readonly transport?: "auto" | LiveTransport;
 }
 
-### dist/bind-live.d.ts#LiveDocument
+### ./bind-live#LiveDocument
 export interface LiveDocument {
     readonly id: string;
     data(): unknown;
 }
 
-### dist/bind-live.d.ts#LiveOpen
+### ./bind-live#LiveOpen
 export type LiveOpen = (query: LiveQuery, onRows: (rows: readonly unknown[]) => void, onError: (cause: unknown) => void) => () => void;
 
-### dist/bind-live.d.ts#LiveOperator
+### ./bind-live#LiveOperator
 export type LiveOperator = (typeof LIVE_OPERATORS)[number];
 
-### dist/bind-live.d.ts#LiveOrder
+### ./bind-live#LiveOrder
 export interface LiveOrder {
     readonly field: string;
     readonly direction?: "asc" | "desc";
 }
 
-### dist/bind-live.d.ts#LivePageApi
+### ./bind-live#LivePageApi
 export interface LivePageApi {
     collection(path: string): LivePageQuery;
 }
 
-### dist/bind-live.d.ts#LivePageQuery
+### ./bind-live#LivePageQuery
 export interface LivePageQuery {
     where(field: string, op: string, value: unknown): LivePageQuery;
     orderBy(field: string, direction?: "asc" | "desc"): LivePageQuery;
@@ -438,7 +707,7 @@ export interface LivePageQuery {
     }) => void, error?: (cause: unknown) => void): () => void;
 }
 
-### dist/bind-live.d.ts#LiveQuery
+### ./bind-live#LiveQuery
 export interface LiveQuery {
     readonly table: string;
     readonly where: readonly {
@@ -454,252 +723,96 @@ export interface LiveQuery {
     readonly transports: readonly LiveTransport[];
 }
 
-### dist/bind-live.d.ts#LiveTransport
+### ./bind-live#LiveTransport
 export type LiveTransport = (typeof LIVE_TRANSPORTS)[number];
 
-### dist/bind-live.d.ts#checkLiveSource
+### ./bind-live#checkLiveSource
 export declare function checkLiveSource(source: Source): Result<Source, DecodeError>;
 
-### dist/bind-live.d.ts#liveAdapter
+### ./bind-live#liveAdapter
 export declare function liveAdapter(open: LiveOpen): SourceAdapter;
 
-### dist/bind-live.d.ts#liveBinding
+### ./bind-live#liveBinding
 export declare function liveBinding(config: LiveBindingConfig, shapes?: readonly Shape[]): Result<Binding, DecodeError>;
 
-### dist/bind-live.d.ts#liveQueryOf
+### ./bind-live#liveQueryOf
 export declare function liveQueryOf(request: SourceRequest): Result<LiveQuery, DecodeError>;
 
-### dist/bind-live.d.ts#pageApiOpen
+### ./bind-live#pageApiOpen
 export declare function pageApiOpen(api: LivePageApi): LiveOpen;
 
-### dist/bind-query.d.ts#CheckedQueryStep
+### ./bind-query#CheckedQueryStep
 export interface CheckedQueryStep {
     readonly program: QueryStepProgram;
     readonly columns: readonly QueryColumn[];
 }
 
-### dist/bind-query.d.ts#QueryStepColumn
+### ./bind-query#QueryStepColumn
 export interface QueryStepColumn {
     readonly name: string;
     readonly type: QueryColumnType;
 }
 
-### dist/bind-query.d.ts#QueryStepOptions
+### ./bind-query#QueryStepOptions
 export interface QueryStepOptions {
     readonly filters: FilterLanguage;
     readonly now?: () => number;
 }
 
-### dist/bind-query.d.ts#QueryStepProgram
+### ./bind-query#QueryStepProgram
 export interface QueryStepProgram {
     readonly columns: readonly QueryStepColumn[];
     readonly query: Fields;
 }
 
-### dist/bind-query.d.ts#STEP_TABLE
+### ./bind-query#STEP_TABLE
 export declare const STEP_TABLE = "rows";
 
-### dist/bind-query.d.ts#checkQueryStep
+### ./bind-query#checkQueryStep
 export declare function checkQueryStep(program: unknown, filters: FilterLanguage): Result<CheckedQueryStep, readonly QueryProblem[]>;
 
-### dist/bind-query.d.ts#queryProblemsText
+### ./bind-query#queryProblemsText
 export declare function queryProblemsText(problems: readonly QueryProblem[]): string;
 
-### dist/bind-query.d.ts#queryStep
+### ./bind-query#queryStep
 export declare function queryStep(options: QueryStepOptions): StepRunner;
 
-### dist/bind.d.ts#Arg
-export type Arg = string | number | boolean | null | ArgReference | readonly Arg[] | {
-    readonly [key: string]: Arg;
-};
-
-### dist/bind.d.ts#ArgReference
-export type ArgReference = {
-    readonly $state: string;
-} | {
-    readonly $event: string;
-};
-
-### dist/bind.d.ts#ArgValues
-export interface ArgValues {
-    readonly state?: Fields;
-    readonly event?: Fields;
-}
-
-### dist/bind.d.ts#BindError
-export interface BindError extends DecodeError {
-    readonly stage: BindStage;
-    readonly sourceField?: string;
-    readonly cause?: unknown;
-}
-
-### dist/bind.d.ts#BindOptions
-export interface BindOptions extends ArgValues {
-    readonly shapes?: readonly Shape[];
-    readonly runStep?: StepRunner;
-}
-
-### dist/bind.d.ts#BindStage
-export type BindStage = "binding" | "args" | "source" | "step" | "shape";
-
-### dist/bind.d.ts#Binding
-export interface Binding {
-    readonly source: Source;
-    readonly shape: string;
-    readonly map: Readonly<Record<string, PartMap>>;
-    readonly steps?: readonly Step[];
-}
-
-### dist/bind.d.ts#BindingProposal
-export interface BindingProposal {
-    readonly shape: string;
-    readonly part: string;
-    readonly score: number;
-    readonly map: Readonly<Record<string, PartMap>>;
-    readonly choices: Readonly<Record<string, readonly string[]>>;
-    readonly partChoices: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
-}
-
-### dist/bind.d.ts#Bound
-export interface Bound {
-    readonly shape: Shape;
-    readonly data: ShapeData;
-    readonly cuts: readonly StepCut[];
-}
-
-### dist/bind.d.ts#PartMap
-export interface PartMap {
-    readonly from?: string;
-    readonly fields: Readonly<Record<string, string>>;
-    readonly paths?: Readonly<Record<string, string>>;
-}
-
-### dist/bind.d.ts#RowCount
-export type RowCount = "one" | "many";
-
-### dist/bind.d.ts#Source
-export interface Source {
-    readonly kind: string;
-    readonly name: string;
-    readonly args?: Readonly<Record<string, Arg>>;
-}
-
-### dist/bind.d.ts#SourceAdapter
-export interface SourceAdapter {
-    readonly read: (request: SourceRequest) => unknown;
-    readonly subscribe?: (request: SourceRequest, emit: (output: unknown) => void, fail: (cause: unknown) => void) => () => void;
-}
-
-### dist/bind.d.ts#SourceAdapters
-export type SourceAdapters = Readonly<Record<string, SourceAdapter>>;
-
-### dist/bind.d.ts#SourceDescription
-export type SourceDescription = readonly SourceField[] | SourceList | SourceSchema;
-
-### dist/bind.d.ts#SourceField
-export interface SourceField {
-    readonly name: string;
-    readonly path?: string;
-    readonly kind: FieldKind;
-    readonly role?: FieldRole;
-    readonly optional?: boolean;
-}
-
-### dist/bind.d.ts#SourceList
-export interface SourceList {
-    readonly from?: string;
-    readonly rows?: RowCount;
-    readonly fields: readonly SourceField[];
-}
-
-### dist/bind.d.ts#SourceRequest
-export interface SourceRequest {
-    readonly kind: string;
-    readonly name: string;
-    readonly args: Fields;
-}
-
-### dist/bind.d.ts#SourceSchema
-export interface SourceSchema {
-    readonly lists: readonly SourceList[];
-}
-
-### dist/bind.d.ts#Step
-export interface Step {
-    readonly program: Fields;
-    readonly limit: number;
-    readonly budgetMs?: number;
-    readonly part?: string;
-}
-
-### dist/bind.d.ts#StepContext
-export interface StepContext {
-    readonly state: Fields;
-    readonly part: string;
-}
-
-### dist/bind.d.ts#StepCut
-export interface StepCut {
-    readonly step: number;
-    readonly part: string;
-    readonly limit: number;
-    readonly total: number;
-}
-
-### dist/bind.d.ts#StepRunner
-export type StepRunner = (step: Step, rows: readonly unknown[], context: StepContext) => Result<readonly unknown[], string>;
-
-### dist/bind.d.ts#bindErrorText
-export declare function bindErrorText(error: BindError): string;
-
-### dist/bind.d.ts#bindLive
-export declare function bindLive(binding: Binding, adapters: SourceAdapters, options: BindOptions, onResult: (result: Result<Bound, BindError>) => void): () => void;
-
-### dist/bind.d.ts#bindOnce
-export declare function bindOnce(binding: Binding, adapters: SourceAdapters, options?: BindOptions): Promise<Result<Bound, BindError>>;
-
-### dist/bind.d.ts#bindRows
-export declare function bindRows(binding: Binding, output: unknown, options?: BindOptions): Result<Bound, BindError>;
-
-### dist/bind.d.ts#checkBinding
-export declare function checkBinding(definition: unknown, shapes?: readonly Shape[]): Result<Binding, DecodeError>;
-
-### dist/bind.d.ts#proposeBindings
-export declare function proposeBindings(source: SourceDescription, shapes?: readonly Shape[]): BindingProposal[];
-
-### dist/bind.d.ts#resolveArgs
-export declare function resolveArgs(args: Readonly<Record<string, Arg>> | undefined, values?: ArgValues): Result<Fields, DecodeError>;
-
-### dist/catalog-check.d.ts#CatalogProblem
-export interface CatalogProblem {
-    readonly pointer: string;
-    readonly words: string;
-}
-
-### dist/catalog-check.d.ts#ModuleAddress
-export interface ModuleAddress {
-    readonly href: string;
-    readonly export: string;
-}
-
-### dist/catalog.d.ts#Accept
+### ./catalog#Accept
 export interface Accept {
     readonly shape: string;
     readonly min?: number;
     readonly max?: number;
 }
 
-### dist/catalog.d.ts#ActionOut
+### ./catalog#ActionOut
 export interface ActionOut {
     readonly event: string;
     readonly payload: JsonSchema;
     readonly says: string;
 }
 
-### dist/catalog.d.ts#Catalog
+### ./catalog#CONTROL_KINDS
+export declare const CONTROL_KINDS: readonly ControlKind[];
+
+### ./catalog#CONTROL_RULES
+export declare const CONTROL_RULES: Readonly<Record<ControlRule, string>>;
+
+### ./catalog#CONTROL_SHOWS
+export declare const CONTROL_SHOWS: readonly ControlShow[];
+
+### ./catalog#CONTROL_SIZES
+export declare const CONTROL_SIZES: readonly ControlSize[];
+
+### ./catalog#Catalog
 export type Catalog = readonly ComponentRecord[];
 
-### dist/catalog.d.ts#ComponentDescription
+### ./catalog#CatalogProblem
+export interface CatalogProblem {
+    readonly pointer: string;
+    readonly words: string;
+}
+
+### ./catalog#ComponentDescription
 export interface ComponentDescription {
     readonly record: ComponentRecord;
     readonly props: JsonSchema;
@@ -707,7 +820,7 @@ export interface ComponentDescription {
     readonly preview: Fixture;
 }
 
-### dist/catalog.d.ts#ComponentRecord
+### ./catalog#ComponentRecord
 export interface ComponentRecord {
     readonly id: string;
     readonly version: string;
@@ -737,228 +850,17 @@ export interface ComponentRecord {
     readonly migrations?: readonly Migration[];
 }
 
-### dist/catalog.d.ts#Fit
-export interface Fit {
-    readonly words: readonly string[];
-    readonly weight: number;
-}
-
-### dist/catalog.d.ts#Fixture
-export interface Fixture {
-    readonly props?: unknown;
-    readonly rows?: unknown;
-}
-
-### dist/catalog.d.ts#ListFilter
-export interface ListFilter {
-    readonly place?: string;
-    readonly kind?: ViewKind;
-    readonly shape?: string;
-}
-
-### dist/catalog.d.ts#Migration
-export interface Migration {
-    readonly from: number;
-    readonly steps: readonly MigrationStep[];
-}
-
-### dist/catalog.d.ts#MigrationStep
-export type MigrationStep = {
-    readonly op: "add";
-    readonly path: string;
-    readonly value: unknown;
-} | {
-    readonly op: "remove";
-    readonly path: string;
-} | {
-    readonly op: "move";
-    readonly from: string;
-    readonly path: string;
-};
-
-### dist/catalog.d.ts#Misfit
-export interface Misfit extends Fixture {
-    readonly field: string;
-}
-
-### dist/catalog.d.ts#OlderMajor
-export interface OlderMajor {
-    readonly major: number;
-    readonly module: ModuleAddress;
-    readonly props: JsonSchema;
-}
-
-### dist/catalog.d.ts#RankQuery
-export interface RankQuery {
-    readonly rows?: unknown;
-    readonly shapes?: readonly string[];
-    readonly words?: readonly string[];
-    readonly place?: string;
-}
-
-### dist/catalog.d.ts#Ranked
-export interface Ranked {
-    readonly id: string;
-    readonly score: number;
-    readonly reasons: readonly string[];
-}
-
-### dist/catalog.d.ts#ResolvedBlock
-export interface ResolvedBlock {
-    readonly record: ComponentRecord;
-    readonly major: number;
-    readonly via: "current" | "kept" | "migrated";
-    readonly module: ModuleAddress;
-    readonly schema: JsonSchema;
-    readonly props: unknown;
-}
-
-### dist/catalog.d.ts#SHAPE_SCORE
-export declare const SHAPE_SCORE: number;
-
-### dist/catalog.d.ts#TextFunction
-export type TextFunction<Props = unknown, Rows = unknown> = (props: Props | null | undefined, rows: Rows | null | undefined) => readonly string[];
-
-### dist/catalog.d.ts#VIEW_KINDS
-export declare const VIEW_KINDS: readonly ViewKind[];
-
-### dist/catalog.d.ts#ViewKind
-export type ViewKind = "chart" | "table" | "diagram" | "cards" | "sequence" | "figures" | "text" | "frame";
-
-### dist/catalog.d.ts#checkCatalog
-export declare function checkCatalog(catalog: unknown, shapes?: readonly Shape[]): Result<Catalog, readonly CatalogProblem[]>;
-
-### dist/catalog.d.ts#checkRecord
-export declare function checkRecord(record: unknown, shapes?: readonly Shape[]): Result<ComponentRecord, readonly CatalogProblem[]>;
-
-### dist/catalog.d.ts#checkRecordTests
-export declare function checkRecordTests(record: ComponentRecord, shapes?: readonly Shape[]): CatalogProblem[];
-
-### dist/catalog.d.ts#describe
-export declare function describe(catalog: Catalog, id: string): ComponentDescription | undefined;
-
-### dist/catalog.d.ts#list
-export declare function list(catalog: Catalog, filter?: ListFilter): ComponentRecord[];
-
-### dist/catalog.d.ts#rank
-export declare function rank(catalog: Catalog, query?: RankQuery, shapes?: readonly Shape[]): Ranked[];
-
-### dist/catalog.d.ts#resolveMajor
-export declare function resolveMajor(catalog: Catalog, ref: string, props: unknown): Result<ResolvedBlock, readonly CatalogProblem[]>;
-
-### dist/catalog.d.ts#validate
-export declare function validate(catalog: Catalog, id: string, props: unknown, rows?: unknown, shapes?: readonly Shape[]): CatalogProblem[];
-
-### dist/catalog.d.ts#wordsOf
-export declare function wordsOf(record: ComponentRecord, load: (href: string) => Promise<unknown>, props: unknown, rows?: unknown): Promise<Result<readonly string[], readonly CatalogProblem[]>>;
-
-### dist/chart.d.ts#BarsChoice
-export interface BarsChoice {
-    readonly kind: "bars";
-    readonly shape: "categories";
-    readonly x: string;
-    readonly y: string;
-}
-
-### dist/chart.d.ts#CHART_FORMAT
-export declare const CHART_FORMAT = "chart/1";
-
-### dist/chart.d.ts#CHOICE_VIEWERS
-export declare const CHOICE_VIEWERS: ChoiceViewers;
-
-### dist/chart.d.ts#ChartCheckOptions
-export interface ChartCheckOptions {
-    readonly shapes?: readonly Shape[];
-    readonly catalog?: Catalog;
-}
-
-### dist/chart.d.ts#ChartChoice
-export type ChartChoice = BarsChoice | LineChoice;
-
-### dist/chart.d.ts#ChartDoc
-export interface ChartDoc {
-    readonly format: typeof CHART_FORMAT;
-    readonly title: string;
-    readonly bind: Binding;
-    readonly compute?: readonly FormulaColumn[];
-    readonly view: ChartView;
-    readonly limits?: readonly ChartLimit[];
-}
-
-### dist/chart.d.ts#ChartLimit
-export interface ChartLimit {
-    readonly value: number;
-    readonly label: string;
-}
-
-### dist/chart.d.ts#ChartView
-export interface ChartView {
-    readonly viewer: string;
-    readonly options?: Fields;
-}
-
-### dist/chart.d.ts#ChoiceOptions
-export interface ChoiceOptions {
-    readonly title?: string;
-    readonly viewers?: ChoiceViewers;
-}
-
-### dist/chart.d.ts#ChoiceViewers
-export type ChoiceViewers = Readonly<Record<ChartChoice["kind"], string>>;
-
-### dist/chart.d.ts#FormulaColumn
-export interface FormulaColumn {
-    readonly name: string;
-    readonly program: Fields;
-}
-
-### dist/chart.d.ts#LineChoice
-export interface LineChoice {
-    readonly kind: "line";
-    readonly shape: "time-series";
-    readonly x: string;
-    readonly y: string;
-    readonly series?: string;
-}
-
-### dist/chart.d.ts#chartOfChoice
-export declare function chartOfChoice(choice: unknown, source: Source, options?: ChoiceOptions): Result<ChartDoc, DecodeError>;
-
-### dist/chart.d.ts#checkChart
-export declare function checkChart(definition: unknown, options?: ChartCheckOptions): Result<ChartDoc, DecodeError>;
-
-### dist/chart.d.ts#checkChoice
-export declare function checkChoice(choice: unknown): Result<ChartChoice, DecodeError>;
-
-### dist/chart.d.ts#choiceOfChart
-export declare function choiceOfChart(doc: ChartDoc, options?: ChoiceOptions): Result<ChartChoice, DecodeError>;
-
-### dist/chart.d.ts#proposeCharts
-export declare function proposeCharts(source: Source, fields: SourceDescription, catalog: Catalog, shapes?: readonly Shape[]): ChartDoc[];
-
-### dist/controls.d.ts#CONTROL_KINDS
-export declare const CONTROL_KINDS: readonly ControlKind[];
-
-### dist/controls.d.ts#CONTROL_RULES
-export declare const CONTROL_RULES: Readonly<Record<ControlRule, string>>;
-
-### dist/controls.d.ts#CONTROL_SHOWS
-export declare const CONTROL_SHOWS: readonly ControlShow[];
-
-### dist/controls.d.ts#CONTROL_SIZES
-export declare const CONTROL_SIZES: readonly ControlSize[];
-
-### dist/controls.d.ts#ControlCost
+### ./catalog#ControlCost
 export interface ControlCost {
     readonly cssBytes: number;
     readonly scriptBytes: number;
     readonly renderMs?: number;
 }
 
-### dist/controls.d.ts#ControlKind
+### ./catalog#ControlKind
 export type ControlKind = "primary" | "secondary" | "toggle" | "more" | "link" | "field";
 
-### dist/controls.d.ts#ControlRecord
+### ./catalog#ControlRecord
 export interface ControlRecord {
     readonly id: string;
     readonly class: string;
@@ -973,16 +875,16 @@ export interface ControlRecord {
     readonly cost?: ControlCost;
 }
 
-### dist/controls.d.ts#ControlRule
+### ./catalog#ControlRule
 export type ControlRule = "primary-last" | "one-primary" | "whole-part" | "has-name" | "state-in-control";
 
-### dist/controls.d.ts#ControlShow
+### ./catalog#ControlShow
 export type ControlShow = "action" | "state" | "value" | "count";
 
-### dist/controls.d.ts#ControlSize
+### ./catalog#ControlSize
 export type ControlSize = "md" | "sm" | "text";
 
-### dist/controls.d.ts#ControlsCost
+### ./catalog#ControlsCost
 export interface ControlsCost {
     readonly cssBytes: number;
     readonly scriptBytes: number;
@@ -990,47 +892,330 @@ export interface ControlsCost {
     readonly unmeasured: readonly string[];
 }
 
-### dist/controls.d.ts#checkControl
-export declare function checkControl(record: unknown, rules?: Readonly<Record<string, string>>): Result<ControlRecord, readonly CatalogProblem[]>;
-
-### dist/controls.d.ts#checkControls
-export declare function checkControls(controls: unknown, rules?: Readonly<Record<string, string>>): Result<readonly ControlRecord[], readonly CatalogProblem[]>;
-
-### dist/controls.d.ts#costOfControls
-export declare function costOfControls(controls: readonly ControlRecord[], counts: Readonly<Record<string, number>>): ControlsCost;
-
-### dist/dispatch.d.ts#DispatchConfig
-export interface DispatchConfig<Output> {
-    registry: Registry<Output>;
-    fallback?: (type: DataType, data: unknown) => Output;
+### ./catalog#Fit
+export interface Fit {
+    readonly words: readonly string[];
+    readonly weight: number;
 }
 
-### dist/dispatch.d.ts#dispatch
-export declare function dispatch<Output>(data: unknown, size: Size, path: string, config: DispatchConfig<Output>): Output | undefined;
+### ./catalog#Fixture
+export interface Fixture {
+    readonly props?: unknown;
+    readonly rows?: unknown;
+}
 
-### dist/element.d.ts#MOUNT_ERROR_EVENT
+### ./catalog#ListFilter
+export interface ListFilter {
+    readonly place?: string;
+    readonly kind?: ViewKind;
+    readonly shape?: string;
+}
+
+### ./catalog#Migration
+export interface Migration {
+    readonly from: number;
+    readonly steps: readonly MigrationStep[];
+}
+
+### ./catalog#MigrationStep
+export type MigrationStep = {
+    readonly op: "add";
+    readonly path: string;
+    readonly value: unknown;
+} | {
+    readonly op: "remove";
+    readonly path: string;
+} | {
+    readonly op: "move";
+    readonly from: string;
+    readonly path: string;
+};
+
+### ./catalog#Misfit
+export interface Misfit extends Fixture {
+    readonly field: string;
+}
+
+### ./catalog#ModuleAddress
+export interface ModuleAddress {
+    readonly href: string;
+    readonly export: string;
+}
+
+### ./catalog#Mount
+export type Mount<Props = unknown, Rows = unknown, El = unknown> = (el: El, input: MountInput<Props, Rows>) => Mounted<Props, Rows>;
+
+### ./catalog#MountAttributes
+export type MountAttributes = Readonly<Record<string, string | number>>;
+
+### ./catalog#MountCounter
+export interface MountCounter {
+    add(value: number, attributes?: MountAttributes): void;
+}
+
+### ./catalog#MountHistogram
+export interface MountHistogram {
+    record(value: number, attributes?: MountAttributes): void;
+}
+
+### ./catalog#MountInput
+export interface MountInput<Props = unknown, Rows = unknown> {
+    readonly props?: Props | null | undefined;
+    readonly rows?: Rows | null | undefined;
+    readonly emit: (event: string, payload?: unknown) => void;
+    readonly theme: "light" | "dark";
+    readonly logger?: MountLogger | undefined;
+    readonly telemetry?: MountTelemetry | undefined;
+}
+
+### ./catalog#MountLogger
+export interface MountLogger {
+    warn(message: string, attributes: Readonly<Record<string, string>>): void;
+}
+
+### ./catalog#MountMeter
+export interface MountMeter {
+    createCounter(name: string, options?: MountMetricOptions): MountCounter;
+    createHistogram(name: string, options?: MountMetricOptions): MountHistogram;
+}
+
+### ./catalog#MountMetricOptions
+export interface MountMetricOptions {
+    readonly unit?: string;
+    readonly description?: string;
+    readonly advice?: {
+        readonly explicitBucketBoundaries?: number[];
+    };
+}
+
+### ./catalog#MountSpan
+export interface MountSpan {
+    setAttributes(attributes: MountAttributes): unknown;
+    setStatus(status: {
+        readonly code: number;
+        readonly message?: string;
+    }): unknown;
+    recordException(exception: Error | string): unknown;
+    end(): void;
+}
+
+### ./catalog#MountTelemetry
+export interface MountTelemetry {
+    readonly tracer?: MountTracer | undefined;
+    readonly meter?: MountMeter | undefined;
+}
+
+### ./catalog#MountTracer
+export interface MountTracer {
+    startSpan(name: string, options?: {
+        readonly attributes?: MountAttributes;
+    }): MountSpan;
+}
+
+### ./catalog#Mounted
+export interface Mounted<Props = unknown, Rows = unknown> {
+    update(rows: Rows | null | undefined, props?: Props | null): void;
+    destroy(): void;
+}
+
+### ./catalog#OlderMajor
+export interface OlderMajor {
+    readonly major: number;
+    readonly module: ModuleAddress;
+    readonly props: JsonSchema;
+}
+
+### ./catalog#RankQuery
+export interface RankQuery {
+    readonly rows?: unknown;
+    readonly shapes?: readonly string[];
+    readonly words?: readonly string[];
+    readonly place?: string;
+}
+
+### ./catalog#Ranked
+export interface Ranked {
+    readonly id: string;
+    readonly score: number;
+    readonly reasons: readonly string[];
+}
+
+### ./catalog#ResolvedBlock
+export interface ResolvedBlock {
+    readonly record: ComponentRecord;
+    readonly major: number;
+    readonly via: "current" | "kept" | "migrated";
+    readonly module: ModuleAddress;
+    readonly schema: JsonSchema;
+    readonly props: unknown;
+}
+
+### ./catalog#SHAPE_SCORE
+export declare const SHAPE_SCORE: number;
+
+### ./catalog#SchemaField
+export interface SchemaField {
+    readonly at: string;
+    readonly name: string;
+    readonly required: boolean;
+    readonly says: string;
+}
+
+### ./catalog#TextFunction
+export type TextFunction<Props = unknown, Rows = unknown> = (props: Props | null | undefined, rows: Rows | null | undefined) => readonly string[];
+
+### ./catalog#VIEW_KINDS
+export declare const VIEW_KINDS: readonly ViewKind[];
+
+### ./catalog#ViewKind
+export type ViewKind = "chart" | "table" | "diagram" | "cards" | "sequence" | "figures" | "text" | "frame";
+
+### ./catalog#checkCatalog
+export declare function checkCatalog(catalog: unknown, shapes?: readonly Shape[]): Result<Catalog, readonly CatalogProblem[]>;
+
+### ./catalog#checkControl
+export declare function checkControl(record: unknown, rules?: Readonly<Record<string, string>>): Result<ControlRecord, readonly CatalogProblem[]>;
+
+### ./catalog#checkControls
+export declare function checkControls(controls: unknown, rules?: Readonly<Record<string, string>>): Result<readonly ControlRecord[], readonly CatalogProblem[]>;
+
+### ./catalog#checkRecord
+export declare function checkRecord(record: unknown, shapes?: readonly Shape[]): Result<ComponentRecord, readonly CatalogProblem[]>;
+
+### ./catalog#checkRecordTests
+export declare function checkRecordTests(record: ComponentRecord, shapes?: readonly Shape[]): CatalogProblem[];
+
+### ./catalog#costOfControls
+export declare function costOfControls(controls: readonly ControlRecord[], counts: Readonly<Record<string, number>>): ControlsCost;
+
+### ./catalog#describe
+export declare function describe(catalog: Catalog, id: string): ComponentDescription | undefined;
+
+### ./catalog#list
+export declare function list(catalog: Catalog, filter?: ListFilter): ComponentRecord[];
+
+### ./catalog#rank
+export declare function rank(catalog: Catalog, query?: RankQuery, shapes?: readonly Shape[]): Ranked[];
+
+### ./catalog#resolveMajor
+export declare function resolveMajor(catalog: Catalog, ref: string, props: unknown): Result<ResolvedBlock, readonly CatalogProblem[]>;
+
+### ./catalog#schemaFields
+export declare function schemaFields(schema: JsonSchema, at?: string): SchemaField[];
+
+### ./catalog#validate
+export declare function validate(catalog: Catalog, id: string, props: unknown, rows?: unknown, shapes?: readonly Shape[]): CatalogProblem[];
+
+### ./catalog#wordsOf
+export declare function wordsOf(record: ComponentRecord, load: (href: string) => Promise<unknown>, props: unknown, rows?: unknown): Promise<Result<readonly string[], readonly CatalogProblem[]>>;
+
+### ./chart#BarsChoice
+export interface BarsChoice {
+    readonly kind: "bars";
+    readonly shape: "categories";
+    readonly x: string;
+    readonly y: string;
+}
+
+### ./chart#CHART_FORMAT
+export declare const CHART_FORMAT = "chart/1";
+
+### ./chart#CHOICE_VIEWERS
+export declare const CHOICE_VIEWERS: ChoiceViewers;
+
+### ./chart#ChartCheckOptions
+export interface ChartCheckOptions {
+    readonly shapes?: readonly Shape[];
+    readonly catalog?: Catalog;
+}
+
+### ./chart#ChartChoice
+export type ChartChoice = BarsChoice | LineChoice;
+
+### ./chart#ChartDoc
+export interface ChartDoc {
+    readonly format: typeof CHART_FORMAT;
+    readonly title: string;
+    readonly bind: Binding;
+    readonly compute?: readonly FormulaColumn[];
+    readonly view: ChartView;
+    readonly limits?: readonly ChartLimit[];
+}
+
+### ./chart#ChartLimit
+export interface ChartLimit {
+    readonly value: number;
+    readonly label: string;
+}
+
+### ./chart#ChartView
+export interface ChartView {
+    readonly viewer: string;
+    readonly options?: Fields;
+}
+
+### ./chart#ChoiceOptions
+export interface ChoiceOptions {
+    readonly title?: string;
+    readonly viewers?: ChoiceViewers;
+}
+
+### ./chart#ChoiceViewers
+export type ChoiceViewers = Readonly<Record<ChartChoice["kind"], string>>;
+
+### ./chart#FormulaColumn
+export interface FormulaColumn {
+    readonly name: string;
+    readonly program: Fields;
+}
+
+### ./chart#LineChoice
+export interface LineChoice {
+    readonly kind: "line";
+    readonly shape: "time-series";
+    readonly x: string;
+    readonly y: string;
+    readonly series?: string;
+}
+
+### ./chart#chartOfChoice
+export declare function chartOfChoice(choice: unknown, source: Source, options?: ChoiceOptions): Result<ChartDoc, DecodeError>;
+
+### ./chart#checkChart
+export declare function checkChart(definition: unknown, options?: ChartCheckOptions): Result<ChartDoc, DecodeError>;
+
+### ./chart#checkChoice
+export declare function checkChoice(choice: unknown): Result<ChartChoice, DecodeError>;
+
+### ./chart#choiceOfChart
+export declare function choiceOfChart(doc: ChartDoc, options?: ChoiceOptions): Result<ChartChoice, DecodeError>;
+
+### ./chart#proposeCharts
+export declare function proposeCharts(source: Source, fields: SourceDescription, catalog: Catalog, shapes?: readonly Shape[]): ChartDoc[];
+
+### ./element#MOUNT_ERROR_EVENT
 export declare const MOUNT_ERROR_EVENT = "mount-error";
 
-### dist/element.d.ts#MountElement
+### ./element#MountElement
 export interface MountElement<Props = unknown, Rows = unknown> {
     props: Props | null | undefined;
     rows: Rows | null | undefined;
 }
 
-### dist/element.d.ts#MountElementOptions
+### ./element#MountElementOptions
 export interface MountElementOptions {
     readonly theme?: () => MountTheme;
     readonly logger?: MountLogger;
     readonly telemetry?: MountTelemetry;
 }
 
-### dist/element.d.ts#MountErrorDetail
+### ./element#MountErrorDetail
 export interface MountErrorDetail {
     readonly phase: MountPhase | "attribute";
     readonly error: unknown;
 }
 
-### dist/element.d.ts#MountPage
+### ./element#MountPage
 export interface MountPage<El extends PageElement, PageEvent> {
     readonly HTMLElement: new () => El & {
         dispatchEvent(event: PageEvent): boolean;
@@ -1043,19 +1228,77 @@ export interface MountPage<El extends PageElement, PageEvent> {
     };
 }
 
-### dist/element.d.ts#PageElement
+### ./element#MountPhase
+export type MountPhase = "mount" | "update" | "destroy";
+
+### ./element#MountTheme
+export type MountTheme = "light" | "dark";
+
+### ./element#PageElement
 export interface PageElement extends HostElement {
     readonly isConnected: boolean;
     getAttribute(name: string): string | null;
 }
 
-### dist/element.d.ts#defineMount
+### ./element#defineMount
 export declare function defineMount<Props, Rows, El extends PageElement, PageEvent>(page: MountPage<El, PageEvent>, tag: string, mount: Mount<Props, Rows, El>, options?: MountElementOptions): void;
 
-### dist/frame-document.d.ts#FRAME_API
+### ./frame#DOCUMENT_ADDRESS
+export declare const DOCUMENT_ADDRESS = "^(?:/(?!/)|https://[^/])[^\\s\\\\<>\"#]*$";
+
+### ./frame#DOCUMENT_HEIGHT_MAX
+export declare const DOCUMENT_HEIGHT_MAX = 20000;
+
+### ./frame#DOCUMENT_HEIGHT_MIN
+export declare const DOCUMENT_HEIGHT_MIN = 240;
+
+### ./frame#DOCUMENT_ID
+export declare const DOCUMENT_ID = "frame.document";
+
+### ./frame#DocumentFact
+export interface DocumentFact {
+    readonly name: string;
+    readonly value: string;
+}
+
+### ./frame#DocumentProps
+export interface DocumentProps {
+    readonly title: string;
+    readonly src?: string | undefined;
+    readonly hash?: string | undefined;
+    readonly facts?: readonly DocumentFact[] | undefined;
+    readonly about?: string | undefined;
+    readonly note?: string | undefined;
+    readonly link?: {
+        readonly href: string;
+        readonly label: string;
+    } | undefined;
+    readonly minHeight?: number | undefined;
+    readonly maxHeight?: number | undefined;
+}
+
+### ./frame#FRAME_API
 export declare const FRAME_API = "page";
 
-### dist/frame-document.d.ts#FRAME_MESSAGES
+### ./frame#FRAME_ASK
+export declare const FRAME_ASK = "splay.frame.ask.duration";
+
+### ./frame#FRAME_COMPONENTS
+export declare const FRAME_COMPONENTS: readonly ComponentRecord[];
+
+### ./frame#FRAME_FAULTS
+export declare const FRAME_FAULTS = "splay.frame.faults";
+
+### ./frame#FRAME_FULL_MAX
+export declare const FRAME_FULL_MAX = 100000;
+
+### ./frame#FRAME_HEIGHT_MAX
+export declare const FRAME_HEIGHT_MAX = 4000;
+
+### ./frame#FRAME_HEIGHT_MIN
+export declare const FRAME_HEIGHT_MIN = 60;
+
+### ./frame#FRAME_MESSAGES
 export declare const FRAME_MESSAGES: {
     readonly height: "splay-frame-height";
     readonly hash: "splay-frame-hash";
@@ -1068,7 +1311,13 @@ export declare const FRAME_MESSAGES: {
     readonly measure: "splay-frame-measure";
 };
 
-### dist/frame-document.d.ts#FrameDocumentOptions
+### ./frame#FRAME_SANDBOX
+export declare const FRAME_SANDBOX = "allow-scripts allow-forms allow-popups";
+
+### ./frame#FRAME_START
+export declare const FRAME_START = "splay.frame.start.duration";
+
+### ./frame#FrameDocumentOptions
 export interface FrameDocumentOptions {
     readonly api?: string | undefined;
     readonly styles?: readonly string[] | undefined;
@@ -1078,7 +1327,7 @@ export interface FrameDocumentOptions {
     readonly full?: boolean | undefined;
 }
 
-### dist/frame-document.d.ts#FrameMessage
+### ./frame#FrameMessage
 export type FrameMessage = {
     readonly type: "height";
     readonly height: number;
@@ -1098,102 +1347,20 @@ export type FrameMessage = {
     readonly message: string;
 };
 
-### dist/frame-document.d.ts#ProbeOptions
+### ./frame#ProbeOptions
 export interface ProbeOptions {
     readonly reset?: string | undefined;
     readonly more?: string | undefined;
 }
 
-### dist/frame-document.d.ts#frameDocument
-export declare function frameDocument(html: string, options?: FrameDocumentOptions): string;
-
-### dist/frame-document.d.ts#probeScript
-export declare function probeScript(): string;
-
-### dist/frame-document.d.ts#readFrameMessage
-export declare function readFrameMessage(data: unknown): FrameMessage | undefined;
-
-### dist/frame-document.d.ts#screenUnits
-export declare function screenUnits(html: string, screen: number): string;
-
-### dist/frame-document.d.ts#withProbe
-export declare function withProbe(page: string, { reset, more }?: ProbeOptions): string;
-
-### dist/frame-mount.d.ts#DOCUMENT_ADDRESS
-export declare const DOCUMENT_ADDRESS = "^(?:/(?!/)|https://[^/])[^\\s\\\\<>\"#]*$";
-
-### dist/frame-mount.d.ts#DOCUMENT_HEIGHT_MAX
-export declare const DOCUMENT_HEIGHT_MAX = 20000;
-
-### dist/frame-mount.d.ts#DOCUMENT_HEIGHT_MIN
-export declare const DOCUMENT_HEIGHT_MIN = 240;
-
-### dist/frame-mount.d.ts#DOCUMENT_ID
-export declare const DOCUMENT_ID = "frame.document";
-
-### dist/frame-mount.d.ts#DocumentFact
-export interface DocumentFact {
-    readonly name: string;
-    readonly value: string;
-}
-
-### dist/frame-mount.d.ts#DocumentProps
-export interface DocumentProps {
-    readonly title: string;
-    readonly src?: string | undefined;
-    readonly hash?: string | undefined;
-    readonly facts?: readonly DocumentFact[] | undefined;
-    readonly about?: string | undefined;
-    readonly note?: string | undefined;
-    readonly link?: {
-        readonly href: string;
-        readonly label: string;
-    } | undefined;
-    readonly minHeight?: number | undefined;
-    readonly maxHeight?: number | undefined;
-}
-
-### dist/frame-mount.d.ts#documentMount
-export declare const documentMount: Mount<DocumentProps, unknown, HTMLElement>;
-
-### dist/frame-mount.d.ts#documentProblem
-export declare function documentProblem(props: DocumentProps | null | undefined): string | undefined;
-
-### dist/frame-mount.d.ts#documentWords
-export declare const documentWords: (props: DocumentProps | null | undefined) => readonly string[];
-
-### dist/frame-records.d.ts#FRAME_COMPONENTS
-export declare const FRAME_COMPONENTS: readonly ComponentRecord[];
-
-### dist/frame-sandbox.d.ts#FRAME_ASK
-export declare const FRAME_ASK = "splay.frame.ask.duration";
-
-### dist/frame-sandbox.d.ts#FRAME_FAULTS
-export declare const FRAME_FAULTS = "splay.frame.faults";
-
-### dist/frame-sandbox.d.ts#FRAME_FULL_MAX
-export declare const FRAME_FULL_MAX = 100000;
-
-### dist/frame-sandbox.d.ts#FRAME_HEIGHT_MAX
-export declare const FRAME_HEIGHT_MAX = 4000;
-
-### dist/frame-sandbox.d.ts#FRAME_HEIGHT_MIN
-export declare const FRAME_HEIGHT_MIN = 60;
-
-### dist/frame-sandbox.d.ts#FRAME_SANDBOX
-export declare const FRAME_SANDBOX = "allow-scripts allow-forms allow-popups";
-
-### dist/frame-sandbox.d.ts#FRAME_START
-export declare const FRAME_START = "splay.frame.start.duration";
-
-### dist/frame-sandbox.d.ts#SandboxFrame
+### ./frame#SandboxFrame
 export interface SandboxFrame {
     readonly frame: HTMLIFrameElement;
     setData(data: unknown): void;
     close(): void;
 }
 
-### dist/frame-sandbox.d.ts#SandboxFrameOptions
+### ./frame#SandboxFrameOptions
 export interface SandboxFrameOptions extends FrameDocumentOptions {
     readonly title: string;
     readonly className?: string | undefined;
@@ -1205,26 +1372,61 @@ export interface SandboxFrameOptions extends FrameDocumentOptions {
     readonly telemetry?: MountTelemetry | undefined;
 }
 
-### dist/frame-sandbox.d.ts#sandboxFrame
+### ./frame#documentMount
+export declare const documentMount: Mount<DocumentProps, unknown, HTMLElement>;
+
+### ./frame#documentProblem
+export declare function documentProblem(props: DocumentProps | null | undefined): string | undefined;
+
+### ./frame#documentWords
+export declare const documentWords: (props: DocumentProps | null | undefined) => readonly string[];
+
+### ./frame#frameDocument
+export declare function frameDocument(html: string, options?: FrameDocumentOptions): string;
+
+### ./frame#probeScript
+export declare function probeScript(): string;
+
+### ./frame#readFrameMessage
+export declare function readFrameMessage(data: unknown): FrameMessage | undefined;
+
+### ./frame#sandboxFrame
 export declare function sandboxFrame(html: string, options: SandboxFrameOptions): SandboxFrame;
 
-### dist/infer.d.ts#inferType
-export declare function inferType(value: unknown): DataType;
+### ./frame#screenUnits
+export declare function screenUnits(html: string, screen: number): string;
 
-### dist/kit-choice.d.ts#CHOICE_STYLE
+### ./frame#withProbe
+export declare function withProbe(page: string, { reset, more }?: ProbeOptions): string;
+
+### ./kit#ATTR_KIT_ACT
+export declare const ATTR_KIT_ACT = "splay.kit.act";
+
+### ./kit#Attrs
+export type Attrs = Readonly<Record<string, unknown>> | null | undefined;
+
+### ./kit#CHOICE_STYLE
 export declare const CHOICE_STYLE: string;
 
-### dist/kit-choice.d.ts#ChoiceAct
+### ./kit#COMPONENT_ATTRIBUTE
+export declare const COMPONENT_ATTRIBUTE = "data-component";
+
+### ./kit#ChoiceAct
 export type ChoiceAct = "open" | "choose";
 
-### dist/kit-choice.d.ts#ChoiceBox
+### ./kit#ChoiceBox
 export interface ChoiceBox extends HTMLElement {
     value: string;
     disabled: boolean;
     setOptions(options: readonly ChoiceOption[], value?: string): void;
 }
 
-### dist/kit-choice.d.ts#ChoiceOption
+### ./kit#ChoiceChange
+export interface ChoiceChange {
+    readonly value: string;
+}
+
+### ./kit#ChoiceOption
 export interface ChoiceOption {
     readonly value: string;
     readonly label: string;
@@ -1233,7 +1435,7 @@ export interface ChoiceOption {
     readonly off?: boolean | undefined;
 }
 
-### dist/kit-choice.d.ts#ChoiceOptions
+### ./kit#ChoiceOptions
 export interface ChoiceOptions {
     readonly label: string;
     readonly options: readonly ChoiceOption[];
@@ -1245,84 +1447,19 @@ export interface ChoiceOptions {
     readonly onAct?: ((act: ChoiceAct) => void) | undefined;
 }
 
-### dist/kit-choice.d.ts#FIND_AT
-export declare const FIND_AT = 24;
-
-### dist/kit-choice.d.ts#FOLD_AT
-export declare const FOLD_AT = 6;
-
-### dist/kit-choice.d.ts#SUGGESTED
-export declare const SUGGESTED = 6;
-
-### dist/kit-choice.d.ts#addChoiceStyle
-export declare function addChoiceStyle(doc?: Document): void;
-
-### dist/kit-choice.d.ts#choiceIn
-export declare function choiceIn(host: HTMLElement, options: ChoiceOptions): ChoiceBox;
-
-### dist/kit-choice.d.ts#choiceNodes
-export declare function choiceNodes(options: ChoiceOptions): ChoiceBox;
-
-### dist/kit-choice.d.ts#suggestNodes
-export declare function suggestNodes(field: HTMLInputElement, options: {
+### ./kit#ChoiceProps
+export interface ChoiceProps {
     readonly label: string;
-    readonly values: readonly string[];
-    readonly list?: boolean | undefined;
-    readonly onAct?: ((act: ChoiceAct) => void) | undefined;
-}): HTMLElement;
+    readonly options: readonly ChoiceOption[];
+    readonly value?: string;
+    readonly fold?: boolean;
+    readonly disabled?: boolean;
+}
 
-### dist/kit-clock.d.ts#prefersCalm
-export declare const prefersCalm: () => boolean;
-
-### dist/kit-clock.d.ts#runInView
-export declare function runInView(el: Element, every: number, step: () => void): () => void;
-
-### dist/kit-dom.d.ts#Attrs
-export type Attrs = Readonly<Record<string, unknown>> | null | undefined;
-
-### dist/kit-dom.d.ts#COMPONENT_ATTRIBUTE
-export declare const COMPONENT_ATTRIBUTE = "data-component";
-
-### dist/kit-dom.d.ts#Kid
-export type Kid = Node | string | number | null | undefined | false | readonly Kid[];
-
-### dist/kit-dom.d.ts#SVG_NS
-export declare const SVG_NS = "http://www.w3.org/2000/svg";
-
-### dist/kit-dom.d.ts#SVG_TAGS
-export declare const SVG_TAGS: ReadonlySet<string>;
-
-### dist/kit-dom.d.ts#append
-export declare function append(node: ParentNode, kids: readonly Kid[]): void;
-
-### dist/kit-dom.d.ts#attrText
-export declare function attrText(name: string, value: unknown): string | null;
-
-### dist/kit-dom.d.ts#el
-export declare function el(tag: string, attrs?: Attrs, ...kids: Kid[]): Element;
-
-### dist/kit-dom.d.ts#h
-export declare function h(tag: string, attrs?: Attrs, ...kids: Kid[]): HTMLElement;
-
-### dist/kit-dom.d.ts#isDarkPage
-export declare function isDarkPage(): boolean;
-
-### dist/kit-dom.d.ts#mounted
-export declare function mounted<E extends Element | null>(id: string, root: E): E;
-
-### dist/kit-dom.d.ts#s
-export declare function s(tag: string, attrs?: Attrs, ...kids: Kid[]): SVGElement;
-
-### dist/kit-dom.d.ts#setAttrs
-export declare function setAttrs(node: Element, attrs: Attrs): void;
-
-### dist/kit-dom.d.ts#watchTheme
-export declare function watchTheme(page: Document, run: () => void): () => void;
-
-### dist/kit-drag.d.ts#DRAG_START_PX
+### ./kit#DRAG_START_PX
 export declare const DRAG_START_PX = 6;
 
-### dist/kit-drag.d.ts#DragOptions
+### ./kit#DragOptions
 export interface DragOptions {
     readonly label: string;
     readonly ghostClass?: string;
@@ -1334,73 +1471,40 @@ export interface DragOptions {
     end?(): void;
 }
 
-### dist/kit-drag.d.ts#DragPoint
+### ./kit#DragPoint
 export interface DragPoint {
     readonly x: number;
     readonly y: number;
 }
 
-### dist/kit-drag.d.ts#HOLD_MS
+### ./kit#FIND_AT
+export declare const FIND_AT = 24;
+
+### ./kit#FOLD_AT
+export declare const FOLD_AT = 6;
+
+### ./kit#HOLD_MS
 export declare const HOLD_MS = 350;
 
-### dist/kit-drag.d.ts#dragFrom
-export declare function dragFrom(root: HTMLElement, pick: (event: PointerEvent) => DragOptions | undefined): () => void;
-
-### dist/kit-drag.d.ts#startDrag
-export declare function startDrag(event: PointerEvent, options: DragOptions): void;
-
-### dist/kit-mounts.d.ts#ATTR_KIT_ACT
-export declare const ATTR_KIT_ACT = "splay.kit.act";
-
-### dist/kit-mounts.d.ts#ChoiceChange
-export interface ChoiceChange {
-    readonly value: string;
-}
-
-### dist/kit-mounts.d.ts#ChoiceProps
-export interface ChoiceProps {
-    readonly label: string;
-    readonly options: readonly ChoiceOption[];
-    readonly value?: string;
-    readonly fold?: boolean;
-    readonly disabled?: boolean;
-}
-
-### dist/kit-mounts.d.ts#KIT_ACTS
+### ./kit#KIT_ACTS
 export declare const KIT_ACTS = "splay.kit.acts";
 
-### dist/kit-mounts.d.ts#KitAct
-export type KitAct = "press" | ChoiceAct;
-
-### dist/kit-mounts.d.ts#ToggleChange
-export interface ToggleChange {
-    readonly on: boolean;
-}
-
-### dist/kit-mounts.d.ts#ToggleProps
-export interface ToggleProps {
-    readonly label: string;
-    readonly on?: boolean;
-    readonly disabled?: boolean;
-    readonly title?: string;
-}
-
-### dist/kit-mounts.d.ts#choiceMount
-export declare const choiceMount: Mount<ChoiceProps, unknown, HTMLElement>;
-
-### dist/kit-mounts.d.ts#toggleMount
-export declare const toggleMount: Mount<ToggleProps, unknown, HTMLElement>;
-
-### dist/kit-records.d.ts#KIT_COMPONENTS
+### ./kit#KIT_COMPONENTS
 export declare const KIT_COMPONENTS: readonly ComponentRecord[];
 
-### dist/kit-render.d.ts#RENDER_PREFIX
+### ./kit#Kid
+export type Kid = Node | string | number | null | undefined | false | readonly Kid[];
+
+### ./kit#KitAct
+export type KitAct = "press" | ChoiceAct;
+
+### ./kit#RENDER_PREFIX
 export declare const RENDER_PREFIX = "splay.component";
 
-### dist/kit-render.d.ts#RenderCause
+### ./kit#RenderCause
 export type RenderCause = "create" | "data" | "time" | "theme" | "stage" | "context";
 
-### dist/kit-render.d.ts#RenderFacts
+### ./kit#RenderFacts
 export interface RenderFacts {
     readonly state: RenderState;
     readonly marks: number;
@@ -1408,7 +1512,7 @@ export interface RenderFacts {
     readonly error?: unknown;
 }
 
-### dist/kit-render.d.ts#RenderNames
+### ./kit#RenderNames
 export interface RenderNames {
     readonly span: string;
     readonly renders: string;
@@ -1420,24 +1524,32 @@ export interface RenderNames {
     readonly faults: string;
 }
 
-### dist/kit-render.d.ts#RenderRecorderOptions
+### ./kit#RenderRecorderOptions
 export interface RenderRecorderOptions {
     readonly prefix?: string | undefined;
 }
 
-### dist/kit-render.d.ts#RenderState
+### ./kit#RenderState
 export type RenderState = "ready" | "empty" | "fault" | "loading" | "fallback";
 
-### dist/kit-render.d.ts#renderNames
-export declare const renderNames: (prefix?: string) => RenderNames;
+### ./kit#SUGGESTED
+export declare const SUGGESTED = 6;
 
-### dist/kit-render.d.ts#renderRecorder
-export declare function renderRecorder(id: string, telemetry: MountTelemetry | undefined, options?: RenderRecorderOptions): (cause: RenderCause, run: () => RenderFacts) => void;
+### ./kit#SVG_NS
+export declare const SVG_NS = "http://www.w3.org/2000/svg";
 
-### dist/kit-toggle.d.ts#TOGGLE_STYLE
+### ./kit#SVG_TAGS
+export declare const SVG_TAGS: ReadonlySet<string>;
+
+### ./kit#TOGGLE_STYLE
 export declare const TOGGLE_STYLE: string;
 
-### dist/kit-toggle.d.ts#ToggleOptions
+### ./kit#ToggleChange
+export interface ToggleChange {
+    readonly on: boolean;
+}
+
+### ./kit#ToggleOptions
 export interface ToggleOptions {
     readonly label: string;
     readonly on: boolean;
@@ -1448,148 +1560,114 @@ export interface ToggleOptions {
     readonly title?: string | undefined;
 }
 
-### dist/kit-toggle.d.ts#addToggleStyle
+### ./kit#ToggleProps
+export interface ToggleProps {
+    readonly label: string;
+    readonly on?: boolean;
+    readonly disabled?: boolean;
+    readonly title?: string;
+}
+
+### ./kit#addChoiceStyle
+export declare function addChoiceStyle(doc?: Document): void;
+
+### ./kit#addToggleStyle
 export declare function addToggleStyle(doc?: Document): void;
 
-### dist/kit-toggle.d.ts#setToggle
+### ./kit#append
+export declare function append(node: ParentNode, kids: readonly Kid[]): void;
+
+### ./kit#attrText
+export declare function attrText(name: string, value: unknown): string | null;
+
+### ./kit#choiceIn
+export declare function choiceIn(host: HTMLElement, options: ChoiceOptions): ChoiceBox;
+
+### ./kit#choiceMount
+export declare const choiceMount: Mount<ChoiceProps, unknown, HTMLElement>;
+
+### ./kit#choiceNodes
+export declare function choiceNodes(options: ChoiceOptions): ChoiceBox;
+
+### ./kit#dragFrom
+export declare function dragFrom(root: HTMLElement, pick: (event: PointerEvent) => DragOptions | undefined): () => void;
+
+### ./kit#el
+export declare function el(tag: string, attrs?: Attrs, ...kids: Kid[]): Element;
+
+### ./kit#h
+export declare function h(tag: string, attrs?: Attrs, ...kids: Kid[]): HTMLElement;
+
+### ./kit#isDarkPage
+export declare function isDarkPage(): boolean;
+
+### ./kit#mounted
+export declare function mounted<E extends Element | null>(id: string, root: E): E;
+
+### ./kit#prefersCalm
+export declare const prefersCalm: () => boolean;
+
+### ./kit#renderNames
+export declare const renderNames: (prefix?: string) => RenderNames;
+
+### ./kit#renderRecorder
+export declare function renderRecorder(id: string, telemetry: MountTelemetry | undefined, options?: RenderRecorderOptions): (cause: RenderCause, run: () => RenderFacts) => void;
+
+### ./kit#runInView
+export declare function runInView(el: Element, every: number, step: () => void): () => void;
+
+### ./kit#s
+export declare function s(tag: string, attrs?: Attrs, ...kids: Kid[]): SVGElement;
+
+### ./kit#setAttrs
+export declare function setAttrs(node: Element, attrs: Attrs): void;
+
+### ./kit#setToggle
 export declare function setToggle(row: Element, on: boolean, disabled?: boolean): void;
 
-### dist/kit-toggle.d.ts#toggle
+### ./kit#startDrag
+export declare function startDrag(event: PointerEvent, options: DragOptions): void;
+
+### ./kit#suggestNodes
+export declare function suggestNodes(field: HTMLInputElement, options: {
+    readonly label: string;
+    readonly values: readonly string[];
+    readonly list?: boolean | undefined;
+    readonly onAct?: ((act: ChoiceAct) => void) | undefined;
+}): HTMLElement;
+
+### ./kit#toggle
 export declare function toggle(options: ToggleOptions): HTMLElement;
 
-### dist/kit-toggle.d.ts#toggleOn
+### ./kit#toggleMount
+export declare const toggleMount: Mount<ToggleProps, unknown, HTMLElement>;
+
+### ./kit#toggleOn
 export declare function toggleOn(row: Element): boolean;
 
-### dist/layout.d.ts#LayoutItem
-export interface LayoutItem {
-    pos: Position;
-    size: Size;
-    index: number;
-}
+### ./kit#watchTheme
+export declare function watchTheme(page: Document, run: () => void): () => void;
 
-### dist/layout.d.ts#gridLayout
-export declare function gridLayout(container: Size, count: number, cols: number, rowHeight: number): LayoutItem[];
-
-### dist/layout.d.ts#listLayout
-export declare function listLayout(container: Size, count: number, itemHeight: number): LayoutItem[];
-
-### dist/layout.d.ts#splitLayout
-export declare function splitLayout(container: Size, ratio?: number): {
-    left: Size;
-    right: Size;
-};
-
-### dist/mount-host.d.ts#MountFailure
-export interface MountFailure {
-    readonly phase: MountPhase;
-    readonly error: unknown;
-}
-
-### dist/mount-host.d.ts#MountPhase
-export type MountPhase = "mount" | "update" | "destroy";
-
-### dist/mount-host.d.ts#MountTheme
-export type MountTheme = "light" | "dark";
-
-### dist/mount.d.ts#Mount
-export type Mount<Props = unknown, Rows = unknown, El = unknown> = (el: El, input: MountInput<Props, Rows>) => Mounted<Props, Rows>;
-
-### dist/mount.d.ts#MountAttributes
-export type MountAttributes = Readonly<Record<string, string | number>>;
-
-### dist/mount.d.ts#MountCounter
-export interface MountCounter {
-    add(value: number, attributes?: MountAttributes): void;
-}
-
-### dist/mount.d.ts#MountHistogram
-export interface MountHistogram {
-    record(value: number, attributes?: MountAttributes): void;
-}
-
-### dist/mount.d.ts#MountInput
-export interface MountInput<Props = unknown, Rows = unknown> {
-    readonly props?: Props | null | undefined;
-    readonly rows?: Rows | null | undefined;
-    readonly emit: (event: string, payload?: unknown) => void;
-    readonly theme: "light" | "dark";
-    readonly logger?: MountLogger | undefined;
-    readonly telemetry?: MountTelemetry | undefined;
-}
-
-### dist/mount.d.ts#MountLogger
-export interface MountLogger {
-    warn(message: string, attributes: Readonly<Record<string, string>>): void;
-}
-
-### dist/mount.d.ts#MountMeter
-export interface MountMeter {
-    createCounter(name: string, options?: MountMetricOptions): MountCounter;
-    createHistogram(name: string, options?: MountMetricOptions): MountHistogram;
-}
-
-### dist/mount.d.ts#MountMetricOptions
-export interface MountMetricOptions {
-    readonly unit?: string;
-    readonly description?: string;
-    readonly advice?: {
-        readonly explicitBucketBoundaries?: number[];
-    };
-}
-
-### dist/mount.d.ts#MountSpan
-export interface MountSpan {
-    setAttributes(attributes: MountAttributes): unknown;
-    setStatus(status: {
-        readonly code: number;
-        readonly message?: string;
-    }): unknown;
-    recordException(exception: Error | string): unknown;
-    end(): void;
-}
-
-### dist/mount.d.ts#MountTelemetry
-export interface MountTelemetry {
-    readonly tracer?: MountTracer | undefined;
-    readonly meter?: MountMeter | undefined;
-}
-
-### dist/mount.d.ts#MountTracer
-export interface MountTracer {
-    startSpan(name: string, options?: {
-        readonly attributes?: MountAttributes;
-    }): MountSpan;
-}
-
-### dist/mount.d.ts#Mounted
-export interface Mounted<Props = unknown, Rows = unknown> {
-    update(rows: Rows | null | undefined, props?: Props | null): void;
-    destroy(): void;
-}
-
-### dist/path.d.ts#arrayPath
-export declare function arrayPath(parent: string, index: number): string;
-
-### dist/path.d.ts#objectPath
-export declare function objectPath(parent: string, key: string): string;
-
-### dist/path.d.ts#pathDepth
-export declare function pathDepth(path: string): number;
-
-### dist/react.d.ts#MountComponentOptions
+### ./react#MountComponentOptions
 export interface MountComponentOptions {
     readonly name: string;
     readonly logger?: MountLogger;
     readonly telemetry?: MountTelemetry;
 }
 
-### dist/react.d.ts#MountView
+### ./react#MountFailure
+export interface MountFailure {
+    readonly phase: MountPhase;
+    readonly error: unknown;
+}
+
+### ./react#MountView
 export interface MountView<Props, Rows, Node> {
     (props: MountViewProps<Props, Rows>): Node;
     displayName: string;
 }
 
-### dist/react.d.ts#MountViewProps
+### ./react#MountViewProps
 export interface MountViewProps<Props = unknown, Rows = unknown> {
     readonly props?: Props | null | undefined;
     readonly rows?: Rows | null | undefined;
@@ -1599,76 +1677,31 @@ export interface MountViewProps<Props = unknown, Rows = unknown> {
     readonly className?: string | undefined;
 }
 
-### dist/react.d.ts#ReactParts
+### ./react#ReactParts
 export interface ReactParts<Node> {
     createElement(type: "div", props: Record<string, unknown>): Node;
     useRef<T>(initial: T): ReactRef<T>;
     useLayoutEffect(effect: () => void | (() => void), deps?: readonly unknown[]): void;
 }
 
-### dist/react.d.ts#ReactRef
+### ./react#ReactRef
 export interface ReactRef<T> {
     current: T;
 }
 
-### dist/react.d.ts#mountComponent
+### ./react#mountComponent
 export declare function mountComponent<Props, Rows, El extends HostElement, Node>(react: ReactParts<Node>, mount: Mount<Props, Rows, El>, options: MountComponentOptions): MountView<Props, Rows, Node>;
 
-### dist/registry.d.ts#Registry
-export interface Registry<Output> {
-    register: (type: DataType, factory: ViewerFactory<Output>) => void;
-    get: (type: DataType) => ViewerFactory<Output> | undefined;
-    has: (type: DataType) => boolean;
-}
-
-### dist/registry.d.ts#createRegistry
-export declare function createRegistry<Output>(): Registry<Output>;
-
-### dist/resolve.d.ts#DynamicValue
-export type DynamicValue<T = unknown> = T | ((ctx: ResolveContext) => T | Promise<T>);
-
-### dist/resolve.d.ts#ResolveContext
-export interface ResolveContext {
-    [key: string]: unknown;
-}
-
-### dist/resolve.d.ts#isDynamic
-export declare function isDynamic(value: unknown): value is (ctx: ResolveContext) => unknown;
-
-### dist/resolve.d.ts#resolve
-export declare function resolve<T>(value: DynamicValue<T>, context?: ResolveContext): Promise<T>;
-
-### dist/schema-fields.d.ts#SchemaField
-export interface SchemaField {
-    readonly at: string;
-    readonly name: string;
-    readonly required: boolean;
-    readonly says: string;
-}
-
-### dist/schema-fields.d.ts#schemaFields
-export declare function schemaFields(schema: JsonSchema, at?: string): SchemaField[];
-
-### dist/shape-tables.d.ts#ShapeTable
-export interface ShapeTable {
-    readonly caption: string;
-    readonly head: readonly string[];
-    readonly rows: readonly (readonly string[])[];
-}
-
-### dist/shape-tables.d.ts#shapeTables
-export declare function shapeTables(shape: Shape, data: ShapeData): ShapeTable[];
-
-### dist/shapes.d.ts#FieldKind
+### ./shapes#FieldKind
 export type FieldKind = "number" | "text" | "key" | "time" | "point" | "json";
 
-### dist/shapes.d.ts#FieldRole
+### ./shapes#FieldRole
 export type FieldRole = "measure" | "dimension" | "time" | "id" | "ref" | "position" | "label" | "content";
 
-### dist/shapes.d.ts#SHAPES
+### ./shapes#SHAPES
 export declare const SHAPES: readonly Shape[];
 
-### dist/shapes.d.ts#Shape
+### ./shapes#Shape
 export interface Shape {
     readonly id: string;
     readonly title: string;
@@ -1677,10 +1710,10 @@ export interface Shape {
     readonly schema?: JsonSchema;
 }
 
-### dist/shapes.d.ts#ShapeData
+### ./shapes#ShapeData
 export type ShapeData = Readonly<Record<string, readonly ShapeRow[]>>;
 
-### dist/shapes.d.ts#ShapeField
+### ./shapes#ShapeField
 export interface ShapeField {
     readonly name: string;
     readonly kind: FieldKind;
@@ -1695,7 +1728,7 @@ export interface ShapeField {
     readonly description: string;
 }
 
-### dist/shapes.d.ts#ShapePart
+### ./shapes#ShapePart
 export interface ShapePart {
     readonly name: string;
     readonly fields: readonly ShapeField[];
@@ -1705,40 +1738,71 @@ export interface ShapePart {
     readonly description: string;
 }
 
-### dist/shapes.d.ts#ShapeRow
+### ./shapes#ShapeRow
 export type ShapeRow = Fields;
 
-### dist/shapes.d.ts#ViewerDeclaration
+### ./shapes#ShapeTable
+export interface ShapeTable {
+    readonly caption: string;
+    readonly head: readonly string[];
+    readonly rows: readonly (readonly string[])[];
+}
+
+### ./shapes#ViewerDeclaration
 export interface ViewerDeclaration {
     readonly id: string;
     readonly title: string;
     readonly accepts: readonly string[];
 }
 
-### dist/shapes.d.ts#checkShape
+### ./shapes#checkShape
 export declare function checkShape(shape: Shape, data: unknown): Result<ShapeData, DecodeError>;
 
-### dist/shapes.d.ts#checkShapeDefinition
+### ./shapes#checkShapeDefinition
 export declare function checkShapeDefinition(shape: unknown): Result<Shape, DecodeError>;
 
-### dist/shapes.d.ts#shapeById
+### ./shapes#shapeById
 export declare function shapeById(id: string, shapes?: readonly Shape[]): Shape | undefined;
 
-### dist/shapes.d.ts#shapeErrorText
+### ./shapes#shapeErrorText
 export declare function shapeErrorText(error: DecodeError): string;
 
-### dist/shapes.d.ts#shapeType
+### ./shapes#shapeTables
+export declare function shapeTables(shape: Shape, data: ShapeData): ShapeTable[];
+
+### ./shapes#shapeType
 export declare function shapeType(id: string): DataType;
 
-### dist/shapes.d.ts#shaped
+### ./shapes#shaped
 export declare function shaped<T extends object>(id: string, data: T): T & {
     readonly [TYPE_SYMBOL]: string;
 };
 
-### dist/shapes.d.ts#viewersOf
+### ./shapes#viewersOf
 export declare function viewersOf<V extends ViewerDeclaration>(viewers: readonly V[], id: string): V[];
 
-### dist/sound-motion.d.ts#MotionFrame
+### ./sounds#ATTR_SOUND_EVENT
+export declare const ATTR_SOUND_EVENT = "splay.sound.event";
+
+### ./sounds#ATTR_SOUND_REASON
+export declare const ATTR_SOUND_REASON = "splay.sound.reason";
+
+### ./sounds#CLICKY
+export declare const CLICKY: SoundSet;
+
+### ./sounds#LONGEST_SOUND
+export declare const LONGEST_SOUND = 1;
+
+### ./sounds#LONGEST_WAIT
+export declare const LONGEST_WAIT = 0.16;
+
+### ./sounds#MOST_STEPS
+export declare const MOST_STEPS = 8;
+
+### ./sounds#MOST_VOICES
+export declare const MOST_VOICES = 32;
+
+### ./sounds#MotionFrame
 export interface MotionFrame {
     readonly pieces: Iterable<MotionPiece>;
     readonly width: number;
@@ -1746,7 +1810,7 @@ export interface MotionFrame {
     readonly out?: boolean;
 }
 
-### dist/sound-motion.d.ts#MotionOptions
+### ./sounds#MotionOptions
 export interface MotionOptions {
     readonly step?: number;
     readonly pieces?: number;
@@ -1754,7 +1818,7 @@ export interface MotionOptions {
     readonly read?: number;
 }
 
-### dist/sound-motion.d.ts#MotionPiece
+### ./sounds#MotionPiece
 export interface MotionPiece {
     readonly id: string;
     readonly x: number;
@@ -1766,28 +1830,22 @@ export interface MotionPiece {
     readonly shape?: string;
 }
 
-### dist/sound-motion.d.ts#MotionTracker
+### ./sounds#MotionTracker
 export interface MotionTracker {
     next(frame: MotionFrame): SoundHit[];
     reset(): void;
 }
 
-### dist/sound-motion.d.ts#motionSounds
-export declare function motionSounds(options?: MotionOptions): MotionTracker;
+### ./sounds#NoiseStep
+export interface NoiseStep {
+    readonly kind: "noise";
+    readonly at: number;
+    readonly frequency: number;
+    readonly level: number;
+    readonly seconds: number;
+}
 
-### dist/sound-player.d.ts#ATTR_SOUND_EVENT
-export declare const ATTR_SOUND_EVENT = "splay.sound.event";
-
-### dist/sound-player.d.ts#ATTR_SOUND_REASON
-export declare const ATTR_SOUND_REASON = "splay.sound.reason";
-
-### dist/sound-player.d.ts#LONGEST_WAIT
-export declare const LONGEST_WAIT = 0.16;
-
-### dist/sound-player.d.ts#MOST_VOICES
-export declare const MOST_VOICES = 32;
-
-### dist/sound-player.d.ts#PressTarget
+### ./sounds#PressTarget
 export interface PressTarget {
     addEventListener(type: string, listener: () => void, options?: {
         readonly capture?: boolean;
@@ -1798,19 +1856,32 @@ export interface PressTarget {
     }): void;
 }
 
-### dist/sound-player.d.ts#RIPPLE_SECONDS
+### ./sounds#RIPPLE_SECONDS
 export declare const RIPPLE_SECONDS = 0.021;
 
-### dist/sound-player.d.ts#SOUNDS_DROPPED
+### ./sounds#SOUNDS_DROPPED
 export declare const SOUNDS_DROPPED = "splay.sounds.dropped";
 
-### dist/sound-player.d.ts#SOUNDS_PLAYED
+### ./sounds#SOUNDS_PLAYED
 export declare const SOUNDS_PLAYED = "splay.sounds.played";
 
-### dist/sound-player.d.ts#SOUNDS_START
+### ./sounds#SOUNDS_START
 export declare const SOUNDS_START = "splay.sounds.start";
 
-### dist/sound-player.d.ts#SoundContext
+### ./sounds#SOUND_EVENTS
+export declare const SOUND_EVENTS: readonly ["touch", "let-go", "split", "join", "shape", "shift", "open", "connect", "zoom-in", "zoom-out", "send", "reply", "run-finished", "run-failed"];
+
+### ./sounds#SOUND_SETS
+export declare const SOUND_SETS: readonly SoundSet[];
+
+### ./sounds#Sound
+export interface Sound {
+    readonly source: readonly SoundStep[];
+    readonly reverse?: readonly SoundStep[];
+    readonly level: number;
+}
+
+### ./sounds#SoundContext
 export interface SoundContext {
     readonly currentTime: number;
     readonly sampleRate: number;
@@ -1845,24 +1916,27 @@ export interface SoundContext {
     close(): Promise<void>;
 }
 
-### dist/sound-player.d.ts#SoundHit
+### ./sounds#SoundEvent
+export type SoundEvent = (typeof SOUND_EVENTS)[number];
+
+### ./sounds#SoundHit
 export interface SoundHit extends SoundNote {
     readonly event: SoundEvent;
 }
 
-### dist/sound-player.d.ts#SoundNode
+### ./sounds#SoundNode
 export interface SoundNode {
     connect(to: SoundNode): unknown;
 }
 
-### dist/sound-player.d.ts#SoundNote
+### ./sounds#SoundNote
 export interface SoundNote {
     readonly pitch?: number;
     readonly pan?: number;
     readonly reverse?: boolean;
 }
 
-### dist/sound-player.d.ts#SoundOptions
+### ./sounds#SoundOptions
 export interface SoundOptions {
     readonly set?: SoundSet;
     readonly on?: boolean;
@@ -1873,23 +1947,34 @@ export interface SoundOptions {
     readonly logger?: MountLogger | undefined;
 }
 
-### dist/sound-player.d.ts#SoundOutcome
+### ./sounds#SoundOutcome
 export type SoundOutcome = "played" | "off" | "locked" | "late" | "voices";
 
-### dist/sound-player.d.ts#SoundParam
+### ./sounds#SoundParam
 export interface SoundParam {
     value: number;
     setValueAtTime(value: number, time: number): unknown;
     exponentialRampToValueAtTime(value: number, time: number): unknown;
 }
 
-### dist/sound-player.d.ts#SoundSource
+### ./sounds#SoundSet
+export interface SoundSet {
+    readonly id: string;
+    readonly name: string;
+    readonly license: string;
+    readonly sounds: Readonly<Record<SoundEvent, Sound>>;
+}
+
+### ./sounds#SoundSource
 export interface SoundSource extends SoundNode {
     start(time: number): void;
     stop(time: number): void;
 }
 
-### dist/sound-player.d.ts#Sounds
+### ./sounds#SoundStep
+export type SoundStep = NoiseStep | ToneStep;
+
+### ./sounds#Sounds
 export interface Sounds {
     readonly on: boolean;
     readonly volume: number;
@@ -1903,58 +1988,7 @@ export interface Sounds {
     close(): void;
 }
 
-### dist/sound-player.d.ts#createSounds
-export declare function createSounds(options?: SoundOptions): Sounds;
-
-### dist/sound-player.d.ts#startOnPress
-export declare function startOnPress(target: PressTarget, sounds: Pick<Sounds, "start">): () => void;
-
-### dist/sound-set.d.ts#CLICKY
-export declare const CLICKY: SoundSet;
-
-### dist/sound-set.d.ts#LONGEST_SOUND
-export declare const LONGEST_SOUND = 1;
-
-### dist/sound-set.d.ts#MOST_STEPS
-export declare const MOST_STEPS = 8;
-
-### dist/sound-set.d.ts#NoiseStep
-export interface NoiseStep {
-    readonly kind: "noise";
-    readonly at: number;
-    readonly frequency: number;
-    readonly level: number;
-    readonly seconds: number;
-}
-
-### dist/sound-set.d.ts#SOUND_EVENTS
-export declare const SOUND_EVENTS: readonly ["touch", "let-go", "split", "join", "shape", "shift", "open", "connect", "zoom-in", "zoom-out", "send", "reply", "run-finished", "run-failed"];
-
-### dist/sound-set.d.ts#SOUND_SETS
-export declare const SOUND_SETS: readonly SoundSet[];
-
-### dist/sound-set.d.ts#Sound
-export interface Sound {
-    readonly source: readonly SoundStep[];
-    readonly reverse?: readonly SoundStep[];
-    readonly level: number;
-}
-
-### dist/sound-set.d.ts#SoundEvent
-export type SoundEvent = (typeof SOUND_EVENTS)[number];
-
-### dist/sound-set.d.ts#SoundSet
-export interface SoundSet {
-    readonly id: string;
-    readonly name: string;
-    readonly license: string;
-    readonly sounds: Readonly<Record<SoundEvent, Sound>>;
-}
-
-### dist/sound-set.d.ts#SoundStep
-export type SoundStep = NoiseStep | ToneStep;
-
-### dist/sound-set.d.ts#ToneStep
+### ./sounds#ToneStep
 export interface ToneStep {
     readonly kind: "tone";
     readonly at: number;
@@ -1964,48 +1998,14 @@ export interface ToneStep {
     readonly seconds: number;
 }
 
-### dist/sound-set.d.ts#soundSetProblems
+### ./sounds#createSounds
+export declare function createSounds(options?: SoundOptions): Sounds;
+
+### ./sounds#motionSounds
+export declare function motionSounds(options?: MotionOptions): MotionTracker;
+
+### ./sounds#soundSetProblems
 export declare function soundSetProblems(set: SoundSet): string[];
 
-### dist/types.d.ts#ComponentFactory
-export type ComponentFactory<T = unknown> = (ctx: RenderContext<T>) => ComponentOutput;
-
-### dist/types.d.ts#ComponentOutput
-export interface ComponentOutput {
-    type: string;
-    props: Record<string, unknown>;
-    children?: ComponentOutput[];
-    key?: string | number;
-}
-
-### dist/types.d.ts#DataType
-export type DataType = "null" | "undefined" | "string" | "number" | "boolean" | "date" | "array" | "object" | "function" | string;
-
-### dist/types.d.ts#Position
-export interface Position {
-    x: number;
-    y: number;
-}
-
-### dist/types.d.ts#RenderContext
-export interface RenderContext<T = unknown> {
-    data: T;
-    size: Size;
-    path: string;
-    depth: number;
-    render: (data: unknown, size: Size, path: string) => unknown;
-}
-
-### dist/types.d.ts#Size
-export interface Size {
-    width: number;
-    height: number;
-}
-
-### dist/types.d.ts#TYPE_SYMBOL
-export declare const TYPE_SYMBOL: unique symbol;
-
-### dist/types.d.ts#ViewerFactory
-export interface ViewerFactory<Output = unknown> {
-    (ctx: RenderContext): Output;
-}
+### ./sounds#startOnPress
+export declare function startOnPress(target: PressTarget, sounds: Pick<Sounds, "start">): () => void;
