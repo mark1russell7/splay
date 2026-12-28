@@ -15,7 +15,7 @@ export interface DragPoint {
 
 /** The list that scrolls while a drag is near one of its ends. */
 export interface DragScroll {
-  /** An element of the list. Its nearest scroll box scrolls, and with none the page scrolls. */
+  /** The list or an element in it. The nearest scroll box scrolls, from this element up. With none, the page scrolls. */
   readonly of: Element;
   /** This function gives the upper edge of a box that covers the end of the list, in CSS pixels of the viewport. With undefined, no box covers it. */
   cover?(): number | undefined;
@@ -79,7 +79,7 @@ const scrolls = (el: Element, win: Window): boolean => el.scrollHeight > el.clie
  */
 function edgeScroll({ of, cover }: DragScroll, win: Window, from: DragPoint, now: () => DragPoint, scrolled: () => void): () => void {
   const page = of.ownerDocument;
-  let box = of.parentElement;
+  let box: Element | null = of;
   while (box !== null && box !== page.body && !scrolls(box, win)) box = box.parentElement;
   if (box === page.body) box = null;
   const target = box ?? page.scrollingElement;

@@ -36,8 +36,10 @@ const M = FRAME_MESSAGES;
 /** The name of the API in a frame, when the page gives none. */
 export const FRAME_API = "page";
 
-/** The most faults that one frame tells its page. */
+/** The most errors of its scripts that one frame tells its page. The loads that its policy refused have a limit of the same size. */
 const FAULTS_MAX = 20;
+/** The name of the fault for a load that the policy of a frame refused. */
+export const FRAME_REFUSED = "SecurityPolicyViolation";
 
 /** The steps of growth in a row that show a page that follows the height of its own frame. */
 const FOLLOW_STEPS = 8;
@@ -138,16 +140,16 @@ function frameScript({ api = FRAME_API, modules = {}, full = false }: FrameDocum
   const ready = `post({ type: "${M.ready}" })`;
   return `(() => {
   const post = (m) => parent.postMessage(m, "*");
-  let faults = 0;
-  const fault = (error, words) => {
+  const left = { script: ${FAULTS_MAX}, load: ${FAULTS_MAX} };
+  const fault = (error, words, kind = "script") => {
     const text = String((error && error.message) || words || error);
-    if (faults >= ${FAULTS_MAX} || text.startsWith("ResizeObserver loop")) return;
-    faults += 1;
+    if (left[kind] === 0 || text.startsWith("ResizeObserver loop")) return;
+    left[kind] -= 1;
     post({ type: "${M.fault}", name: String((error && error.name) || "Error").slice(0, 80), message: text.slice(0, 500) });
   };
   addEventListener("error", (e) => fault(e.error, e.message));
   addEventListener("unhandledrejection", (e) => fault(e.reason));
-  addEventListener("securitypolicyviolation", (e) => fault({ name: "SecurityPolicyViolation", message: "The rules of the frame refused a load: " + e.effectiveDirective + "." }));
+  addEventListener("securitypolicyviolation", (e) => fault({ name: "${FRAME_REFUSED}", message: "The rules of the frame refused a load: " + e.effectiveDirective + "." }, "", "load"));
   let told = -1;${full ? FULL_MEASURE : CONTENT_MEASURE}
   const size = (again) => {
     const height = measure();

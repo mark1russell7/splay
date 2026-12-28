@@ -97,7 +97,8 @@ export function frameRuleProblems(rules: FrameRules): readonly FrameRuleProblem[
     const name = Object.hasOwn(content, directive) ? directive : "default-src";
     const sources = Object.hasOwn(content, name) ? content[name] : undefined;
     if (!Array.isArray(sources)) continue;
-    if (!sources.includes(INLINE) || sources.some((source) => NO_INLINE.test(String(source)))) bad(["content", name], `expected ${INLINE} for ${directive}, with no nonce and no hash, because the frame has its own script and style`);
+    // A browser reads a keyword of a policy in each case.
+    if (!sources.some((source) => String(source).toLowerCase() === INLINE) || sources.some((source) => NO_INLINE.test(String(source)))) bad(["content", name], `expected ${INLINE} for ${directive}, with no nonce and no hash, because the frame has its own script and style`);
   }
   return out;
 }

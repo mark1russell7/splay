@@ -82,6 +82,8 @@ describe("the unknown fields of a value", () => {
     const inner = { type: "object", properties: { size: { type: "number" } } };
     const open = { type: "object", properties: { labels: { type: "object", properties: { default: inner }, additionalProperties: { type: "string" } } } };
     expect(unknownFields({ labels: { default: { size: 1, sise: 2 }, fr: "y" } }, open)).toEqual(["labels, default: sise"]);
+    const patterns = { type: "object", properties: { unit: { type: "string" } }, patternProperties: { "^x-": {} }, additionalProperties: false };
+    expect(unknownFields({ "x-note": 1 }, patterns)).toEqual([]);
   });
 
   it("does not take a name of the prototype for a known field", () => {

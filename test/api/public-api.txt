@@ -363,6 +363,7 @@ FRAME_FULL_MAX: dist/frame-sandbox.d.ts#FRAME_FULL_MAX
 FRAME_HEIGHT_MAX: dist/frame-sandbox.d.ts#FRAME_HEIGHT_MAX
 FRAME_HEIGHT_MIN: dist/frame-sandbox.d.ts#FRAME_HEIGHT_MIN
 FRAME_MESSAGES: dist/frame-document.d.ts#FRAME_MESSAGES
+FRAME_REFUSED: dist/frame-document.d.ts#FRAME_REFUSED
 FRAME_RIGHTS: dist/frame-rules.d.ts#FRAME_RIGHTS
 FRAME_RULES: dist/frame-rules.d.ts#FRAME_RULES
 FRAME_SANDBOX: dist/frame-sandbox.d.ts#FRAME_SANDBOX
@@ -1149,6 +1150,9 @@ export declare const FRAME_MESSAGES: {
     readonly answer: "splay-frame-answer";
     readonly measure: "splay-frame-measure";
 };
+
+### dist/frame-document.d.ts#FRAME_REFUSED
+export declare const FRAME_REFUSED = "SecurityPolicyViolation";
 
 ### dist/frame-document.d.ts#FrameDocumentOptions
 export interface FrameDocumentOptions {

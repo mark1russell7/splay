@@ -126,17 +126,18 @@ export function schemaFields(schema: JsonSchema, at: string = ""): SchemaField[]
  * for the second row. A gate writes these words next to a value that a person typed, so a mistyped field does not pass.
  *
  * It reads the same keywords as `schemaFields`. An object that takes more fields (`additionalProperties` with `true` or a schema) and an
- * object with no `properties` give no word. An object with `properties` only gives a word, also when a JSON Schema allows the field.
+ * object with no `properties` or with `patternProperties` give no word. An object with `properties` only gives a word, also when a
+ * JSON Schema allows the field. A field that only `anyOf` or `$ref` names also gives a word. `validate` is the check of a full schema.
  */
 export function unknownFields(value: unknown, schema: JsonSchema): string[] {
   const out: string[] = [];
   const walk = (here: unknown, at: unknown, where: string): void => {
-    const { properties: named, additionalProperties: more = false } = fieldsIn(at);
+    const { properties: named, patternProperties: patterns, additionalProperties: more = false } = fieldsIn(at);
     if (named === undefined) return;
     const properties = fieldsIn(named);
     for (const [key, child] of Object.entries(fieldsIn(here))) {
       if (!Object.hasOwn(properties, key)) {
-        if (more === false) out.push(where === "" ? key : `${where}: ${key}`);
+        if (more === false && patterns === undefined) out.push(where === "" ? key : `${where}: ${key}`);
         continue;
       }
       const place = where === "" ? key : `${where}, ${key}`;

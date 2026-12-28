@@ -985,12 +985,13 @@ frameRuleProblems(rules); // [], or the pointer and the words of each bad rule
 
 - `rights` is a list from `FRAME_RIGHTS`. The list has no right to the origin of the page or to its window, so no rule can open the page to a frame.
 - `content` becomes a Content Security Policy in the head of the frame. With no `content`, the frame has only the policy of its page.
+- The rules are for HTML that the page has. The component `frame.document` loads an address, and the server of that address sends its policy.
 - A bad rule makes no frame. `sandboxFrame` and `frameDocument` throw a `RangeError` with the pointer of the rule.
 - A frame can always go to a different address, and that address can carry data. So do not give a secret to HTML that the page does not trust.
 
 **The requests:** a request of a frame is not trusted. `answer` gets a name and a payload that the HTML chose, so check the two. The words of an error of `answer` go into the frame.
 
-**The telemetry:** the histogram `splay.frame.start.duration` has the time to the first message. The histogram `splay.frame.ask.duration` and the span `splay.frame ask` have each request, with `error.type` for a failure. The counter `splay.frame.faults` counts the errors that no code of the frame caught, and the loads that its policy refused. No signal has the name or the payload of a request.
+**The telemetry:** the histogram `splay.frame.start.duration` has the time to the first message. The histogram `splay.frame.ask.duration` and the span `splay.frame ask` have each request, with `error.type` for a failure. The counter `splay.frame.faults` counts the faults. Its attribute `splay.frame.fault` is `script` for an error that no code of the frame caught, and `load` for a load that its policy refused. No signal has the name or the payload of a request.
 
 The entry has no dependency. Its types need the DOM types of TypeScript. `frameDocument`, `screenUnits` and `withProbe` have no DOM, so a server uses them in Node.js.
 

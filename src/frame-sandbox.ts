@@ -7,7 +7,7 @@
  * - The page has one listener for all its frames. The listener ends with the last frame.
  */
 
-import { frameDocument, FRAME_MESSAGES, readFrameMessage, screenUnits, type FrameDocumentOptions } from "./frame-document.js";
+import { frameDocument, FRAME_MESSAGES, FRAME_REFUSED, readFrameMessage, screenUnits, type FrameDocumentOptions } from "./frame-document.js";
 import { frameSandbox } from "./frame-rules.js";
 import { watchTheme } from "./kit-dom.js";
 import { errorTypeOf, errorWordsOf, quietly, STATUS_ERROR } from "./kit-quiet.js";
@@ -27,7 +27,10 @@ export const FRAME_FULL_MAX = 100_000;
 export const FRAME_START = "splay.frame.start.duration";
 /** The histogram of the time of each answer, in seconds. Its count gives the rate, and `error.type` gives the errors. */
 export const FRAME_ASK = "splay.frame.ask.duration";
-/** The counter of the errors that no code of a frame caught. */
+/**
+ * The counter of the faults of a frame. The attribute `splay.frame.fault` is `script` for an error that no code of the frame caught,
+ * and `load` for a load that the policy of the frame refused.
+ */
 export const FRAME_FAULTS = "splay.frame.faults";
 
 /** The options of a frame. */
@@ -156,10 +159,12 @@ function onMessage(event: MessageEvent): void {
     case "ask":
       void answerAsk(frame, state, message.n, message.name, message.payload);
       return;
-    case "fault":
-      quietly(() => telemetry?.meter?.createCounter(FRAME_FAULTS, { unit: "{fault}", description: "The errors that no code of a frame caught." }).add(1));
-      logger?.warn(`A script of a frame failed: ${message.message}`, { "error.type": message.name });
+    case "fault": {
+      const load = message.name === FRAME_REFUSED;
+      quietly(() => telemetry?.meter?.createCounter(FRAME_FAULTS, { unit: "{fault}", description: "The errors that no code of a frame caught, and the loads that its policy refused." }).add(1, { "splay.frame.fault": load ? "load" : "script" }));
+      logger?.warn(load ? message.message : `A script of a frame failed: ${message.message}`, { "error.type": message.name });
       return;
+    }
     default:
   }
 }

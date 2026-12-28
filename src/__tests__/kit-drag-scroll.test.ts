@@ -50,18 +50,20 @@ describe("a drag near the end of a list", () => {
   let overflow: string, cover: number | undefined, clock: number;
   let log: [DragPoint, boolean][];
   let ends: string[];
+  let of: Box;
 
   beforeEach(() => {
     [page, body, list, row] = [new Box(), new Box(), new Box(), new Box()];
     [frames, overflow, cover, clock, log, ends] = [new Map(), "visible", undefined, 0, [], []];
     list.parentElement = body;
     row.parentElement = list;
+    of = row;
     let next = 0;
     win = Object.assign(new EventTarget(), {
       innerHeight: HIGH, setTimeout, clearTimeout,
       requestAnimationFrame: (run: (time: number) => void) => { frames.set((next += 1), run); return next; },
       cancelAnimationFrame: (id: number) => void frames.delete(id),
-      getComputedStyle: () => ({ overflowY: overflow }),
+      getComputedStyle: (el: unknown) => ({ overflowY: el === row ? "visible" : overflow }),
     });
     const source = Object.assign(new EventTarget(), {
       ownerDocument: { defaultView: win, createElement: () => ({ style: {}, remove: () => undefined }), body: Object.assign(body, { append: () => undefined }), scrollingElement: page },
@@ -69,7 +71,7 @@ describe("a drag near the end of a list", () => {
     Object.assign(row, { ownerDocument: source.ownerDocument });
     source.addEventListener("pointerdown", (event) => startDrag(event as PointerEvent, {
       label: "A row",
-      scroll: { of: row as unknown as Element, cover: () => cover },
+      scroll: { of: of as unknown as Element, cover: () => cover },
       move: (point, copy) => void log.push([point, copy]),
       drop: () => void ends.push("drop"),
       end: () => void ends.push("end"),
@@ -107,6 +109,15 @@ describe("a drag near the end of a list", () => {
 
   it("scrolls the nearest box that scrolls, at the ends of that box", () => {
     overflow = "auto";
+    press(300);
+    send("pointermove", 499);
+    draw(20);
+    expect([list.scrollTop > 0, page.scrollTop, body.scrollTop]).toEqual([true, 0, 0]);
+  });
+
+  it("scrolls the list when the page names the list itself", () => {
+    overflow = "auto";
+    of = Object.assign(list, { ownerDocument: (row as unknown as Element).ownerDocument });
     press(300);
     send("pointermove", 499);
     draw(20);

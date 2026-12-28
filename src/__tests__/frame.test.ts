@@ -148,8 +148,12 @@ describe("a sandboxed frame", () => {
     say(last(), { type: M.ready });
     say(last(), { type: M.ready });
     say(last(), { type: M.fault, name: "TypeError", message: "x is not a function" });
-    expect(points.map(({ name }) => name)).toEqual([FRAME_START, FRAME_FAULTS]);
-    expect(warn).toHaveBeenCalledWith("A script of a frame failed: x is not a function", { "error.type": "TypeError" });
+    say(last(), { type: M.fault, name: "SecurityPolicyViolation", message: "The rules of the frame refused a load: img-src." });
+    expect(points.map(({ name, attributes }) => [name, attributes?.["splay.frame.fault"]])).toEqual([[FRAME_START, undefined], [FRAME_FAULTS, "script"], [FRAME_FAULTS, "load"]]);
+    expect(warn.mock.calls).toEqual([
+      ["A script of a frame failed: x is not a function", { "error.type": "TypeError" }],
+      ["The rules of the frame refused a load: img-src.", { "error.type": "SecurityPolicyViolation" }],
+    ]);
   });
 
   it("keeps its last data when the new data cannot be sent", () => {

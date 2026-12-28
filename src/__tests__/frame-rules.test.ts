@@ -72,6 +72,8 @@ describe("the rules of a frame", () => {
     expect(pointers({ rights, content: { "default-src": ["'none'"] } })).toEqual(["/content/default-src", "/content/default-src"]);
     expect(pointers({ rights, content: { "script-src": ["'self'"] } })).toEqual(["/content/script-src"]);
     expect(pointers({ rights, content: { "script-src": ["'unsafe-inline'", "'nonce-abc'"] } })).toEqual(["/content/script-src"]);
+    // A keyword of a policy has no case.
+    expect(pointers({ rights, content: { "default-src": ["'UNSAFE-INLINE'"] } })).toEqual([]);
     // A frame with no scripts can refuse each script.
     expect(pointers({ rights: [], content: { "script-src": ["'none'"], "style-src": ["'unsafe-inline'"] } })).toEqual([]);
   });
