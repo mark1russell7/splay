@@ -10,11 +10,18 @@
 
 import { err, ok, type Result } from "@mark1russell7/optional";
 import { fieldOf, isPlainObject, isRecord, isUnsafeKey, kindOf, parsePointer, pathText, readPointer, type DecodeError, type Fields, type Path } from "@mark1russell7/optional/read";
-import { isName, readArg, refuseOthers, type Arg, type ArgValues } from "./fields.js";
+import { isName, readArg, refuseOthers } from "./fields.js";
 import { SAFE_FIELD_NAME, UNSAFE_NAMES_TEXT, unsafeNameOf } from "./names.js";
 import { SHAPES, checkShape, shapeById, type FieldKind, type FieldRole, type Shape, type ShapeData, type ShapeField, type ShapePart } from "./shapes.js";
 
-export type { Arg, ArgReference, ArgValues } from "./fields.js";
+/** A reference of an argument: the name of a field of the page state, or of the payload of an event. */
+export type ArgReference = { readonly $state: string } | { readonly $event: string };
+
+/**
+ * An argument of a source: a JSON literal, a reference, or a list or a record of arguments. An argument holds no
+ * expression. A record with a key that starts with `$` is a reference, and it has only that key.
+ */
+export type Arg = string | number | boolean | null | ArgReference | readonly Arg[] | { readonly [key: string]: Arg };
 
 /** A source of rows, as data. The host has one adapter for each kind of source. */
 export interface Source {
@@ -123,6 +130,14 @@ export interface Bound {
   readonly data: ShapeData;
   /** The cuts, in the order of the steps. A viewer shows a mark for a cut, because the data is not complete. */
   readonly cuts: readonly StepCut[];
+}
+
+/** The values that a reference of an argument reads. */
+export interface ArgValues {
+  /** The page state. An argument `{ $state: name }` reads the field `name` of it. */
+  readonly state?: Fields;
+  /** The payload of the event that started the read. An argument `{ $event: name }` reads the field `name` of it. */
+  readonly event?: Fields;
 }
 
 /** The options of a bind. */

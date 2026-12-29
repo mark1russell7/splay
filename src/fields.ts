@@ -53,22 +53,8 @@ export function firstNonJson(value: unknown, at: Path, stack: Set<object> = new 
   }
 }
 
-/** A reference of an argument: the name of a field of the page state, or of the payload of an event. */
-export type ArgReference = { readonly $state: string } | { readonly $event: string };
-
-/**
- * An argument of a source: a JSON literal, a reference, or a list or a record of arguments. An argument holds no
- * expression. A record with a key that starts with `$` is a reference, and it has only that key.
- */
-export type Arg = string | number | boolean | null | ArgReference | readonly Arg[] | { readonly [key: string]: Arg };
-
-/** The values that a reference of an argument reads. */
-export interface ArgValues {
-  /** The page state. An argument `{ $state: name }` reads the field `name` of it. */
-  readonly state?: Fields;
-  /** The payload of the event that started the read. An argument `{ $event: name }` reads the field `name` of it. */
-  readonly event?: Fields;
-}
+/** The values that the references read: the page state, and the payload of the event. */
+type RefValues = Readonly<Partial<Record<"state" | "event", Fields>>>;
 
 /** The key of a reference: `$state` reads the page state, and `$event` reads the payload of an event. */
 export type ArgMark = "$state" | "$event";
@@ -81,7 +67,7 @@ const fail = (path: Path, expected: string, value: unknown): Result<never, Decod
  * This function reads one argument. With no `values`, it only checks the form and gives the argument. With `values`,
  * it gives the argument with the value of each reference. `marks` is the references that an argument can have.
  */
-export function readArg(value: unknown, at: Path, values: ArgValues | undefined, marks: readonly ArgMark[] = ARG_MARKS): Result<unknown, DecodeError> {
+export function readArg(value: unknown, at: Path, values: RefValues | undefined, marks: readonly ArgMark[] = ARG_MARKS): Result<unknown, DecodeError> {
   if (value === null || typeof value === "string" || typeof value === "boolean") return ok(value);
   if (typeof value === "number") return Number.isFinite(value) ? ok(value) : fail(at, "finite number", value);
   if (Array.isArray(value)) {

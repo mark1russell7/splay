@@ -57,9 +57,9 @@ viewersOf: ./shapes#viewersOf
 
 ## ./bind (dist/bind.d.ts): names
 
-type Arg: ./bind#Arg
-type ArgReference: ./bind#ArgReference
-type ArgValues: ./bind#ArgValues
+Arg: ./bind#Arg
+ArgReference: ./bind#ArgReference
+ArgValues: ./bind#ArgValues
 BindError: ./bind#BindError
 BindOptions: ./bind#BindOptions
 BindStage: ./bind#BindStage
