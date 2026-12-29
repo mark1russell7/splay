@@ -1,5 +1,5 @@
 // Tests of the records of the usual viewers of a chart document, and of the links that a part can draw.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { checkCatalog, checkRecordTests, rank, type ModuleAddress } from "../catalog.js";
 import { CHOICE_VIEWERS, proposeCharts } from "../chart.js";
@@ -18,8 +18,8 @@ describe("the viewers of a chart document", () => {
     for (const record of all) expect(checkRecordTests(record), record.id).toEqual([]);
   });
 
-  it("have a record only for a module of the host, in the same order", () => {
-    fc.assert(
+  it("have a record only for a module of the host, in the same order", async () => {
+    await fc.assert(
       fc.property(fc.shuffledSubarray([...CHART_VIEWER_IDS]), (ids) => {
         const some = chartViewers(Object.fromEntries(ids.map((id) => [id, draws(id)])));
         expect(some.map(({ id }) => id)).toEqual(CHART_VIEWER_IDS.filter((id) => ids.includes(id)));
@@ -57,9 +57,9 @@ describe("the links of a part", () => {
     for (const good of ["/a/b/", "HTTPS://example.com/x"]) expect([safeHref(good), dataHref(good)]).toEqual([good, good]);
   });
 
-  it("go to a path of the page or to http, as a browser reads them (property)", () => {
+  it("go to a path of the page or to http, as a browser reads them (property)", async () => {
     const start = fc.constantFrom("", "/", "//", "#", "http://", "https://", "javascript:", "data:", " ", "\t", "/\\", "https:/", "\u0001");
-    fc.assert(
+    await fc.assert(
       fc.property(start, fc.string({ unit: "binary-ascii", maxLength: 12 }), (first, rest) => {
         const href = safeHref(first + rest);
         if (href === undefined || !URL.canParse(href, "https://site.example/page")) return;

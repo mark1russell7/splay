@@ -1,5 +1,5 @@
 // Tests of the drag with one pointer. The page and its window are event targets of Node.js.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DRAG_START_PX, dragFrom, HOLD_MS, startDrag, type DragOptions } from "../kit-drag.js";
 
@@ -113,12 +113,12 @@ describe("the drag with one pointer", () => {
     expect(drag("pointercancel")).toEqual(["start", "move 12,3", "move 30,4", "end"]);
   });
 
-  it("ends each start one time, with one drop at most and nothing left, for each order of the events (property)", () => {
+  it("ends each start one time, with one drop at most and nothing left, for each order of the events (property)", async () => {
     const event = fc.record({
       name: fc.constantFrom("pointermove", "pointermove", "pointerup", "pointercancel", "pointerdown", "keydown", "wait"),
       x: fc.integer({ min: 0, max: 40 }), id: fc.constantFrom(1, 1, 1, 2),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.constantFrom("mouse", "touch", "pen"), fc.boolean(), fc.array(event, { maxLength: 12 }), (type, hold, events) => {
         const add = vi.spyOn(win, "addEventListener"), remove = vi.spyOn(win, "removeEventListener");
         const log = press(hold ? { hold: HOLD_MS } : {}, { type });
