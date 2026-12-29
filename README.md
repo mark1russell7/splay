@@ -59,6 +59,7 @@ Splay is a framework-agnostic rendering engine that uses **type-driven dispatch*
 - **Bindings**: The entry `/bind` maps a source of rows to a shape with data, checks the rows, and follows a live source
 - **Query steps**: The entry `/bind-query` filters, sorts and groups the rows of a binding with a query as data
 - **Live sources**: The entry `/bind-live` binds a part to the rows of a table with a small config, and the part follows each change
+- **Live parts**: The entry `/live` gives a component each new answer of an operation, with a small config as data and one function of the host
 - **Chart documents**: The entry `/chart` holds a chart as data: a title, a binding, formula columns, a viewer and limit lines
 - **Chart viewers**: The entry `/chart-viewers` has the component records of five chart viewers
 - **Safe links**: The entry `/links` refuses a link address that runs a script
@@ -626,6 +627,49 @@ if (tasks.tag === "ok") bindLive(tasks.value, adapters, { state: { site: null } 
 - **The host:** `liveAdapter` takes one function, `LiveOpen`. It follows a query and gives all its rows after each change. This entry opens no connection. `transports` of the query is the order in which the host tries them.
 - **The page API:** `pageApiOpen` makes this function from an object with `collection`. A row has the id of its document in the field `id`. The page API selects its transport, so use `auto`.
 - **The checks:** `liveBinding` names the path of a bad field in the binding. `checkLiveSource` checks the source of a stored binding.
+
+#### Live parts
+
+The entry `@mark1russell7/splay/live` puts a component into an element and gives it each new answer of an operation. The config is data. The host gives one function that subscribes, and the component has no code for it.
+
+```typescript
+import { liveSources, mountLive, type LivePartConfig } from "@mark1russell7/splay/live";
+
+// A page document can store this config: it is data.
+const config: LivePartConfig = {
+  source: "work",
+  operation: "tasks.list",
+  input: { team: { $state: "team" }, done: false },
+  path: "/page",
+  loading: { text: "Loading" },
+  failed: { text: "The tasks are not available" },
+  empty: { text: "No tasks" },
+};
+
+// The host writes this function one time. `channel` is its push channel.
+const sources = liveSources((source, operation, input, listener) => channel.follow({ source, operation, input }, listener.value, listener.error));
+
+const part = mountLive(el, mount, config, { sources, name: "task-list", values: { team: "core" } });
+part.update({ values: { team: "docs" } }); // the old tasks stay until the new ones come
+part.destroy(); // the last part with an input ends its subscription
+```
+
+| Field of the config | Meaning |
+| --- | --- |
+| `source`, `operation` | The name of a source of the host, and its operation |
+| `input?` | A JSON value. `{ $state: "team" }` in it is the value `team` of the page |
+| `path?` | The path of the value in the answer, as a JSON Pointer |
+| `loading?`, `failed?`, `empty?` | What the part shows with no value: `{ text }`, or `{ rows }` for the component |
+
+- **The check:** `checkLivePart` checks a stored config and names the path of a bad field. `LIVE_PART_SCHEMA` is the same rule as a JSON Schema.
+- **The states:** A part is `idle`, `loading`, `live`, `stale` or `failed`. The attribute `data-live` of the element has the state. An error keeps the last good value and makes it `stale`. While the page has no value for the input, the part is `idle`.
+- **The sources:** Parts with the same source, operation and input share one subscription. The last part that leaves ends it. The entry starts no request and no timer, so the host does each new try after a cut.
+- **A new input:** The old subscription stays open until the new one has its first answer, so the view does not flash empty. A late answer of an old input does nothing.
+- **The rows:** Give `read` a function that checks the value, for example with `checkShape` or `bindRows`. A refused value keeps the last good one.
+- **Your own view:** `sources.follow` gives each state to a function, with no element. `stepLive` and `joinLive` are the pure state machine.
+- **The telemetry:** With `telemetry` in `liveSources`, each subscription gives the span `splay.live subscribe` and a point of the histogram `splay.live.wait.duration`. The counter `splay.live.events` counts the events. No record has the input or a value.
+
+The entry `/bind-live` is different: it is a source kind for the rows of a table, in a binding to a shape.
 
 ### 9. The Catalog
 
@@ -1279,7 +1323,7 @@ export const Viewer = memo(function Viewer({
 
 ### Production
 
-The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes`, `@mark1russell7/splay/bind` and `@mark1russell7/splay/bind-live` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entry `@mark1russell7/splay/bind-query` also uses `@mark1russell7/coeval`, an optional peer dependency. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React. The entries `@mark1russell7/splay/kit`, `@mark1russell7/splay/frame` and `@mark1russell7/splay/sounds` have no dependency.
+The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes`, `@mark1russell7/splay/bind` and `@mark1russell7/splay/bind-live` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entry `@mark1russell7/splay/live` uses it too, and `@mark1russell7/rigor-generators` for the canonical JSON of an input. The entry `@mark1russell7/splay/bind-query` also uses `@mark1russell7/coeval`, an optional peer dependency. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React. The entries `@mark1russell7/splay/kit`, `@mark1russell7/splay/frame` and `@mark1russell7/splay/sounds` have no dependency.
 
 ### Development
 
@@ -1310,6 +1354,8 @@ splay/
 │   ├── bind.ts           # The entry /bind (checkBinding, bindRows, proposeBindings, bindLive)
 │   ├── bind-query.ts     # The entry /bind-query (queryStep, checkQueryStep)
 │   ├── bind-live.ts      # The entry /bind-live (liveBinding, liveAdapter, pageApiOpen)
+│   ├── live.ts           # The entry /live (mountLive, liveSources, checkLivePart)
+│   ├── live-*.ts         # The modules of /live: the config, and the states with the shared subscriptions
 │   ├── catalog.ts        # The entry /catalog (checkCatalog, list, describe, rank, validate, wordsOf)
 │   ├── controls.ts       # The control records (checkControls, costOfControls), part of /catalog
 │   ├── records.ts        # The entry /records: short entries of records and the fields of a JSON Schema

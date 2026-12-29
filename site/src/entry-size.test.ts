@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 /**
  * The largest size of each entry in bytes, as Vite builds a library and after gzip, with the code of its imports. The peer packages are not in it.
- * Each number is the size of 2026-12-28 and about 10 % more. A larger number needs a reason in the pull request.
+ * Each number is the size of 2026-12-28 (`./live`: 2026-12-29) and about 10 % more. A larger number needs a reason in the pull request.
  */
 const BUDGET: Readonly<Record<string, number>> = {
   ".": 1050,
@@ -15,6 +15,7 @@ const BUDGET: Readonly<Record<string, number>> = {
   "./bind": 20250,
   "./bind-query": 4350,
   "./bind-live": 10800,
+  "./live": 9050,
   "./catalog": 23200,
   "./records": 1080,
   "./chart": 21450,

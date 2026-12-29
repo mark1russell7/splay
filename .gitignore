@@ -21,6 +21,8 @@ dist/shapes.*
 dist/bind.*
 dist/bind-query.*
 dist/bind-live.*
+dist/live.*
+dist/live-*
 dist/catalog.*
 dist/records.*
 dist/chart.*

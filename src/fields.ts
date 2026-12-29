@@ -1,10 +1,10 @@
 /**
- * The checks of the fields of a document that the entries `/bind` and `/chart` share. This module is not an entry of
+ * The checks of the fields of a document that the entries `/bind`, `/chart` and `/live` share. This module is not an entry of
  * the package. Its one dependency is `@mark1russell7/optional`.
  */
 
 import { err, ok, type Result } from "@mark1russell7/optional";
-import { decodeFields, isPlainObject, kindOf, type DecodeError, type Decoder, type Fields, type Path } from "@mark1russell7/optional/read";
+import { decodeFields, fieldOf, isPlainObject, kindOf, type DecodeError, type Decoder, type Fields, type Path } from "@mark1russell7/optional/read";
 
 const anyValue: Decoder<unknown> = (value) => ok(value);
 
@@ -51,4 +51,50 @@ export function firstNonJson(value: unknown, at: Path, stack: Set<object> = new 
   } finally {
     stack.delete(value);
   }
+}
+
+/** The values that the references read: the page state, and the payload of the event. */
+type RefValues = Readonly<Partial<Record<"state" | "event", Fields>>>;
+
+/** The key of a reference: `$state` reads the page state, and `$event` reads the payload of an event. */
+export type ArgMark = "$state" | "$event";
+
+const ARG_MARKS: readonly ArgMark[] = ["$state", "$event"];
+const referenceText = (marks: readonly ArgMark[]): string => `reference ${marks.map((mark) => `{ ${mark}: name }`).join(" or ")}`;
+const fail = (path: Path, expected: string, value: unknown): Result<never, DecodeError> => err({ path, expected, found: kindOf(value) });
+
+/**
+ * This function reads one argument. With no `values`, it only checks the form and gives the argument. With `values`,
+ * it gives the argument with the value of each reference. `marks` is the references that an argument can have.
+ */
+export function readArg(value: unknown, at: Path, values: RefValues | undefined, marks: readonly ArgMark[] = ARG_MARKS): Result<unknown, DecodeError> {
+  if (value === null || typeof value === "string" || typeof value === "boolean") return ok(value);
+  if (typeof value === "number") return Number.isFinite(value) ? ok(value) : fail(at, "finite number", value);
+  if (Array.isArray(value)) {
+    const items: unknown[] = [];
+    for (let i = 0; i < value.length; i++) {
+      const item = readArg(value[i], [...at, i], values, marks);
+      if (item.tag === "err") return item;
+      items.push(item.value);
+    }
+    return ok(items);
+  }
+  if (!isPlainObject(value)) return fail(at, `JSON literal or ${referenceText(marks)}`, value);
+  const keys = Object.keys(value);
+  const mark = keys.find((key) => key.startsWith("$"));
+  if (mark !== undefined) {
+    const name = value[mark];
+    if (keys.length !== 1 || !marks.some((one) => one === mark) || !isName(name)) return fail(at, referenceText(marks), value);
+    if (values === undefined) return ok(value);
+    const found = fieldOf(mark === "$state" ? values.state : values.event, name);
+    return found === undefined ? fail(at, `${mark === "$state" ? "state" : "event"} field ${JSON.stringify(name)}`, found) : ok(found);
+  }
+  const entries: [string, unknown][] = [];
+  for (const key of keys) {
+    const item = readArg(value[key], [...at, key], values, marks);
+    if (item.tag === "err") return item;
+    entries.push([key, item.value]);
+  }
+  // `Object.fromEntries` makes an own field also for the key `__proto__`.
+  return ok(Object.fromEntries(entries));
 }

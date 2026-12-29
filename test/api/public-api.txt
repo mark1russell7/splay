@@ -126,6 +126,42 @@ liveBinding: ./bind-live#liveBinding
 liveQueryOf: ./bind-live#liveQueryOf
 pageApiOpen: ./bind-live#pageApiOpen
 
+## ./live (dist/live.d.ts): names
+
+ATTR_LIVE_EVENT: ./live#ATTR_LIVE_EVENT
+ATTR_LIVE_OPERATION: ./live#ATTR_LIVE_OPERATION
+ATTR_LIVE_SOURCE: ./live#ATTR_LIVE_SOURCE
+LIVE_ATTRIBUTE: ./live#LIVE_ATTRIBUTE
+LIVE_EVENTS: ./live#LIVE_EVENTS
+LIVE_PART_SCHEMA: ./live#LIVE_PART_SCHEMA
+LIVE_SPAN: ./live#LIVE_SPAN
+LIVE_WAIT: ./live#LIVE_WAIT
+LiveElement: ./live#LiveElement
+type LiveError: ./live#LiveError
+type LiveEvent: ./live#LiveEvent
+LiveFacts: ./live#LiveFacts
+type LiveFollow: ./live#LiveFollow
+type LiveFollowOptions: ./live#LiveFollowOptions
+type LiveInput: ./live#LiveInput
+type LiveListener: ./live#LiveListener
+LiveMountOptions: ./live#LiveMountOptions
+LiveMounted: ./live#LiveMounted
+type LivePartConfig: ./live#LivePartConfig
+type LiveSources: ./live#LiveSources
+type LiveSourcesOptions: ./live#LiveSourcesOptions
+type LiveStandIn: ./live#LiveStandIn
+type LiveState: ./live#LiveState
+type LiveSubscribe: ./live#LiveSubscribe
+type MountFailure: ./live#MountFailure
+type MountPhase: ./live#MountPhase
+type MountTheme: ./live#MountTheme
+checkLivePart: ./live#checkLivePart
+isEmptyAnswer: ./live#isEmptyAnswer
+joinLive: ./live#joinLive
+liveSources: ./live#liveSources
+mountLive: ./live#mountLive
+stepLive: ./live#stepLive
+
 ## ./catalog (dist/catalog.d.ts): names
 
 Accept: ./catalog#Accept
@@ -241,8 +277,8 @@ MountElement: ./element#MountElement
 MountElementOptions: ./element#MountElementOptions
 MountErrorDetail: ./element#MountErrorDetail
 MountPage: ./element#MountPage
-type MountPhase: ./element#MountPhase
-type MountTheme: ./element#MountTheme
+type MountPhase: ./live#MountPhase
+type MountTheme: ./live#MountTheme
 PageElement: ./element#PageElement
 defineMount: ./element#defineMount
 
@@ -433,9 +469,9 @@ startOnPress: ./sounds#startOnPress
 ## ./react (dist/react.d.ts): names
 
 MountComponentOptions: ./react#MountComponentOptions
-type MountFailure: ./react#MountFailure
-type MountPhase: ./element#MountPhase
-type MountTheme: ./element#MountTheme
+type MountFailure: ./live#MountFailure
+type MountPhase: ./live#MountPhase
+type MountTheme: ./live#MountTheme
 MountView: ./react#MountView
 MountViewProps: ./react#MountViewProps
 ReactParts: ./react#ReactParts
@@ -1332,12 +1368,6 @@ export interface MountPage<El extends PageElement, PageEvent> {
     };
 }
 
-### ./element#MountPhase
-export type MountPhase = "mount" | "update" | "destroy";
-
-### ./element#MountTheme
-export type MountTheme = "light" | "dark";
-
 ### ./element#PageElement
 export interface PageElement extends HostElement {
     readonly isConnected: boolean;
@@ -1817,17 +1847,196 @@ export declare function dataHref(value: unknown): string | undefined;
 ### ./links#safeHref
 export declare function safeHref(value: unknown): string | undefined;
 
+### ./live#ATTR_LIVE_EVENT
+export declare const ATTR_LIVE_EVENT = "splay.live.event";
+
+### ./live#ATTR_LIVE_OPERATION
+export declare const ATTR_LIVE_OPERATION = "splay.live.operation";
+
+### ./live#ATTR_LIVE_SOURCE
+export declare const ATTR_LIVE_SOURCE = "splay.live.source";
+
+### ./live#LIVE_ATTRIBUTE
+export declare const LIVE_ATTRIBUTE = "data-live";
+
+### ./live#LIVE_EVENTS
+export declare const LIVE_EVENTS = "splay.live.events";
+
+### ./live#LIVE_PART_SCHEMA
+export declare const LIVE_PART_SCHEMA: JsonSchema;
+
+### ./live#LIVE_SPAN
+export declare const LIVE_SPAN = "splay.live subscribe";
+
+### ./live#LIVE_WAIT
+export declare const LIVE_WAIT = "splay.live.wait.duration";
+
+### ./live#LiveElement
+export interface LiveElement extends HostElement {
+    replaceChildren(...texts: string[]): void;
+    setAttribute(name: string, value: string): void;
+    removeAttribute(name: string): void;
+}
+
+### ./live#LiveError
+export interface LiveError {
+    readonly stage: "config" | "source" | "read";
+    readonly words: string;
+    readonly cause: unknown;
+}
+
+### ./live#LiveEvent
+export type LiveEvent = {
+    readonly type: "open";
+} | {
+    readonly type: "value";
+    readonly value: unknown;
+} | {
+    readonly type: "error";
+    readonly error: LiveError;
+} | {
+    readonly type: "end";
+};
+
+### ./live#LiveFacts
+export interface LiveFacts<Props> {
+    readonly values?: Fields | undefined;
+    readonly props?: Props | null | undefined;
+    readonly theme?: MountTheme | undefined;
+}
+
+### ./live#LiveFollow
+export interface LiveFollow {
+    readonly state: LiveState;
+    values(values: Fields): void;
+    end(): void;
+}
+
+### ./live#LiveFollowOptions
+export interface LiveFollowOptions {
+    readonly values?: Fields | undefined;
+    readonly read?: ((value: unknown) => Result<unknown, unknown>) | undefined;
+    readonly onState: (state: LiveState) => void;
+}
+
+### ./live#LiveInput
+export type LiveInput = string | number | boolean | null | {
+    readonly $state: string;
+} | readonly LiveInput[] | {
+    readonly [key: string]: LiveInput;
+};
+
+### ./live#LiveListener
+export interface LiveListener {
+    value(answer: unknown): void;
+    error(cause: unknown): void;
+}
+
+### ./live#LiveMountOptions
+export interface LiveMountOptions<Props, Rows> extends LiveFacts<Props> {
+    readonly sources: LiveSources;
+    readonly name: string;
+    readonly read?: ((value: unknown) => Result<Rows, unknown>) | undefined;
+    readonly emit?: ((event: string, payload?: unknown) => void) | undefined;
+    readonly onState?: ((state: LiveState) => void) | undefined;
+    readonly onFailure?: ((failure: MountFailure) => void) | undefined;
+    readonly logger?: MountLogger | undefined;
+    readonly telemetry?: MountTelemetry | undefined;
+}
+
+### ./live#LiveMounted
+export interface LiveMounted<Props> {
+    readonly state: LiveState;
+    update(facts: LiveFacts<Props>): void;
+    destroy(): void;
+}
+
+### ./live#LivePartConfig
+export interface LivePartConfig {
+    readonly source: string;
+    readonly operation: string;
+    readonly input?: LiveInput;
+    readonly path?: string;
+    readonly loading?: LiveStandIn;
+    readonly failed?: LiveStandIn;
+    readonly empty?: LiveStandIn;
+}
+
+### ./live#LiveSources
+export interface LiveSources {
+    readonly open: number;
+    follow(config: LivePartConfig, options: LiveFollowOptions): LiveFollow;
+}
+
+### ./live#LiveSourcesOptions
+export interface LiveSourcesOptions {
+    readonly telemetry?: MountTelemetry | undefined;
+    readonly logger?: MountLogger | undefined;
+}
+
+### ./live#LiveStandIn
+export type LiveStandIn = {
+    readonly text: string;
+} | {
+    readonly rows: unknown;
+};
+
+### ./live#LiveState
+export type LiveState = {
+    readonly status: "idle";
+    readonly waits?: string;
+} | {
+    readonly status: "loading";
+} | {
+    readonly status: "live";
+    readonly value: unknown;
+} | {
+    readonly status: "stale";
+    readonly value: unknown;
+    readonly error?: LiveError;
+} | {
+    readonly status: "failed";
+    readonly error: LiveError;
+};
+
+### ./live#LiveSubscribe
+export type LiveSubscribe = (source: string, operation: string, input: unknown, listener: LiveListener) => () => void;
+
+### ./live#MountFailure
+export interface MountFailure {
+    readonly phase: MountPhase;
+    readonly error: unknown;
+}
+
+### ./live#MountPhase
+export type MountPhase = "mount" | "update" | "destroy";
+
+### ./live#MountTheme
+export type MountTheme = "light" | "dark";
+
+### ./live#checkLivePart
+export declare function checkLivePart(definition: unknown): Result<LivePartConfig, DecodeError>;
+
+### ./live#isEmptyAnswer
+export declare function isEmptyAnswer(value: unknown): boolean;
+
+### ./live#joinLive
+export declare function joinLive(shown: LiveState, next: LiveState): LiveState;
+
+### ./live#liveSources
+export declare function liveSources(subscribe: LiveSubscribe, options?: LiveSourcesOptions): LiveSources;
+
+### ./live#mountLive
+export declare function mountLive<Props, Rows, El extends LiveElement>(el: El, mount: Mount<Props, Rows, El>, config: LivePartConfig, options: LiveMountOptions<Props, Rows>): LiveMounted<Props>;
+
+### ./live#stepLive
+export declare function stepLive(state: LiveState, event: LiveEvent): LiveState;
+
 ### ./react#MountComponentOptions
 export interface MountComponentOptions {
     readonly name: string;
     readonly logger?: MountLogger;
     readonly telemetry?: MountTelemetry;
-}
-
-### ./react#MountFailure
-export interface MountFailure {
-    readonly phase: MountPhase;
-    readonly error: unknown;
 }
 
 ### ./react#MountView
