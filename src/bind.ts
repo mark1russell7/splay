@@ -10,18 +10,11 @@
 
 import { err, ok, type Result } from "@mark1russell7/optional";
 import { fieldOf, isPlainObject, isRecord, isUnsafeKey, kindOf, parsePointer, pathText, readPointer, type DecodeError, type Fields, type Path } from "@mark1russell7/optional/read";
-import { isName, refuseOthers } from "./fields.js";
+import { isName, readArg, refuseOthers, type Arg, type ArgValues } from "./fields.js";
 import { SAFE_FIELD_NAME, UNSAFE_NAMES_TEXT, unsafeNameOf } from "./names.js";
 import { SHAPES, checkShape, shapeById, type FieldKind, type FieldRole, type Shape, type ShapeData, type ShapeField, type ShapePart } from "./shapes.js";
 
-/** A reference of an argument: the name of a field of the page state, or of the payload of an event. */
-export type ArgReference = { readonly $state: string } | { readonly $event: string };
-
-/**
- * An argument of a source: a JSON literal, a reference, or a list or a record of arguments. An argument holds no
- * expression. A record with a key that starts with `$` is a reference, and it has only that key.
- */
-export type Arg = string | number | boolean | null | ArgReference | readonly Arg[] | { readonly [key: string]: Arg };
+export type { Arg, ArgReference, ArgValues } from "./fields.js";
 
 /** A source of rows, as data. The host has one adapter for each kind of source. */
 export interface Source {
@@ -132,14 +125,6 @@ export interface Bound {
   readonly cuts: readonly StepCut[];
 }
 
-/** The values that a reference of an argument reads. */
-export interface ArgValues {
-  /** The page state. An argument `{ $state: name }` reads the field `name` of it. */
-  readonly state?: Fields;
-  /** The payload of the event that started the read. An argument `{ $event: name }` reads the field `name` of it. */
-  readonly event?: Fields;
-}
-
 /** The options of a bind. */
 export interface BindOptions extends ArgValues {
   /** The shapes that a binding can name. The default is `SHAPES`. */
@@ -150,47 +135,10 @@ export interface BindOptions extends ArgValues {
 
 const fail = (path: Path, expected: string, value: unknown): Result<never, DecodeError> => err({ path, expected, found: kindOf(value) });
 const bindFail = (stage: BindStage, path: Path, expected: string, value: unknown): Result<never, BindError> => err({ stage, path, expected, found: kindOf(value) });
-const REFERENCE = "reference { $state: name } or { $event: name }";
 const POINTER = "path of a source field: a JSON Pointer with one step or more, for example /cost/usd";
 
 /** This function tells if a value is a path to a field in a row: a JSON Pointer with one step or more. */
 const isRowPath = (value: unknown): value is string => typeof value === "string" && (parsePointer(value)?.length ?? 0) > 0;
-
-/**
- * This function reads one argument. With no `values`, it only checks the form and gives the argument. With `values`,
- * it gives the argument with the value of each reference.
- */
-function readArg(value: unknown, at: Path, values: ArgValues | undefined): Result<unknown, DecodeError> {
-  if (value === null || typeof value === "string" || typeof value === "boolean") return ok(value);
-  if (typeof value === "number") return Number.isFinite(value) ? ok(value) : fail(at, "finite number", value);
-  if (Array.isArray(value)) {
-    const items: unknown[] = [];
-    for (let i = 0; i < value.length; i++) {
-      const item = readArg(value[i], [...at, i], values);
-      if (item.tag === "err") return item;
-      items.push(item.value);
-    }
-    return ok(items);
-  }
-  if (!isPlainObject(value)) return fail(at, `JSON literal or ${REFERENCE}`, value);
-  const keys = Object.keys(value);
-  const mark = keys.find((key) => key.startsWith("$"));
-  if (mark !== undefined) {
-    const name = value[mark];
-    if (keys.length !== 1 || (mark !== "$state" && mark !== "$event") || !isName(name)) return fail(at, REFERENCE, value);
-    if (values === undefined) return ok(value);
-    const found = fieldOf(mark === "$state" ? values.state : values.event, name);
-    return found === undefined ? fail(at, `${mark === "$state" ? "state" : "event"} field ${JSON.stringify(name)}`, found) : ok(found);
-  }
-  const entries: [string, unknown][] = [];
-  for (const key of keys) {
-    const item = readArg(value[key], [...at, key], values);
-    if (item.tag === "err") return item;
-    entries.push([key, item.value]);
-  }
-  // `Object.fromEntries` makes an own field also for the key `__proto__`.
-  return ok(Object.fromEntries(entries));
-}
 
 /** This function reads the arguments of a source: a record of arguments, with no `$` at the start of a name. */
 function readArgs(args: unknown, at: Path, values: ArgValues | undefined): Result<Fields, DecodeError> {
