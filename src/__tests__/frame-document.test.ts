@@ -187,8 +187,18 @@ describe("the script of a frame", () => {
     one.fire("error", { error: new TypeError("x is not a function") });
     one.fire("unhandledrejection", { reason: "late" });
     expect(one.posted.slice(1)).toEqual([{ type: M.fault, name: "TypeError", message: "x is not a function" }, { type: M.fault, name: "Error", message: "late" }]);
+    one.fire("securitypolicyviolation", { effectiveDirective: "img-src", blockedURI: "https://example.com/?secret" });
+    expect(one.posted.at(-1)).toEqual({ type: M.fault, name: "SecurityPolicyViolation", message: "The rules of the frame refused a load: img-src." });
     for (let i = 0; i < 100; i += 1) one.fire("error", { message: "again" });
+    expect(one.posted.filter(({ type }) => type === M.fault)).toHaveLength(21);
+  });
+
+  it("tells an error of a script also after many loads that the policy refused", () => {
+    const one = frame();
+    for (let i = 0; i < 100; i += 1) one.fire("securitypolicyviolation", { effectiveDirective: "img-src" });
     expect(one.posted.filter(({ type }) => type === M.fault)).toHaveLength(20);
+    one.fire("error", { error: new TypeError("x is not a function") });
+    expect(one.posted.at(-1)).toEqual({ type: M.fault, name: "TypeError", message: "x is not a function" });
   });
 });
 

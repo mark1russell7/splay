@@ -355,6 +355,20 @@ group("rank", () => {
     );
   });
 
+  it("loses no record that accepts a shape of the data, and adds no other record (property)", () => {
+    const ids = ["time-series", "categories", "table", "lanes"];
+    const accepts = fc.subarray(ids).map((shapes) => shapes.map((shape) => ({ shape })));
+    const shaped = fc.tuple(catalogArb, fc.array(accepts, { minLength: 12, maxLength: 12 })).map(([catalog, given]) => catalog.map((record, i): ComponentRecord => ({ ...record, accepts: given[i]! })));
+    fc.assert(
+      fc.property(shaped, fc.subarray(ids), fc.subarray(words), (catalog, shapes, query) => {
+        const ranked = rank(catalog, { shapes, words: query }).map((r) => r.id);
+        const fit = catalog.filter((r) => r.accepts.some((a) => shapes.includes(a.shape))).map((r) => r.id);
+        expect([...ranked].sort()).toEqual(fit.sort());
+        expect(rank([...catalog].reverse(), { shapes, words: query }).map((r) => r.id)).toEqual(ranked);
+      }),
+    );
+  });
+
   it("gives the same result for equal input, in each order of the catalog (property)", () => {
     fc.assert(
       fc.property(catalogArb, fc.subarray(words), fc.func(fc.integer()), (catalog, query, key) => {
