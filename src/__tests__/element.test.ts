@@ -1,6 +1,6 @@
 /** The tests of the entry `/element`: a component of the mount contract as a custom element, on a fake page. */
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { seedOf } from "@mark1russell7/rigor-generators";
 import { defineMount, MOUNT_ERROR_EVENT, type MountElementOptions } from "../element.js";
 import { component, fakePage, records, type Props, type TagElement } from "./mount-fixtures.js";
@@ -171,7 +171,7 @@ describe("defineMount", () => {
       fc.record({ fails: fc.constantFrom<Props["fails"]>(undefined, "mount", "update", "destroy", "contract") }),
     );
     await fc.assert(
-      fc.asyncProperty(fc.array(step, { maxLength: 25 }), async (steps) => {
+      fc.property(fc.array(step, { maxLength: 25 }), async (steps) => {
         const { el, put, take, write, live } = setup();
         for (const one of steps) {
           if (one === "put") el.isConnected || put(el);

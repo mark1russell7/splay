@@ -1,5 +1,5 @@
 // Tests of the scroll of a list at its two ends while a person drags. The page, its window and its frames are plain objects of Node.js.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { beforeEach, describe, expect, it } from "vitest";
 import { EDGE_PX, EDGE_SPEED, edgeSpeed, startDrag, type DragPoint } from "../kit-drag.js";
 
@@ -20,9 +20,9 @@ describe("the speed at the ends of a list", () => {
     expect([Math.sign(edgeSpeed(10, 0, 80)), Math.sign(edgeSpeed(70, 0, 80))]).toEqual([-1, 1]);
   });
 
-  it("is never larger than the largest speed, and does not fall while the pointer goes down (property)", () => {
+  it("is never larger than the largest speed, and does not fall while the pointer goes down (property)", async () => {
     const y = fc.double({ min: -100, max: HIGH, noNaN: true });
-    fc.assert(
+    await fc.assert(
       fc.property(y, y, (one, two) => {
         const [low, high] = [edgeSpeed(Math.min(one, two), 0, HIGH), edgeSpeed(Math.max(one, two), 0, HIGH)];
         expect(Math.max(Math.abs(low), Math.abs(high))).toBeLessThanOrEqual(EDGE_SPEED);

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { schemaChecker } from "@mark1russell7/optional/schema";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { bindRows, checkBinding, proposeBindings, type Binding, type PartMap } from "../bind.js";
 import { rank, validate, type ComponentRecord } from "../catalog.js";
@@ -117,9 +117,9 @@ describe.each(IDS)("the shape %s", (id) => {
     expect(rules.filter((rule) => !hit.has(rule))).toEqual([]);
   });
 
-  it("does not throw for a random JSON value in the place of a value", () => {
+  it("does not throw for a random JSON value in the place of a value", async () => {
     const paths = Object.keys(DOCUMENT_FIXTURES[id]!.misfit[0]!.bad);
-    fc.assert(
+    await fc.assert(
       fc.property(fc.constantFrom(...paths), fc.jsonValue(), (path, value) => {
         const result = checkShape(shape(id), withValue(DOCUMENT_FIXTURES[id]!.misfit[0]!.of, keysOf(path), value));
         if (result.tag === "ok") shapeTables(shape(id), result.value);

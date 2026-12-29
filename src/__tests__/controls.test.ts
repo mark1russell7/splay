@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { CONTROL_KINDS, CONTROL_RULES, CONTROL_SHOWS, CONTROL_SIZES, checkControl, checkControls, costOfControls, type ControlRecord } from "../catalog.js";
 
 // Sample records of the tests: a button, its main form, and two parts that one module makes. They are not in src.
@@ -104,9 +104,9 @@ describe("costOfControls", () => {
     for (const counts of [{}, { button: 0 }, { other: 4 }]) expect(costOfControls(KIT, counts)).toEqual(none);
   });
 
-  it("never gives a smaller cost for more controls", () => {
+  it("never gives a smaller cost for more controls", async () => {
     const counts = fc.record({ button: fc.nat(50), "primary-button": fc.nat(50), "filter-button": fc.nat(50), "filter-remove": fc.nat(50) });
-    fc.assert(
+    await fc.assert(
       fc.property(counts, fc.constantFrom(...KIT.map((record) => record.id)), (page, id) => {
         const less = costOfControls(KIT, page);
         const more = costOfControls(KIT, { ...page, [id]: (page[id as keyof typeof page] ?? 0) + 1 });

@@ -97,13 +97,13 @@ describe("the text of a frame", () => {
     expect(screenUnits("<STYLE media='x'>a{top:.5VH;left:1.5svh}b1vh.2vh{}</STYLE><i STYLE = 'top:1vh'>", 1000)).toBe("<STYLE media='x'>a{top:5px;left:15px}b1vh.2vh{}</STYLE><i STYLE = 'top:10px'>");
   });
 
-  it("changes the same places as one expression over the page", () => {
+  it("changes the same places as one expression over the page", async () => {
     // The expressions are easy to read, and they are slow on a hostile page. So they are the model of the test only.
     const places = /<style\b[^>]*>[\s\S]*?<\/style>|\sstyle\s*=\s*(?:"[^"]*"|'[^']*')/gi;
     const units = /(^|[^\w.#-])(-?\d*\.?\d+)[dsl]?vh\b/gi;
     const model = (html: string): string => html.replace(places, (part) => part.replace(units, (_all, before: string, n: string) => `${before}${Number((Number(n) * 9).toFixed(2))}px`));
     const words = fc.constantFrom("<style", "<styles", "</style>", "</STYLE>", ">", " style", "style", " ", "=", '"', "'", "1", "50", ".", "-", "#", ":", "vh", "dvh", "a", "\u0130");
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(words, { maxLength: 40 }), (parts) => {
         const html = parts.join("");
         expect(screenUnits(html, 900)).toBe(model(html));

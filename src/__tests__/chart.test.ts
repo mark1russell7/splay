@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { seedOf } from "@mark1russell7/rigor-generators";
 import type { Result } from "@mark1russell7/optional";
 import type { Source, SourceField } from "../bind.js";
@@ -250,8 +250,8 @@ const choiceArb: fc.Arbitrary<ChartChoice> = fc.oneof(
 );
 
 describe("the properties of the chart documents", () => {
-  it("each valid document passes checkChart, and the result is the document", () => {
-    fc.assert(
+  it("each valid document passes checkChart, and the result is the document", async () => {
+    await fc.assert(
       fc.property(docArb, (doc) => {
         const checked = checkChart(doc);
         return checked.tag === "ok" && checked.value === doc;
@@ -260,8 +260,8 @@ describe("the properties of the chart documents", () => {
     );
   });
 
-  it("a planted bad field gives its path", () => {
-    fc.assert(
+  it("a planted bad field gives its path", async () => {
+    await fc.assert(
       fc.property(docArb, fc.constantFrom(...PLANTS), (doc, [, plant]) => {
         const [bad, path] = plant(doc);
         expect(pathOf(checkChart(bad))).toEqual(path);
@@ -270,15 +270,15 @@ describe("the properties of the chart documents", () => {
     );
   });
 
-  it("checkChart gives a result for each value, and never throws", () => {
-    fc.assert(
+  it("checkChart gives a result for each value, and never throws", async () => {
+    await fc.assert(
       fc.property(fc.anything(), (value) => ["ok", "err"].includes(checkChart(value, { catalog: CATALOG }).tag)),
       params("no throw"),
     );
   });
 
-  it("each older choice gives a valid document with no loss", () => {
-    fc.assert(
+  it("each older choice gives a valid document with no loss", async () => {
+    await fc.assert(
       fc.property(choiceArb, fc.record({ kind: nonBlank, name: nonBlank }), (choice, source) => {
         const doc = docOf(chartOfChoice(choice, source));
         expect(checkChart(doc).tag).toBe("ok");
@@ -289,14 +289,14 @@ describe("the properties of the chart documents", () => {
     );
   });
 
-  it("each proposed chart passes checkChart with the same catalog", () => {
+  it("each proposed chart passes checkChart with the same catalog", async () => {
     const kinds: FieldKind[] = ["number", "text", "key", "time", "point"];
     const roles: FieldRole[] = ["measure", "dimension", "time", "id", "label"];
     const fieldsArb: fc.Arbitrary<SourceField[]> = fc.uniqueArray(
       fc.record({ name: fc.constantFrom("day", "cost", "team", "value", "name", "a", "b"), kind: fc.constantFrom(...kinds), role: fc.constantFrom(...roles), optional: fc.boolean() }, { requiredKeys: ["name", "kind", "optional"] }),
       { selector: (f) => f.name, maxLength: 6 },
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fieldsArb, (fields) => {
         for (const chart of proposeCharts(COSTS, fields, CATALOG)) expect(docOf(checkChart(chart, { catalog: CATALOG }))).toBe(chart);
       }),

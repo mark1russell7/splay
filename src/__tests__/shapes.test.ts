@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { createRegistry, dispatch, inferType } from "../index.js";
 import { SHAPES, checkShape, checkShapeDefinition, shapeById, shapeErrorText, shapeType, shaped, viewersOf, type Shape } from "../shapes.js";
 import { DOCUMENT_FIXTURES } from "./document-fixtures.js";
@@ -158,8 +158,8 @@ describe("checkShape", () => {
 describe("checkShape properties", () => {
   const point = fc.record({ time: fc.integer({ min: 0, max: 4e12 }), value: fc.double({ noNaN: true, noDefaultInfinity: true }), series: fc.option(fc.constantFrom("a", "b"), { nil: undefined }) });
 
-  it("passes each time series of finite values, and keeps each row", () => {
-    fc.assert(
+  it("passes each time series of finite values, and keeps each row", async () => {
+    await fc.assert(
       fc.property(fc.array(point, { maxLength: 30 }), (points) => {
         const result = checkShape(shape("time-series"), { points });
         return result.tag === "ok" && result.value["points"]!.length === points.length;
@@ -167,8 +167,8 @@ describe("checkShape properties", () => {
     );
   });
 
-  it("names the row and the field of one bad value", () => {
-    fc.assert(
+  it("names the row and the field of one bad value", async () => {
+    await fc.assert(
       fc.property(fc.array(point, { minLength: 1, maxLength: 30 }), fc.nat(), fc.constantFrom("x", null, Number.NaN, {}, true), (points, at, bad) => {
         const i = at % points.length;
         const rows = points.map((p, j) => (j === i ? { ...p, value: bad } : p));
@@ -178,8 +178,8 @@ describe("checkShape properties", () => {
     );
   });
 
-  it("passes each tree whose parents come earlier, and refuses it with one cycle", () => {
-    fc.assert(
+  it("passes each tree whose parents come earlier, and refuses it with one cycle", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.nat(), { minLength: 2, maxLength: 40 }), (draws) => {
         const nodes = draws.map((d, i) => (i === 0 ? { id: 0 } : { id: i, parent: d % i }));
         if (checkShape(shape("tree"), { nodes }).tag !== "ok") return false;

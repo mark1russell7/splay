@@ -1,5 +1,5 @@
 import { describe as group, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   SHAPE_SCORE,
   checkCatalog,
@@ -334,8 +334,8 @@ group("rank", () => {
     )
     .map((items) => items.map((item) => ({ ...table, ...item })));
 
-  it("gives a permutation of the candidates, by score descending, then order and id (property)", () => {
-    fc.assert(
+  it("gives a permutation of the candidates, by score descending, then order and id (property)", async () => {
+    await fc.assert(
       fc.property(catalogArb, fc.subarray(words), (catalog, query) => {
         const ranked = rank(catalog, { words: query });
         expect([...ranked.map((r) => r.id)].sort()).toEqual(catalog.map((r) => r.id).sort());
@@ -355,11 +355,11 @@ group("rank", () => {
     );
   });
 
-  it("loses no record that accepts a shape of the data, and adds no other record (property)", () => {
+  it("loses no record that accepts a shape of the data, and adds no other record (property)", async () => {
     const ids = ["time-series", "categories", "table", "lanes"];
     const accepts = fc.subarray(ids).map((shapes) => shapes.map((shape) => ({ shape })));
     const shaped = fc.tuple(catalogArb, fc.array(accepts, { minLength: 12, maxLength: 12 })).map(([catalog, given]) => catalog.map((record, i): ComponentRecord => ({ ...record, accepts: given[i]! })));
-    fc.assert(
+    await fc.assert(
       fc.property(shaped, fc.subarray(ids), fc.subarray(words), (catalog, shapes, query) => {
         const ranked = rank(catalog, { shapes, words: query }).map((r) => r.id);
         const fit = catalog.filter((r) => r.accepts.some((a) => shapes.includes(a.shape))).map((r) => r.id);
@@ -369,8 +369,8 @@ group("rank", () => {
     );
   });
 
-  it("gives the same result for equal input, in each order of the catalog (property)", () => {
-    fc.assert(
+  it("gives the same result for equal input, in each order of the catalog (property)", async () => {
+    await fc.assert(
       fc.property(catalogArb, fc.subarray(words), fc.func(fc.integer()), (catalog, query, key) => {
         const shuffled = [...catalog].sort((a, b) => key(a.id) - key(b.id));
         expect(rank(shuffled, { words: query })).toEqual(rank(catalog, { words: query }));

@@ -1,5 +1,5 @@
 // Tests of the short entries of component records, and of the fields that a value has and its schema does not have.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { bareRecord, checkCatalog, list, rank, recordsOf, unknownFields, type RecordEntry } from "../catalog.js";
@@ -43,9 +43,9 @@ describe("the short entries of a catalog", () => {
     expect(checkCatalog(records.map(bareRecord))).toMatchObject({ tag: "ok" });
   });
 
-  it("keeps the order of the entries and loses no entry, in the list and in the rank (property)", () => {
+  it("keeps the order of the entries and loses no entry, in the list and in the rank (property)", async () => {
     const entries: fc.Arbitrary<RecordEntry[]> = fc.uniqueArray(fc.stringMatching(/^[a-z]{1,5}(-[a-z]{1,5}){0,2}$/), { maxLength: 12 }).map((ids) => ids.map((id) => ({ id: `kit.${id}`, hint: `The part ${id}.` })));
-    fc.assert(
+    await fc.assert(
       fc.property(entries, fc.nat({ max: 500 }), (given, order) => {
         const records = recordsOf(given, { order, fill });
         const ids = given.map(({ id }) => id);

@@ -1,5 +1,5 @@
 // Tests of the rules of a sandboxed frame. The probe of the site (site/src/check-probe.ts) tries to leave a frame in a real browser.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CLOSED_FRAME_RULES, FRAME_DIRECTIVES, FRAME_RIGHTS, FRAME_RULES, FRAME_SANDBOX, frameDocument, framePolicy, frameRuleProblems, frameSandbox, type FrameRules } from "../frame.js";
 
@@ -22,12 +22,12 @@ describe("the rules of a frame", () => {
     }
   });
 
-  it("give no right to the page and no second policy for any text that they accept (property)", () => {
+  it("give no right to the page and no second policy for any text that they accept (property)", async () => {
     const right = fc.oneof({ weight: 6, arbitrary: fc.constantFrom<string>(...FRAME_RIGHTS) }, { weight: 1, arbitrary: fc.constantFrom(...REACH) }, { weight: 1, arbitrary: fc.string() });
     const source = fc.oneof({ weight: 6, arbitrary: fc.constantFrom("'unsafe-inline'", "data:", "https://example.com/a.js", "*") }, { weight: 1, arbitrary: fc.string({ unit: "binary-ascii" }) });
     const content = fc.dictionary(fc.constantFrom<string>(...FRAME_DIRECTIVES, "sandbox"), fc.array(source, { maxLength: 3 }).map((list) => [...list, "'unsafe-inline'"]), { maxKeys: 4 });
     let good = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(fc.uniqueArray(right, { maxLength: 4 }), content, (rights, sources) => {
         const rules = { rights, content: sources } as unknown as FrameRules;
         if (frameRuleProblems(rules).length > 0) {
