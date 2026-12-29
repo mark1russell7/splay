@@ -39,10 +39,20 @@
       "import": "./dist/catalog.js",
       "default": "./dist/catalog.js"
     },
+    "./records": {
+      "types": "./dist/records.d.ts",
+      "import": "./dist/records.js",
+      "default": "./dist/records.js"
+    },
     "./chart": {
       "types": "./dist/chart.d.ts",
       "import": "./dist/chart.js",
       "default": "./dist/chart.js"
+    },
+    "./chart-viewers": {
+      "types": "./dist/chart-viewers.d.ts",
+      "import": "./dist/chart-viewers.js",
+      "default": "./dist/chart-viewers.js"
     },
     "./element": {
       "types": "./dist/element.d.ts",
@@ -53,6 +63,26 @@
       "types": "./dist/kit.d.ts",
       "import": "./dist/kit.js",
       "default": "./dist/kit.js"
+    },
+    "./kit-clock": {
+      "types": "./dist/kit-clock.d.ts",
+      "import": "./dist/kit-clock.js",
+      "default": "./dist/kit-clock.js"
+    },
+    "./kit-drag": {
+      "types": "./dist/kit-drag.d.ts",
+      "import": "./dist/kit-drag.js",
+      "default": "./dist/kit-drag.js"
+    },
+    "./kit-render": {
+      "types": "./dist/kit-render.d.ts",
+      "import": "./dist/kit-render.js",
+      "default": "./dist/kit-render.js"
+    },
+    "./links": {
+      "types": "./dist/links.d.ts",
+      "import": "./dist/links.js",
+      "default": "./dist/links.js"
     },
     "./frame": {
       "types": "./dist/frame.d.ts",
@@ -117,7 +147,7 @@
     "access": "public",
     "provenance": true
   },
-  "packageManager": "pnpm@12.24.0",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=22"
   },

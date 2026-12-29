@@ -234,7 +234,7 @@ check("a move of nine boxes gives a snap for each one, and at most eight in one 
 // The frame panel. The browser runs the script of the frame with an opaque origin.
 const stage = (key: string): string | undefined => $("#frame-stage")?.dataset[key];
 const frameHeight = (): number => $("#frame-stage iframe")?.getBoundingClientRect().height ?? 0;
-check("the script in the frame cannot read the page", await until(() => stage("reach") === "refused", 15_000), stage("reach"));
+check("the script in the frame cannot read the page, its address, its storage or its cookies", await until(() => stage("reach") === "refused", 15_000), stage("reach"));
 check("the frame draws the data of the page", await until(() => stage("drawn") === "3"), stage("drawn"));
 check("the page answers a request of the frame", await until(() => stage("told") === "The page says 6"), stage("told"));
 const low = frameHeight();

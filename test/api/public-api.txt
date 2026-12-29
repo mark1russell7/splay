@@ -145,6 +145,7 @@ type ControlRule: dist/controls.d.ts#ControlRule
 type ControlShow: dist/controls.d.ts#ControlShow
 type ControlSize: dist/controls.d.ts#ControlSize
 type ControlsCost: dist/controls.d.ts#ControlsCost
+type EntryFill: dist/records.d.ts#EntryFill
 Fit: dist/catalog.d.ts#Fit
 Fixture: dist/catalog.d.ts#Fixture
 type JsonSchema: @mark1russell7/optional/schema#JsonSchema (external)
@@ -168,12 +169,15 @@ type Mounted: dist/mount.d.ts#Mounted
 OlderMajor: dist/catalog.d.ts#OlderMajor
 RankQuery: dist/catalog.d.ts#RankQuery
 Ranked: dist/catalog.d.ts#Ranked
+type RecordEntry: dist/records.d.ts#RecordEntry
+type RecordsOptions: dist/records.d.ts#RecordsOptions
 ResolvedBlock: dist/catalog.d.ts#ResolvedBlock
 SHAPE_SCORE: dist/catalog.d.ts#SHAPE_SCORE
-type SchemaField: dist/schema-fields.d.ts#SchemaField
+type SchemaField: dist/records.d.ts#SchemaField
 TextFunction: dist/catalog.d.ts#TextFunction
 VIEW_KINDS: dist/catalog.d.ts#VIEW_KINDS
 ViewKind: dist/catalog.d.ts#ViewKind
+bareRecord: dist/records.d.ts#bareRecord
 checkCatalog: dist/catalog.d.ts#checkCatalog
 checkControl: dist/controls.d.ts#checkControl
 checkControls: dist/controls.d.ts#checkControls
@@ -183,10 +187,24 @@ costOfControls: dist/controls.d.ts#costOfControls
 describe: dist/catalog.d.ts#describe
 list: dist/catalog.d.ts#list
 rank: dist/catalog.d.ts#rank
+recordsOf: dist/records.d.ts#recordsOf
 resolveMajor: dist/catalog.d.ts#resolveMajor
-schemaFields: dist/schema-fields.d.ts#schemaFields
+schemaFields: dist/records.d.ts#schemaFields
+unknownFields: dist/records.d.ts#unknownFields
 validate: dist/catalog.d.ts#validate
 wordsOf: dist/catalog.d.ts#wordsOf
+
+## ./records (dist/records.d.ts): names
+
+EntryFill: dist/records.d.ts#EntryFill
+RECORD_KEYS: dist/records.d.ts#RECORD_KEYS
+RecordEntry: dist/records.d.ts#RecordEntry
+RecordsOptions: dist/records.d.ts#RecordsOptions
+SchemaField: dist/records.d.ts#SchemaField
+bareRecord: dist/records.d.ts#bareRecord
+recordsOf: dist/records.d.ts#recordsOf
+schemaFields: dist/records.d.ts#schemaFields
+unknownFields: dist/records.d.ts#unknownFields
 
 ## ./chart (dist/chart.d.ts): names
 
@@ -209,6 +227,12 @@ checkChart: dist/chart.d.ts#checkChart
 checkChoice: dist/chart.d.ts#checkChoice
 choiceOfChart: dist/chart.d.ts#choiceOfChart
 proposeCharts: dist/chart.d.ts#proposeCharts
+
+## ./chart-viewers (dist/chart-viewers.d.ts): names
+
+CHART_VIEWER_IDS: dist/chart-viewers.d.ts#CHART_VIEWER_IDS
+ChartViewerId: dist/chart-viewers.d.ts#ChartViewerId
+chartViewers: dist/chart-viewers.d.ts#chartViewers
 
 ## ./element (dist/element.d.ts): names
 
@@ -237,6 +261,9 @@ ChoiceProps: dist/kit-mounts.d.ts#ChoiceProps
 DRAG_START_PX: dist/kit-drag.d.ts#DRAG_START_PX
 DragOptions: dist/kit-drag.d.ts#DragOptions
 DragPoint: dist/kit-drag.d.ts#DragPoint
+DragScroll: dist/kit-drag.d.ts#DragScroll
+EDGE_PX: dist/kit-drag.d.ts#EDGE_PX
+EDGE_SPEED: dist/kit-drag.d.ts#EDGE_SPEED
 FIND_AT: dist/kit-choice.d.ts#FIND_AT
 FOLD_AT: dist/kit-choice.d.ts#FOLD_AT
 HOLD_MS: dist/kit-drag.d.ts#HOLD_MS
@@ -265,6 +292,7 @@ choiceIn: dist/kit-choice.d.ts#choiceIn
 choiceMount: dist/kit-mounts.d.ts#choiceMount
 choiceNodes: dist/kit-choice.d.ts#choiceNodes
 dragFrom: dist/kit-drag.d.ts#dragFrom
+edgeSpeed: dist/kit-drag.d.ts#edgeSpeed
 el: dist/kit-dom.d.ts#el
 h: dist/kit-dom.d.ts#h
 isDarkPage: dist/kit-dom.d.ts#isDarkPage
@@ -283,8 +311,43 @@ toggleMount: dist/kit-mounts.d.ts#toggleMount
 toggleOn: dist/kit-toggle.d.ts#toggleOn
 watchTheme: dist/kit-dom.d.ts#watchTheme
 
+## ./kit-clock (dist/kit-clock.d.ts): names
+
+prefersCalm: dist/kit-clock.d.ts#prefersCalm
+runInView: dist/kit-clock.d.ts#runInView
+
+## ./kit-drag (dist/kit-drag.d.ts): names
+
+DRAG_START_PX: dist/kit-drag.d.ts#DRAG_START_PX
+DragOptions: dist/kit-drag.d.ts#DragOptions
+DragPoint: dist/kit-drag.d.ts#DragPoint
+DragScroll: dist/kit-drag.d.ts#DragScroll
+EDGE_PX: dist/kit-drag.d.ts#EDGE_PX
+EDGE_SPEED: dist/kit-drag.d.ts#EDGE_SPEED
+HOLD_MS: dist/kit-drag.d.ts#HOLD_MS
+dragFrom: dist/kit-drag.d.ts#dragFrom
+edgeSpeed: dist/kit-drag.d.ts#edgeSpeed
+startDrag: dist/kit-drag.d.ts#startDrag
+
+## ./kit-render (dist/kit-render.d.ts): names
+
+RENDER_PREFIX: dist/kit-render.d.ts#RENDER_PREFIX
+RenderCause: dist/kit-render.d.ts#RenderCause
+RenderFacts: dist/kit-render.d.ts#RenderFacts
+RenderNames: dist/kit-render.d.ts#RenderNames
+RenderRecorderOptions: dist/kit-render.d.ts#RenderRecorderOptions
+RenderState: dist/kit-render.d.ts#RenderState
+renderNames: dist/kit-render.d.ts#renderNames
+renderRecorder: dist/kit-render.d.ts#renderRecorder
+
+## ./links (dist/links.d.ts): names
+
+dataHref: dist/links.d.ts#dataHref
+safeHref: dist/links.d.ts#safeHref
+
 ## ./frame (dist/frame.d.ts): names
 
+CLOSED_FRAME_RULES: dist/frame-rules.d.ts#CLOSED_FRAME_RULES
 DOCUMENT_ADDRESS: dist/frame-mount.d.ts#DOCUMENT_ADDRESS
 DOCUMENT_HEIGHT_MAX: dist/frame-mount.d.ts#DOCUMENT_HEIGHT_MAX
 DOCUMENT_HEIGHT_MIN: dist/frame-mount.d.ts#DOCUMENT_HEIGHT_MIN
@@ -294,15 +357,23 @@ DocumentProps: dist/frame-mount.d.ts#DocumentProps
 FRAME_API: dist/frame-document.d.ts#FRAME_API
 FRAME_ASK: dist/frame-sandbox.d.ts#FRAME_ASK
 FRAME_COMPONENTS: dist/frame-records.d.ts#FRAME_COMPONENTS
+FRAME_DIRECTIVES: dist/frame-rules.d.ts#FRAME_DIRECTIVES
 FRAME_FAULTS: dist/frame-sandbox.d.ts#FRAME_FAULTS
 FRAME_FULL_MAX: dist/frame-sandbox.d.ts#FRAME_FULL_MAX
 FRAME_HEIGHT_MAX: dist/frame-sandbox.d.ts#FRAME_HEIGHT_MAX
 FRAME_HEIGHT_MIN: dist/frame-sandbox.d.ts#FRAME_HEIGHT_MIN
 FRAME_MESSAGES: dist/frame-document.d.ts#FRAME_MESSAGES
+FRAME_REFUSED: dist/frame-document.d.ts#FRAME_REFUSED
+FRAME_RIGHTS: dist/frame-rules.d.ts#FRAME_RIGHTS
+FRAME_RULES: dist/frame-rules.d.ts#FRAME_RULES
 FRAME_SANDBOX: dist/frame-sandbox.d.ts#FRAME_SANDBOX
 FRAME_START: dist/frame-sandbox.d.ts#FRAME_START
+FrameDirective: dist/frame-rules.d.ts#FrameDirective
 FrameDocumentOptions: dist/frame-document.d.ts#FrameDocumentOptions
 FrameMessage: dist/frame-document.d.ts#FrameMessage
+FrameRight: dist/frame-rules.d.ts#FrameRight
+FrameRuleProblem: dist/frame-rules.d.ts#FrameRuleProblem
+FrameRules: dist/frame-rules.d.ts#FrameRules
 ProbeOptions: dist/frame-document.d.ts#ProbeOptions
 SandboxFrame: dist/frame-sandbox.d.ts#SandboxFrame
 SandboxFrameOptions: dist/frame-sandbox.d.ts#SandboxFrameOptions
@@ -310,6 +381,9 @@ documentMount: dist/frame-mount.d.ts#documentMount
 documentProblem: dist/frame-mount.d.ts#documentProblem
 documentWords: dist/frame-mount.d.ts#documentWords
 frameDocument: dist/frame-document.d.ts#frameDocument
+framePolicy: dist/frame-rules.d.ts#framePolicy
+frameRuleProblems: dist/frame-rules.d.ts#frameRuleProblems
+frameSandbox: dist/frame-rules.d.ts#frameSandbox
 probeScript: dist/frame-document.d.ts#probeScript
 readFrameMessage: dist/frame-document.d.ts#readFrameMessage
 sandboxFrame: dist/frame-sandbox.d.ts#sandboxFrame
@@ -852,6 +926,15 @@ export declare function validate(catalog: Catalog, id: string, props: unknown, r
 ### dist/catalog.d.ts#wordsOf
 export declare function wordsOf(record: ComponentRecord, load: (href: string) => Promise<unknown>, props: unknown, rows?: unknown): Promise<Result<readonly string[], readonly CatalogProblem[]>>;
 
+### dist/chart-viewers.d.ts#CHART_VIEWER_IDS
+export declare const CHART_VIEWER_IDS: readonly ChartViewerId[];
+
+### dist/chart-viewers.d.ts#ChartViewerId
+export type ChartViewerId = "chart.line" | "chart.bars" | "chart.lanes" | "chart.matrix" | "chart.ranges";
+
+### dist/chart-viewers.d.ts#chartViewers
+export declare function chartViewers(modules: Readonly<Partial<Record<ChartViewerId, ModuleAddress>>>): Catalog;
+
 ### dist/chart.d.ts#BarsChoice
 export interface BarsChoice {
     readonly kind: "bars";
@@ -1068,6 +1151,9 @@ export declare const FRAME_MESSAGES: {
     readonly measure: "splay-frame-measure";
 };
 
+### dist/frame-document.d.ts#FRAME_REFUSED
+export declare const FRAME_REFUSED = "SecurityPolicyViolation";
+
 ### dist/frame-document.d.ts#FrameDocumentOptions
 export interface FrameDocumentOptions {
     readonly api?: string | undefined;
@@ -1076,6 +1162,7 @@ export interface FrameDocumentOptions {
     readonly style?: string | undefined;
     readonly script?: string | undefined;
     readonly full?: boolean | undefined;
+    readonly rules?: FrameRules | undefined;
 }
 
 ### dist/frame-document.d.ts#FrameMessage
@@ -1164,6 +1251,45 @@ export declare const documentWords: (props: DocumentProps | null | undefined) =>
 
 ### dist/frame-records.d.ts#FRAME_COMPONENTS
 export declare const FRAME_COMPONENTS: readonly ComponentRecord[];
+
+### dist/frame-rules.d.ts#CLOSED_FRAME_RULES
+export declare const CLOSED_FRAME_RULES: FrameRules;
+
+### dist/frame-rules.d.ts#FRAME_DIRECTIVES
+export declare const FRAME_DIRECTIVES: readonly ["default-src", "script-src", "style-src", "img-src", "font-src", "connect-src", "media-src", "frame-src", "worker-src", "object-src", "form-action", "base-uri"];
+
+### dist/frame-rules.d.ts#FRAME_RIGHTS
+export declare const FRAME_RIGHTS: readonly ["allow-scripts", "allow-forms", "allow-popups", "allow-modals", "allow-downloads", "allow-pointer-lock"];
+
+### dist/frame-rules.d.ts#FRAME_RULES
+export declare const FRAME_RULES: FrameRules;
+
+### dist/frame-rules.d.ts#FrameDirective
+export type FrameDirective = (typeof FRAME_DIRECTIVES)[number];
+
+### dist/frame-rules.d.ts#FrameRight
+export type FrameRight = (typeof FRAME_RIGHTS)[number];
+
+### dist/frame-rules.d.ts#FrameRuleProblem
+export interface FrameRuleProblem {
+    readonly pointer: string;
+    readonly words: string;
+}
+
+### dist/frame-rules.d.ts#FrameRules
+export interface FrameRules {
+    readonly rights: readonly FrameRight[];
+    readonly content?: Readonly<Partial<Record<FrameDirective, readonly string[]>>> | undefined;
+}
+
+### dist/frame-rules.d.ts#framePolicy
+export declare const framePolicy: (rules?: FrameRules) => string;
+
+### dist/frame-rules.d.ts#frameRuleProblems
+export declare function frameRuleProblems(rules: FrameRules): readonly FrameRuleProblem[];
+
+### dist/frame-rules.d.ts#frameSandbox
+export declare const frameSandbox: (rules?: FrameRules) => string;
 
 ### dist/frame-sandbox.d.ts#FRAME_ASK
 export declare const FRAME_ASK = "splay.frame.ask.duration";
@@ -1327,6 +1453,7 @@ export interface DragOptions {
     readonly label: string;
     readonly ghostClass?: string;
     readonly hold?: number;
+    readonly scroll?: DragScroll;
     held?(): void;
     start?(): void;
     move?(point: DragPoint, copy: boolean): void;
@@ -1340,11 +1467,26 @@ export interface DragPoint {
     readonly y: number;
 }
 
+### dist/kit-drag.d.ts#DragScroll
+export interface DragScroll {
+    readonly of: Element;
+    cover?(): number | undefined;
+}
+
+### dist/kit-drag.d.ts#EDGE_PX
+export declare const EDGE_PX = 56;
+
+### dist/kit-drag.d.ts#EDGE_SPEED
+export declare const EDGE_SPEED = 900;
+
 ### dist/kit-drag.d.ts#HOLD_MS
 export declare const HOLD_MS = 350;
 
 ### dist/kit-drag.d.ts#dragFrom
 export declare function dragFrom(root: HTMLElement, pick: (event: PointerEvent) => DragOptions | undefined): () => void;
+
+### dist/kit-drag.d.ts#edgeSpeed
+export declare function edgeSpeed(y: number, top: number, bottom: number): number;
 
 ### dist/kit-drag.d.ts#startDrag
 export declare function startDrag(event: PointerEvent, options: DragOptions): void;
@@ -1478,6 +1620,12 @@ export declare function splitLayout(container: Size, ratio?: number): {
     left: Size;
     right: Size;
 };
+
+### dist/links.d.ts#dataHref
+export declare function dataHref(value: unknown): string | undefined;
+
+### dist/links.d.ts#safeHref
+export declare function safeHref(value: unknown): string | undefined;
 
 ### dist/mount-host.d.ts#MountFailure
 export interface MountFailure {
@@ -1614,6 +1762,41 @@ export interface ReactRef<T> {
 ### dist/react.d.ts#mountComponent
 export declare function mountComponent<Props, Rows, El extends HostElement, Node>(react: ReactParts<Node>, mount: Mount<Props, Rows, El>, options: MountComponentOptions): MountView<Props, Rows, Node>;
 
+### dist/records.d.ts#EntryFill
+export type EntryFill = Pick<ComponentRecord, "places" | "module"> & Partial<Omit<ComponentRecord, "id" | "hint" | "order">>;
+
+### dist/records.d.ts#RECORD_KEYS
+export declare const RECORD_KEYS: ReadonlySet<string>;
+
+### dist/records.d.ts#RecordEntry
+export type RecordEntry = Pick<ComponentRecord, "id" | "hint"> & Partial<Omit<ComponentRecord, "id" | "hint" | "order">>;
+
+### dist/records.d.ts#RecordsOptions
+export interface RecordsOptions<E extends RecordEntry> {
+    readonly order?: number;
+    fill(entry: E): EntryFill;
+}
+
+### dist/records.d.ts#SchemaField
+export interface SchemaField {
+    readonly at: string;
+    readonly name: string;
+    readonly required: boolean;
+    readonly says: string;
+}
+
+### dist/records.d.ts#bareRecord
+export declare function bareRecord(record: ComponentRecord): ComponentRecord;
+
+### dist/records.d.ts#recordsOf
+export declare function recordsOf<E extends RecordEntry>(entries: readonly E[], options: RecordsOptions<E>): readonly (E & ComponentRecord)[];
+
+### dist/records.d.ts#schemaFields
+export declare function schemaFields(schema: JsonSchema, at?: string): SchemaField[];
+
+### dist/records.d.ts#unknownFields
+export declare function unknownFields(value: unknown, schema: JsonSchema): string[];
+
 ### dist/registry.d.ts#Registry
 export interface Registry<Output> {
     register: (type: DataType, factory: ViewerFactory<Output>) => void;
@@ -1637,17 +1820,6 @@ export declare function isDynamic(value: unknown): value is (ctx: ResolveContext
 
 ### dist/resolve.d.ts#resolve
 export declare function resolve<T>(value: DynamicValue<T>, context?: ResolveContext): Promise<T>;
-
-### dist/schema-fields.d.ts#SchemaField
-export interface SchemaField {
-    readonly at: string;
-    readonly name: string;
-    readonly required: boolean;
-    readonly says: string;
-}
-
-### dist/schema-fields.d.ts#schemaFields
-export declare function schemaFields(schema: JsonSchema, at?: string): SchemaField[];
 
 ### dist/shape-tables.d.ts#ShapeTable
 export interface ShapeTable {
