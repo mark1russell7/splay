@@ -25,7 +25,9 @@ jobs:
     uses: mark1russell7/template/.github/workflows/reusable-ci.yml@b7155a3633c8412450706a6074830f2b1028cd45 # main
     with:
       # check:conventions: the rules of @mark1russell7/conventions, with the settings in package.json
-      scripts: build test typecheck check:conventions
+      # check:api: the report of the API (test/api/public-api.txt), against the build. The shared CI checks the
+      # version bump of an API change (api-report semver) only when this list names check:api
+      scripts: build test typecheck check:conventions check:api
       node-versions: '["22", "24"]'
       os: '["ubuntu-latest", "windows-latest", "macos-latest"]'
       # The files of the tarball
