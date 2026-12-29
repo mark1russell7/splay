@@ -22,7 +22,9 @@ concurrency:
 
 jobs:
   ci:
-    uses: mark1russell7/template/.github/workflows/reusable-ci.yml@b7155a3633c8412450706a6074830f2b1028cd45 # main
+    uses: mark1russell7/template/.github/workflows/reusable-ci.yml@9347daa39c940331f40e39677ef6e4fb2546db35 # main
+    secrets:
+      CONVENTIONS_PRIVATE_NAMES: ${{ secrets.CONVENTIONS_PRIVATE_NAMES }}
     with:
       # check:conventions: the rules of @mark1russell7/conventions, with the settings in package.json
       # check:api: the report of the API (test/api/public-api.txt), against the build. The shared CI checks the
@@ -36,7 +38,7 @@ jobs:
   # The site of .github/site.json: the build, the site check and the probe, with no deploy (CI.md of the
   # template, "The site config"). The Pages workflow deploys the same site from main.
   site:
-    uses: mark1russell7/template/.github/workflows/reusable-pages-check.yml@b7155a3633c8412450706a6074830f2b1028cd45 # main
+    uses: mark1russell7/template/.github/workflows/reusable-pages-check.yml@9347daa39c940331f40e39677ef6e4fb2546db35 # main
     permissions:
       contents: read
 
@@ -50,6 +52,6 @@ jobs:
     timeout-minutes: 10
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@b7155a3633c8412450706a6074830f2b1028cd45 # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@9347daa39c940331f40e39677ef6e4fb2546db35 # main
         with:
           needs: ${{ toJSON(needs) }}
