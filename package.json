@@ -147,7 +147,7 @@
     "access": "public",
     "provenance": true
   },
-  "packageManager": "pnpm@12.24.0",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=22"
   },
@@ -167,7 +167,7 @@
     "@mark1russell7/api-report": "^0.5.0",
     "@mark1russell7/coeval": "^0.40.0",
     "@mark1russell7/conventions": "^0.70.0",
-    "@mark1russell7/cue": "^7.0.0",
+    "@mark1russell7/cue": "^8.0.0",
     "@mark1russell7/rigor-generators": "^0.2.10",
     "@mark1russell7/rigor-testkit": "^0.2.18",
     "@opentelemetry/api": "^1.10.0",
