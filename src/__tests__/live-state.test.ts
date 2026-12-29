@@ -1,5 +1,6 @@
 import { err, ok } from "@mark1russell7/optional";
 import { assertSpansEnded, captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
+import { seedOf } from "@mark1russell7/rigor-generators";
 import fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -363,8 +364,32 @@ describe("liveSources", () => {
     expect([tries, sources.open]).toEqual([3, 1]);
   });
 
+  it("tries again with the same input after a subscribe that threw, but not from onState", () => {
+    let connected = false;
+    let tries = 0;
+    const source = fakeSource();
+    const sources = liveSources((name, operation, input, listener) => {
+      tries += 1;
+      if (!connected) throw new Error("no channel");
+      return source.subscribe(name, operation, input, listener);
+    });
+    let part: LiveFollow | undefined;
+    part = sources.follow(CONFIG, { values: { team: "a" }, onState: () => part?.values({ team: "a" }) });
+    expect([tries, part.state.status]).toEqual([1, "failed"]);
+    part.values({ team: "a" });
+    expect([tries, part.state.status]).toEqual([2, "failed"]);
+    connected = true;
+    part.values({ team: "a" });
+    source.subs[0]!.listener.value([1]);
+    part.values({ team: "a" });
+    expect([tries, part.state]).toEqual([3, { status: "live", value: [1] }]);
+    part.end();
+    expect([source.subs[0]!.ends, sources.open]).toEqual([1, 0]);
+  });
+
   it("continues with the other parts when a part or an end function throws, and the page gets the error", () => {
     const rejected: unknown[] = [];
+    const warnings: string[] = [];
     vi.spyOn(Promise, "reject").mockImplementation((error: unknown) => {
       rejected.push((error as Error).message);
       return Promise.resolve() as never;
@@ -376,7 +401,7 @@ describe("liveSources", () => {
         end();
         throw new Error("no end");
       };
-    });
+    }, { logger: { warn: (words) => warnings.push(words) } });
     const bad = sources.follow(CONFIG, {
       values: { team: "a" },
       onState: () => {
@@ -388,7 +413,14 @@ describe("liveSources", () => {
     expect(good.part.state).toEqual({ status: "live", value: [1] });
     bad.end();
     good.part.end();
+    const broken = sources.follow(null as never, {
+      onState: () => {
+        throw new Error("no page");
+      },
+    });
+    expect([broken.state.status, rejected.pop(), warnings.splice(3).length]).toEqual(["failed", "no page", 2]);
     expect(rejected).toEqual(["no view", "no view", "no end"]);
+    expect(warnings).toEqual(["The function onState of the live part tasks.list threw: no view", "The function onState of the live part tasks.list threw: no view", "The function end of the live part tasks.list threw: no end"]);
     expect(sources.open).toBe(0);
   });
 
@@ -539,14 +571,14 @@ describe("the order rules (property)", () => {
   it("holds for each order of subscribe, value, error and end", () => {
     fc.assert(
       fc.property(fc.array(command, { maxLength: 40 }), eager, (commands, first) => run(commands, first, [])),
-      { numRuns: 1000 },
+      { seed: seedOf("live: each order"), numRuns: 1000 },
     );
   });
 
   it("holds when the parts start commands in the middle of a call", () => {
     fc.assert(
       fc.property(fc.array(command, { maxLength: 30 }), eager, fc.array(command, { minLength: 1, maxLength: 12 }), run),
-      { numRuns: 1000 },
+      { seed: seedOf("live: commands in a call"), numRuns: 1000 },
     );
   });
 });

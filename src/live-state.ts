@@ -122,8 +122,8 @@ export interface LiveFollow {
   /** The state of the part. After `end`, it is `idle`. */
   readonly state: LiveState;
   /**
-   * This function takes the new values of the page. The same input does nothing. A new input keeps the old value and the
-   * old subscription until the new one has its first answer.
+   * This function takes the new values of the page. A new input keeps the old value and the old subscription until the new
+   * one has its first answer. The same input does nothing, but it tries again after a subscribe function that threw.
    */
   values(values: Fields): void;
   /** This function ends the follow. A second call does nothing. */
@@ -164,15 +164,6 @@ function wordsOf(cause: unknown): string {
 }
 
 const errorOf = (stage: LiveError["stage"], cause: unknown): LiveError => ({ stage, words: wordsOf(cause), cause });
-
-/** This function starts a function of the host. An error goes to the page as an unhandled rejection, so the other parts continue. */
-function apart(work: () => void): void {
-  try {
-    work();
-  } catch (error) {
-    void Promise.reject(error);
-  }
-}
 
 /** This function tells if two states have the same content, so a part gives no event for the second one. */
 const sameState = (a: LiveState, b: LiveState): boolean =>
@@ -218,6 +209,16 @@ export function liveSources(subscribe: LiveSubscribe, options: LiveSourcesOption
   const warn = (part: Pick<LivePartConfig, "source" | "operation">, error: LiveError): void =>
     logger?.warn(`The live part ${part.operation} of the source ${part.source} failed: ${error.words}`, { ...(attributesOf(part) as Record<string, string>), [ATTR_ERROR_TYPE]: typeOfError(error.cause) });
 
+  /** This function starts a function of the host. An error goes to the log and to the page as an unhandled rejection, so the other parts continue. */
+  const apart = (part: Pick<LivePartConfig, "source" | "operation">, name: string, work: () => void): void => {
+    try {
+      work();
+    } catch (error) {
+      logger?.warn(`The function ${name} of the live part ${part.operation} threw: ${wordsOf(error)}`, { ...(attributesOf(part) as Record<string, string>), [ATTR_ERROR_TYPE]: typeOfError(error) });
+      void Promise.reject(error);
+    }
+  };
+
   const channelOf = (key: string, { source, operation }: LivePartConfig): Channel => {
     const found = channels.get(key);
     if (found !== undefined) return found;
@@ -254,7 +255,7 @@ export function liveSources(subscribe: LiveSubscribe, options: LiveSourcesOption
       if (channels.get(channel.key) === channel) channels.delete(channel.key);
       first("end");
       count("end");
-      if (stop !== undefined) apart(stop);
+      if (stop !== undefined) apart(channel, "end", stop);
     };
     const listener: LiveListener = {
       value(value) {
@@ -294,7 +295,7 @@ export function liveSources(subscribe: LiveSubscribe, options: LiveSourcesOption
     const ends = made as () => void;
     // The last part can leave in the middle of the call, before the host gave the function.
     if (channel.live) stop = ends;
-    else apart(ends);
+    else apart(channel, "end", ends);
   };
 
   const enter = (link: Link): void => {
@@ -314,19 +315,25 @@ export function liveSources(subscribe: LiveSubscribe, options: LiveSourcesOption
 
   const follow = (definition: LivePartConfig, { values: atStart = {}, read, onState }: LiveFollowOptions): LiveFollow => {
     const checked = checkLivePart(definition);
+    const named = checked.tag === "ok" ? checked.value : { source: "", operation: "" };
     let shown: Link | undefined;
     let next: Link | undefined;
     /** The state of a part with no link. */
     let rest: LiveState = IDLE;
     let state: LiveState | undefined;
     let ended = false;
+    /** The part is in a call of `onState`. */
+    let tells = false;
 
     const publish = (): void => {
       if (ended) return;
       const now = shown === undefined ? rest : next === undefined ? shown.state : joinLive(shown.state, next.state);
       if (state !== undefined && sameState(state, now)) return;
       state = now;
-      apart(() => onState(now));
+      const outer = tells;
+      tells = true;
+      apart(named, "onState", () => onState(now));
+      tells = outer;
     };
 
     const refuse = (part: LivePartConfig, cause: unknown): LiveError => {
@@ -397,10 +404,12 @@ export function liveSources(subscribe: LiveSubscribe, options: LiveSourcesOption
         warn(part, error);
         return pause({ status: "failed", error });
       }
-      if ((next ?? shown)?.channel.key === key) return;
+      const at = next ?? shown;
+      // A subscription that did not start has no source. New values try again, but not from `onState`: that has no end.
+      if (at?.channel.key === key && (at.channel.live || tells)) return;
       let old = next;
       next = undefined;
-      if (shown?.channel.key !== key) {
+      if (shown?.channel.key !== key || !shown.channel.live) {
         const link = linkTo(part, channelOf(key, part));
         if (shown !== undefined && hasValue(shown.state)) next = link;
         else {

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { err, ok } from "@mark1russell7/optional";
+import { seedOf } from "@mark1russell7/rigor-generators";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { Mount } from "../catalog.js";
@@ -265,7 +266,7 @@ describe("the leak test of mountLive", () => {
         expect([listeners.size, sources.open, lives()]).toEqual([0, 0, 0]);
         expect(elements.every((el) => el.text === "" && el.attributes.size === 0)).toBe(true);
       }),
-      { numRuns: 300 },
+      { seed: seedOf("live: no leak"), numRuns: 300 },
     );
   });
 });
