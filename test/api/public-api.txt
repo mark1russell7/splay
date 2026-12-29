@@ -145,6 +145,7 @@ type ControlRule: ./catalog#ControlRule
 type ControlShow: ./catalog#ControlShow
 type ControlSize: ./catalog#ControlSize
 type ControlsCost: ./catalog#ControlsCost
+type EntryFill: ./catalog#EntryFill
 Fit: ./catalog#Fit
 Fixture: ./catalog#Fixture
 type JsonSchema: @mark1russell7/optional/schema#JsonSchema (external)
@@ -168,12 +169,15 @@ type Mounted: ./catalog#Mounted
 OlderMajor: ./catalog#OlderMajor
 RankQuery: ./catalog#RankQuery
 Ranked: ./catalog#Ranked
+type RecordEntry: ./catalog#RecordEntry
+type RecordsOptions: ./catalog#RecordsOptions
 ResolvedBlock: ./catalog#ResolvedBlock
 SHAPE_SCORE: ./catalog#SHAPE_SCORE
 type SchemaField: ./catalog#SchemaField
 TextFunction: ./catalog#TextFunction
 VIEW_KINDS: ./catalog#VIEW_KINDS
 ViewKind: ./catalog#ViewKind
+bareRecord: ./catalog#bareRecord
 checkCatalog: ./catalog#checkCatalog
 checkControl: ./catalog#checkControl
 checkControls: ./catalog#checkControls
@@ -183,10 +187,24 @@ costOfControls: ./catalog#costOfControls
 describe: ./catalog#describe
 list: ./catalog#list
 rank: ./catalog#rank
+recordsOf: ./catalog#recordsOf
 resolveMajor: ./catalog#resolveMajor
 schemaFields: ./catalog#schemaFields
+unknownFields: ./catalog#unknownFields
 validate: ./catalog#validate
 wordsOf: ./catalog#wordsOf
+
+## ./records (dist/records.d.ts): names
+
+EntryFill: ./catalog#EntryFill
+RECORD_KEYS: ./records#RECORD_KEYS
+RecordEntry: ./catalog#RecordEntry
+RecordsOptions: ./catalog#RecordsOptions
+SchemaField: ./catalog#SchemaField
+bareRecord: ./catalog#bareRecord
+recordsOf: ./catalog#recordsOf
+schemaFields: ./catalog#schemaFields
+unknownFields: ./catalog#unknownFields
 
 ## ./chart (dist/chart.d.ts): names
 
@@ -209,6 +227,12 @@ checkChart: ./chart#checkChart
 checkChoice: ./chart#checkChoice
 choiceOfChart: ./chart#choiceOfChart
 proposeCharts: ./chart#proposeCharts
+
+## ./chart-viewers (dist/chart-viewers.d.ts): names
+
+CHART_VIEWER_IDS: ./chart-viewers#CHART_VIEWER_IDS
+ChartViewerId: ./chart-viewers#ChartViewerId
+chartViewers: ./chart-viewers#chartViewers
 
 ## ./element (dist/element.d.ts): names
 
@@ -237,6 +261,9 @@ ChoiceProps: ./kit#ChoiceProps
 DRAG_START_PX: ./kit#DRAG_START_PX
 DragOptions: ./kit#DragOptions
 DragPoint: ./kit#DragPoint
+DragScroll: ./kit#DragScroll
+EDGE_PX: ./kit#EDGE_PX
+EDGE_SPEED: ./kit#EDGE_SPEED
 FIND_AT: ./kit#FIND_AT
 FOLD_AT: ./kit#FOLD_AT
 HOLD_MS: ./kit#HOLD_MS
@@ -265,6 +292,7 @@ choiceIn: ./kit#choiceIn
 choiceMount: ./kit#choiceMount
 choiceNodes: ./kit#choiceNodes
 dragFrom: ./kit#dragFrom
+edgeSpeed: ./kit#edgeSpeed
 el: ./kit#el
 h: ./kit#h
 isDarkPage: ./kit#isDarkPage
@@ -283,8 +311,43 @@ toggleMount: ./kit#toggleMount
 toggleOn: ./kit#toggleOn
 watchTheme: ./kit#watchTheme
 
+## ./kit-clock (dist/kit-clock.d.ts): names
+
+prefersCalm: ./kit#prefersCalm
+runInView: ./kit#runInView
+
+## ./kit-drag (dist/kit-drag.d.ts): names
+
+DRAG_START_PX: ./kit#DRAG_START_PX
+DragOptions: ./kit#DragOptions
+DragPoint: ./kit#DragPoint
+DragScroll: ./kit#DragScroll
+EDGE_PX: ./kit#EDGE_PX
+EDGE_SPEED: ./kit#EDGE_SPEED
+HOLD_MS: ./kit#HOLD_MS
+dragFrom: ./kit#dragFrom
+edgeSpeed: ./kit#edgeSpeed
+startDrag: ./kit#startDrag
+
+## ./kit-render (dist/kit-render.d.ts): names
+
+RENDER_PREFIX: ./kit#RENDER_PREFIX
+RenderCause: ./kit#RenderCause
+RenderFacts: ./kit#RenderFacts
+RenderNames: ./kit#RenderNames
+RenderRecorderOptions: ./kit#RenderRecorderOptions
+RenderState: ./kit#RenderState
+renderNames: ./kit#renderNames
+renderRecorder: ./kit#renderRecorder
+
+## ./links (dist/links.d.ts): names
+
+dataHref: ./links#dataHref
+safeHref: ./links#safeHref
+
 ## ./frame (dist/frame.d.ts): names
 
+CLOSED_FRAME_RULES: ./frame#CLOSED_FRAME_RULES
 DOCUMENT_ADDRESS: ./frame#DOCUMENT_ADDRESS
 DOCUMENT_HEIGHT_MAX: ./frame#DOCUMENT_HEIGHT_MAX
 DOCUMENT_HEIGHT_MIN: ./frame#DOCUMENT_HEIGHT_MIN
@@ -294,15 +357,23 @@ DocumentProps: ./frame#DocumentProps
 FRAME_API: ./frame#FRAME_API
 FRAME_ASK: ./frame#FRAME_ASK
 FRAME_COMPONENTS: ./frame#FRAME_COMPONENTS
+FRAME_DIRECTIVES: ./frame#FRAME_DIRECTIVES
 FRAME_FAULTS: ./frame#FRAME_FAULTS
 FRAME_FULL_MAX: ./frame#FRAME_FULL_MAX
 FRAME_HEIGHT_MAX: ./frame#FRAME_HEIGHT_MAX
 FRAME_HEIGHT_MIN: ./frame#FRAME_HEIGHT_MIN
 FRAME_MESSAGES: ./frame#FRAME_MESSAGES
+FRAME_REFUSED: ./frame#FRAME_REFUSED
+FRAME_RIGHTS: ./frame#FRAME_RIGHTS
+FRAME_RULES: ./frame#FRAME_RULES
 FRAME_SANDBOX: ./frame#FRAME_SANDBOX
 FRAME_START: ./frame#FRAME_START
+FrameDirective: ./frame#FrameDirective
 FrameDocumentOptions: ./frame#FrameDocumentOptions
 FrameMessage: ./frame#FrameMessage
+FrameRight: ./frame#FrameRight
+FrameRuleProblem: ./frame#FrameRuleProblem
+FrameRules: ./frame#FrameRules
 ProbeOptions: ./frame#ProbeOptions
 SandboxFrame: ./frame#SandboxFrame
 SandboxFrameOptions: ./frame#SandboxFrameOptions
@@ -310,6 +381,9 @@ documentMount: ./frame#documentMount
 documentProblem: ./frame#documentProblem
 documentWords: ./frame#documentWords
 frameDocument: ./frame#frameDocument
+framePolicy: ./frame#framePolicy
+frameRuleProblems: ./frame#frameRuleProblems
+frameSandbox: ./frame#frameSandbox
 probeScript: ./frame#probeScript
 readFrameMessage: ./frame#readFrameMessage
 sandboxFrame: ./frame#sandboxFrame
@@ -892,6 +966,9 @@ export interface ControlsCost {
     readonly unmeasured: readonly string[];
 }
 
+### ./catalog#EntryFill
+export type EntryFill = Pick<ComponentRecord, "places" | "module"> & Partial<Omit<ComponentRecord, "id" | "hint" | "order">>;
+
 ### ./catalog#Fit
 export interface Fit {
     readonly words: readonly string[];
@@ -1040,6 +1117,15 @@ export interface Ranked {
     readonly reasons: readonly string[];
 }
 
+### ./catalog#RecordEntry
+export type RecordEntry = Pick<ComponentRecord, "id" | "hint"> & Partial<Omit<ComponentRecord, "id" | "hint" | "order">>;
+
+### ./catalog#RecordsOptions
+export interface RecordsOptions<E extends RecordEntry> {
+    readonly order?: number;
+    fill(entry: E): EntryFill;
+}
+
 ### ./catalog#ResolvedBlock
 export interface ResolvedBlock {
     readonly record: ComponentRecord;
@@ -1070,6 +1156,9 @@ export declare const VIEW_KINDS: readonly ViewKind[];
 ### ./catalog#ViewKind
 export type ViewKind = "chart" | "table" | "diagram" | "cards" | "sequence" | "figures" | "text" | "frame";
 
+### ./catalog#bareRecord
+export declare function bareRecord(record: ComponentRecord): ComponentRecord;
+
 ### ./catalog#checkCatalog
 export declare function checkCatalog(catalog: unknown, shapes?: readonly Shape[]): Result<Catalog, readonly CatalogProblem[]>;
 
@@ -1097,11 +1186,17 @@ export declare function list(catalog: Catalog, filter?: ListFilter): ComponentRe
 ### ./catalog#rank
 export declare function rank(catalog: Catalog, query?: RankQuery, shapes?: readonly Shape[]): Ranked[];
 
+### ./catalog#recordsOf
+export declare function recordsOf<E extends RecordEntry>(entries: readonly E[], options: RecordsOptions<E>): readonly (E & ComponentRecord)[];
+
 ### ./catalog#resolveMajor
 export declare function resolveMajor(catalog: Catalog, ref: string, props: unknown): Result<ResolvedBlock, readonly CatalogProblem[]>;
 
 ### ./catalog#schemaFields
 export declare function schemaFields(schema: JsonSchema, at?: string): SchemaField[];
+
+### ./catalog#unknownFields
+export declare function unknownFields(value: unknown, schema: JsonSchema): string[];
 
 ### ./catalog#validate
 export declare function validate(catalog: Catalog, id: string, props: unknown, rows?: unknown, shapes?: readonly Shape[]): CatalogProblem[];
@@ -1193,6 +1288,15 @@ export declare function choiceOfChart(doc: ChartDoc, options?: ChoiceOptions): R
 ### ./chart#proposeCharts
 export declare function proposeCharts(source: Source, fields: SourceDescription, catalog: Catalog, shapes?: readonly Shape[]): ChartDoc[];
 
+### ./chart-viewers#CHART_VIEWER_IDS
+export declare const CHART_VIEWER_IDS: readonly ChartViewerId[];
+
+### ./chart-viewers#ChartViewerId
+export type ChartViewerId = "chart.line" | "chart.bars" | "chart.lanes" | "chart.matrix" | "chart.ranges";
+
+### ./chart-viewers#chartViewers
+export declare function chartViewers(modules: Readonly<Partial<Record<ChartViewerId, ModuleAddress>>>): Catalog;
+
 ### ./element#MOUNT_ERROR_EVENT
 export declare const MOUNT_ERROR_EVENT = "mount-error";
 
@@ -1243,6 +1347,9 @@ export interface PageElement extends HostElement {
 ### ./element#defineMount
 export declare function defineMount<Props, Rows, El extends PageElement, PageEvent>(page: MountPage<El, PageEvent>, tag: string, mount: Mount<Props, Rows, El>, options?: MountElementOptions): void;
 
+### ./frame#CLOSED_FRAME_RULES
+export declare const CLOSED_FRAME_RULES: FrameRules;
+
 ### ./frame#DOCUMENT_ADDRESS
 export declare const DOCUMENT_ADDRESS = "^(?:/(?!/)|https://[^/])[^\\s\\\\<>\"#]*$";
 
@@ -1286,6 +1393,9 @@ export declare const FRAME_ASK = "splay.frame.ask.duration";
 ### ./frame#FRAME_COMPONENTS
 export declare const FRAME_COMPONENTS: readonly ComponentRecord[];
 
+### ./frame#FRAME_DIRECTIVES
+export declare const FRAME_DIRECTIVES: readonly ["default-src", "script-src", "style-src", "img-src", "font-src", "connect-src", "media-src", "frame-src", "worker-src", "object-src", "form-action", "base-uri"];
+
 ### ./frame#FRAME_FAULTS
 export declare const FRAME_FAULTS = "splay.frame.faults";
 
@@ -1311,11 +1421,23 @@ export declare const FRAME_MESSAGES: {
     readonly measure: "splay-frame-measure";
 };
 
+### ./frame#FRAME_REFUSED
+export declare const FRAME_REFUSED = "SecurityPolicyViolation";
+
+### ./frame#FRAME_RIGHTS
+export declare const FRAME_RIGHTS: readonly ["allow-scripts", "allow-forms", "allow-popups", "allow-modals", "allow-downloads", "allow-pointer-lock"];
+
+### ./frame#FRAME_RULES
+export declare const FRAME_RULES: FrameRules;
+
 ### ./frame#FRAME_SANDBOX
 export declare const FRAME_SANDBOX = "allow-scripts allow-forms allow-popups";
 
 ### ./frame#FRAME_START
 export declare const FRAME_START = "splay.frame.start.duration";
+
+### ./frame#FrameDirective
+export type FrameDirective = (typeof FRAME_DIRECTIVES)[number];
 
 ### ./frame#FrameDocumentOptions
 export interface FrameDocumentOptions {
@@ -1325,6 +1447,7 @@ export interface FrameDocumentOptions {
     readonly style?: string | undefined;
     readonly script?: string | undefined;
     readonly full?: boolean | undefined;
+    readonly rules?: FrameRules | undefined;
 }
 
 ### ./frame#FrameMessage
@@ -1346,6 +1469,21 @@ export type FrameMessage = {
     readonly name: string;
     readonly message: string;
 };
+
+### ./frame#FrameRight
+export type FrameRight = (typeof FRAME_RIGHTS)[number];
+
+### ./frame#FrameRuleProblem
+export interface FrameRuleProblem {
+    readonly pointer: string;
+    readonly words: string;
+}
+
+### ./frame#FrameRules
+export interface FrameRules {
+    readonly rights: readonly FrameRight[];
+    readonly content?: Readonly<Partial<Record<FrameDirective, readonly string[]>>> | undefined;
+}
 
 ### ./frame#ProbeOptions
 export interface ProbeOptions {
@@ -1383,6 +1521,15 @@ export declare const documentWords: (props: DocumentProps | null | undefined) =>
 
 ### ./frame#frameDocument
 export declare function frameDocument(html: string, options?: FrameDocumentOptions): string;
+
+### ./frame#framePolicy
+export declare const framePolicy: (rules?: FrameRules) => string;
+
+### ./frame#frameRuleProblems
+export declare function frameRuleProblems(rules: FrameRules): readonly FrameRuleProblem[];
+
+### ./frame#frameSandbox
+export declare const frameSandbox: (rules?: FrameRules) => string;
 
 ### ./frame#probeScript
 export declare function probeScript(): string;
@@ -1464,6 +1611,7 @@ export interface DragOptions {
     readonly label: string;
     readonly ghostClass?: string;
     readonly hold?: number;
+    readonly scroll?: DragScroll;
     held?(): void;
     start?(): void;
     move?(point: DragPoint, copy: boolean): void;
@@ -1476,6 +1624,18 @@ export interface DragPoint {
     readonly x: number;
     readonly y: number;
 }
+
+### ./kit#DragScroll
+export interface DragScroll {
+    readonly of: Element;
+    cover?(): number | undefined;
+}
+
+### ./kit#EDGE_PX
+export declare const EDGE_PX = 56;
+
+### ./kit#EDGE_SPEED
+export declare const EDGE_SPEED = 900;
 
 ### ./kit#FIND_AT
 export declare const FIND_AT = 24;
@@ -1592,6 +1752,9 @@ export declare function choiceNodes(options: ChoiceOptions): ChoiceBox;
 ### ./kit#dragFrom
 export declare function dragFrom(root: HTMLElement, pick: (event: PointerEvent) => DragOptions | undefined): () => void;
 
+### ./kit#edgeSpeed
+export declare function edgeSpeed(y: number, top: number, bottom: number): number;
+
 ### ./kit#el
 export declare function el(tag: string, attrs?: Attrs, ...kids: Kid[]): Element;
 
@@ -1648,6 +1811,12 @@ export declare function toggleOn(row: Element): boolean;
 ### ./kit#watchTheme
 export declare function watchTheme(page: Document, run: () => void): () => void;
 
+### ./links#dataHref
+export declare function dataHref(value: unknown): string | undefined;
+
+### ./links#safeHref
+export declare function safeHref(value: unknown): string | undefined;
+
 ### ./react#MountComponentOptions
 export interface MountComponentOptions {
     readonly name: string;
@@ -1691,6 +1860,9 @@ export interface ReactRef<T> {
 
 ### ./react#mountComponent
 export declare function mountComponent<Props, Rows, El extends HostElement, Node>(react: ReactParts<Node>, mount: Mount<Props, Rows, El>, options: MountComponentOptions): MountView<Props, Rows, Node>;
+
+### ./records#RECORD_KEYS
+export declare const RECORD_KEYS: ReadonlySet<string>;
 
 ### ./shapes#FieldKind
 export type FieldKind = "number" | "text" | "key" | "time" | "point" | "json";

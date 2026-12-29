@@ -72,6 +72,15 @@ describe("a sandboxed frame", () => {
     expect([last().title, last().getAttribute("referrerpolicy"), last().srcdoc.includes("<body><p>x</p></body>")]).toEqual(["A reply", "no-referrer", true]);
   });
 
+  it("gets the rights and the policy of its rules, and a bad rule makes no frame", () => {
+    sandboxFrame("<p>x</p>", { title: "A reply", rules: entry.CLOSED_FRAME_RULES });
+    expect(last().getAttribute("sandbox")).toBe("allow-scripts");
+    expect(last().srcdoc).toContain("content=\"default-src 'none'");
+    const count = frames.length;
+    expect(() => sandboxFrame("<p>x</p>", { title: "A reply", rules: { rights: ["allow-same-origin"] } as never })).toThrow("/rights/0");
+    expect(frames).toHaveLength(count);
+  });
+
   it("follows the height of its content between its limits, and only for its own window", () => {
     sandboxFrame("", { title: "a", minHeight: 100, maxHeight: 500 });
     const first = last();
@@ -139,8 +148,12 @@ describe("a sandboxed frame", () => {
     say(last(), { type: M.ready });
     say(last(), { type: M.ready });
     say(last(), { type: M.fault, name: "TypeError", message: "x is not a function" });
-    expect(points.map(({ name }) => name)).toEqual([FRAME_START, FRAME_FAULTS]);
-    expect(warn).toHaveBeenCalledWith("A script of a frame failed: x is not a function", { "error.type": "TypeError" });
+    say(last(), { type: M.fault, name: "SecurityPolicyViolation", message: "The rules of the frame refused a load: img-src." });
+    expect(points.map(({ name, attributes }) => [name, attributes?.["splay.frame.fault"]])).toEqual([[FRAME_START, undefined], [FRAME_FAULTS, "script"], [FRAME_FAULTS, "load"]]);
+    expect(warn.mock.calls).toEqual([
+      ["A script of a frame failed: x is not a function", { "error.type": "TypeError" }],
+      ["The rules of the frame refused a load: img-src.", { "error.type": "SecurityPolicyViolation" }],
+    ]);
   });
 
   it("keeps its last data when the new data cannot be sent", () => {

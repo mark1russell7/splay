@@ -3,6 +3,7 @@
  *
  * - The module uses pointer events, not the drag events of HTML. Thus a finger, a pen and a mouse do the same, and the page below gets no event.
  * - The module only gives the points of the drag. The page tells what a drop means.
+ * - With `scroll`, a list scrolls while the pointer is near its upper or its lower end. A finger that drags has no other way to a row out of view.
  * - It writes no data and imports nothing.
  */
 
@@ -10,6 +11,14 @@
 export interface DragPoint {
   readonly x: number;
   readonly y: number;
+}
+
+/** The list that scrolls while a drag is near one of its ends. */
+export interface DragScroll {
+  /** The list or an element in it. The nearest scroll box scrolls, from this element up. With none, the page scrolls. */
+  readonly of: Element;
+  /** This function gives the upper edge of a box that covers the end of the list, in CSS pixels of the viewport. With undefined, no box covers it. */
+  cover?(): number | undefined;
 }
 
 /** The parts of one drag. */
@@ -23,6 +32,8 @@ export interface DragOptions {
    * With none, a finger starts a drag as a mouse does.
    */
   readonly hold?: number;
+  /** The list that scrolls while the pointer is near one of its ends. After each step, `move` gets the same point again. */
+  readonly scroll?: DragScroll;
   /** This function starts in place of the drop when a finger holds and then goes up with no move. */
   held?(): void;
   /** This function starts when the pointer has moved `DRAG_START_PX`. Before that, the press is a click. */
@@ -40,6 +51,62 @@ export const DRAG_START_PX = 6;
 
 /** The time in ms that a finger holds a row of a list before its drag starts. */
 export const HOLD_MS = 350;
+
+/** The height in CSS pixels of the band at each end of a list that scrolls it. */
+export const EDGE_PX = 56;
+
+/** The largest speed of the scroll at an end of a list, in CSS pixels for each second. */
+export const EDGE_SPEED = 900;
+
+/**
+ * This function gives the speed of the scroll for a height of the pointer: below 0 is up, and 0 is no scroll.
+ * The speed rises to the end of the list. Above `top` it stays the largest speed. Below `bottom` there can be a place for a drop, so the speed is 0.
+ */
+export function edgeSpeed(y: number, top: number, bottom: number): number {
+  if (y > bottom) return 0;
+  const down = y - (bottom - EDGE_PX), up = top + EDGE_PX - y;
+  // In a list that is lower than its two bands, the nearer end wins.
+  const deep = Math.max(down, up);
+  return deep <= 0 ? 0 : (down >= up ? 1 : -1) * Math.min(1, deep / EDGE_PX) * EDGE_SPEED;
+}
+
+/** This function tells if an element scrolls its own content. */
+const scrolls = (el: Element, win: Window): boolean => el.scrollHeight > el.clientHeight && /^(auto|scroll)$/.test(win.getComputedStyle(el).overflowY);
+
+/**
+ * This function scrolls a list on each frame while the pointer is near one of its ends. It gives back the function that stops it.
+ * A drag that starts in a band scrolls only after the pointer goes out of the band or nearer to that end.
+ */
+function edgeScroll({ of, cover }: DragScroll, win: Window, from: DragPoint, now: () => DragPoint, scrolled: () => void): () => void {
+  const page = of.ownerDocument;
+  let box: Element | null = of;
+  while (box !== null && box !== page.body && !scrolls(box, win)) box = box.parentElement;
+  if (box === page.body) box = null;
+  const target = box ?? page.scrollingElement;
+  if (target === null) return () => undefined;
+  let frame = 0, before: number | undefined, rest = 0, ready = false;
+  const step = (time: number): void => {
+    frame = win.requestAnimationFrame(step);
+    const seconds = Math.min(50, time - (before ?? time)) / 1000;
+    before = time;
+    const { y } = now();
+    const edge = box?.getBoundingClientRect();
+    const top = Math.max(0, edge?.top ?? 0), end = Math.min(win.innerHeight, edge?.bottom ?? win.innerHeight), covered = cover?.();
+    // A mouse outside the window counts as a mouse at its edge. Below the list there can be a place for a drop, so the list stays there.
+    const speed = edgeSpeed(Math.min(y, win.innerHeight), top, Math.min(end, covered ?? end));
+    ready ||= speed === 0 || (y - from.y) * speed > 0;
+    if (!ready || speed === 0) return void (rest = 0);
+    // A browser can round the place of the scroll, so the part of a pixel waits for the next frame.
+    rest += speed * seconds;
+    const by = Math.trunc(rest), old = target.scrollTop;
+    rest -= by;
+    if (by === 0) return;
+    target.scrollBy({ top: by, behavior: "instant" });
+    if (target.scrollTop !== old) scrolled();
+  };
+  frame = win.requestAnimationFrame(step);
+  return () => win.cancelAnimationFrame(frame);
+}
 
 /** The option of the listeners of the window. It is an object, because the `EventTarget` of Node.js 22 and 24 does not remove a listener for the value `true`. */
 const CAPTURE = { capture: true } as const;
@@ -62,6 +129,8 @@ export function startDrag(event: PointerEvent, options: DragOptions): void {
   const from: DragPoint = { x: event.clientX, y: event.clientY };
   let last = from, moved = false;
   let ghost: HTMLElement | undefined;
+  let copies = false;
+  let still = (): void => undefined;
   const place = (point: DragPoint): void => {
     if (ghost) ghost.style.transform = `translate(${Math.round(point.x)}px, ${Math.round(point.y)}px)`;
   };
@@ -72,6 +141,7 @@ export function startDrag(event: PointerEvent, options: DragOptions): void {
     page.body.append(ghost);
     active.add(source);
     options.start?.();
+    if (options.scroll !== undefined) still = edgeScroll(options.scroll, win, from, () => last, () => options.move?.(last, copies));
   };
   const timer = holds ? win.setTimeout(() => {
     begin();
@@ -92,7 +162,8 @@ export function startDrag(event: PointerEvent, options: DragOptions): void {
     moved ||= far;
     e.preventDefault();
     place(point);
-    options.move?.(point, e.altKey || e.ctrlKey);
+    copies = e.altKey || e.ctrlKey;
+    options.move?.(point, copies);
   };
   const stop = (point?: DragPoint, copy = false): void => {
     win.clearTimeout(timer);
@@ -102,6 +173,7 @@ export function startDrag(event: PointerEvent, options: DragOptions): void {
     win.removeEventListener("pointerdown", second, CAPTURE);
     win.removeEventListener("keydown", key, CAPTURE);
     if (ghost === undefined) return;
+    still();
     ghost.remove();
     active.delete(source);
     if (point !== undefined) {

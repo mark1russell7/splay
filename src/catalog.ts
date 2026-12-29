@@ -18,6 +18,7 @@ import { err, ok, type Result } from "@mark1russell7/optional";
 import { isPlainObject, isUnsafeKey, kindOf, type Fields, type Path } from "@mark1russell7/optional/read";
 import { pointerText, schemaChecker, type JsonSchema, type SchemaChecker } from "@mark1russell7/optional/schema";
 import { ID, NAME, checkList, checkModule, isText, nonData, own, problem, type CatalogProblem, type ModuleAddress } from "./catalog-check.js";
+import { RECORD_KEYS } from "./records.js";
 import { SHAPES, checkShape, shapeById, shapeErrorText, type Shape } from "./shapes.js";
 
 export type { JsonSchema } from "@mark1russell7/optional/schema";
@@ -38,7 +39,7 @@ export {
   type ControlSize,
   type ControlsCost,
 } from "./controls.js";
-export { schemaFields, type SchemaField } from "./schema-fields.js";
+export { bareRecord, recordsOf, schemaFields, unknownFields, type EntryFill, type RecordEntry, type RecordsOptions, type SchemaField } from "./records.js";
 export type {
   Mount,
   MountAttributes,
@@ -186,29 +187,6 @@ const SEMVER =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
 const PATH_DATA = /^\s*[Mm][\s\d.,eE+\-MmLlHhVvCcSsQqTtAaZz]*$/;
 const POINTER = /^(\/([^~/]|~[01])*)*$/;
-
-const RECORD_KEYS: ReadonlySet<string> = new Set([
-  "id",
-  "version",
-  "kind",
-  "places",
-  "title",
-  "hint",
-  "icon",
-  "layer",
-  "order",
-  "accepts",
-  "props",
-  "actions",
-  "module",
-  "text",
-  "fits",
-  "reply",
-  "preview",
-  "tests",
-  "majors",
-  "migrations",
-]);
 
 /** The result of `schemaChecker` for each schema object. A record is data that does not change, so one read is enough. */
 const checkers = new WeakMap<object, ReturnType<typeof schemaChecker>>();

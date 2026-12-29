@@ -22,7 +22,10 @@ dist/bind.*
 dist/bind-query.*
 dist/bind-live.*
 dist/catalog.*
+dist/records.*
 dist/chart.*
+dist/chart-viewers.*
+dist/links.*
 # The build output of a module of these entries
 dist/names.*
 dist/catalog-check.*
@@ -36,7 +39,6 @@ dist/kit.*
 dist/kit-*
 dist/frame.*
 dist/frame-*
-dist/schema-fields.*
 dist/sounds.*
 dist/sound-*
 dist/document-shapes.*
