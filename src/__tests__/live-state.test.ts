@@ -1,7 +1,7 @@
 import { err, ok } from "@mark1russell7/optional";
 import { assertSpansEnded, captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { seedOf } from "@mark1russell7/rigor-generators";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ATTR_LIVE_EVENT,
@@ -568,15 +568,15 @@ describe("the order rules (property)", () => {
 
   const eager = fc.subarray([...TEAMS]);
 
-  it("holds for each order of subscribe, value, error and end", () => {
-    fc.assert(
+  it("holds for each order of subscribe, value, error and end", async () => {
+    await fc.assert(
       fc.property(fc.array(command, { maxLength: 40 }), eager, (commands, first) => run(commands, first, [])),
       { seed: seedOf("live: each order"), numRuns: 1000 },
     );
   });
 
-  it("holds when the parts start commands in the middle of a call", () => {
-    fc.assert(
+  it("holds when the parts start commands in the middle of a call", async () => {
+    await fc.assert(
       fc.property(fc.array(command, { maxLength: 30 }), eager, fc.array(command, { minLength: 1, maxLength: 12 }), run),
       { seed: seedOf("live: commands in a call"), numRuns: 1000 },
     );

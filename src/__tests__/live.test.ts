@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { err, ok } from "@mark1russell7/optional";
 import { seedOf } from "@mark1russell7/rigor-generators";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { Mount } from "../catalog.js";
 import { LIVE_ATTRIBUTE, liveSources, mountLive, type LiveElement, type LiveListener, type LiveMountOptions, type LiveMounted, type LivePartConfig, type LiveState } from "../live.js";
@@ -244,9 +244,9 @@ describe("the leak test of mountLive", () => {
     expect([listeners.size, lives(), el.text, el.attributes.size]).toEqual([0, 0, "", 0]);
   });
 
-  it("leaves nothing after each order of values, answers and destroys (property)", () => {
+  it("leaves nothing after each order of values, answers and destroys (property)", async () => {
     const step = fc.record({ do: fc.constantFrom("values", "send", "error", "destroy", "put"), at: fc.nat(3), team: fc.constantFrom("a", "b", undefined) });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(step, { maxLength: 30 }), (steps) => {
         const { put, listeners, lives, sources } = stage();
         const elements = [0, 1, 2, 3].map(() => new LiveFake());

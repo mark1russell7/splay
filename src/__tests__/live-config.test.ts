@@ -1,7 +1,7 @@
 // Tests of the config of a live part: the check, its JSON Schema and the values of the input.
 import { seedOf } from "@mark1russell7/rigor-generators";
 import { schemaChecker } from "@mark1russell7/optional/schema";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { resolveLiveInput } from "../live-config.js";
 import { LIVE_PART_SCHEMA, checkLivePart, type LivePartConfig } from "../live.js";
@@ -63,7 +63,7 @@ describe("checkLivePart", () => {
     expect(checkLivePart({ source: "s", operation: "o", empty: { rows: [new Map()] } })).toMatchObject({ error: { path: ["empty", "rows", 0] } });
   });
 
-  it("agrees with its JSON Schema for each JSON value (property)", () => {
+  it("agrees with its JSON Schema for each JSON value (property)", async () => {
     // Most fields are good, so a config with many fields is good often enough.
     const mostly = <A, B>(good: fc.Arbitrary<A>, bad: fc.Arbitrary<B>): fc.Arbitrary<A | B> => fc.oneof({ weight: 12, arbitrary: good }, { weight: 1, arbitrary: bad });
     const name = mostly(fc.constantFrom("a", "tasks"), fc.constantFrom("", " ", "\n", "\u00a0"));
@@ -88,7 +88,7 @@ describe("checkLivePart", () => {
       { requiredKeys: ["source", "operation"] },
     );
     let good = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(mostly(config, fc.oneof(fc.jsonValue(), config.map((one) => ({ ...one, more: 1 })))), (value) => {
         // A JSON text gives the same value with own keys only.
         const json: unknown = JSON.parse(JSON.stringify(value));
