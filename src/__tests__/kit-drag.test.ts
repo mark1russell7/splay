@@ -1,7 +1,12 @@
 // Tests of the drag with one pointer. The page and its window are event targets of Node.js.
+import { machineProblems, transitionOn } from "@mark1russell7/algebra";
+import { realClock } from "@mark1russell7/algebra/clock";
+import { runMachine } from "@mark1russell7/algebra/run";
+import { seedOf } from "@mark1russell7/rigor-generators";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DRAG_START_PX, dragFrom, HOLD_MS, startDrag, type DragOptions } from "../kit-drag.js";
+import { DRAG_MACHINE } from "./drag-machine.js";
 
 interface Pointer {
   readonly x?: number;
@@ -163,6 +168,57 @@ describe("the drag with one pointer", () => {
     vi.advanceTimersByTime(HOLD_MS);
     win.dispatchEvent(pointer("pointerup"));
     expect(held).toEqual(["start", "move 0,0", "held", "end"]);
+  });
+});
+
+describe("the drag as a state machine", () => {
+  /** The place of the press, so that a move can go near it and far from it. */
+  const AT = 20;
+  /** The event of the browser for each event of the machine that a person or the browser makes. */
+  const EVENTS = {
+    near: () => pointer("pointermove", { x: AT + DRAG_START_PX - 1 }),
+    far: () => pointer("pointermove", { x: AT - DRAG_START_PX }),
+    up: () => pointer("pointerup", { x: AT }),
+    lost: () => pointer("pointercancel"),
+    second: () => pointer("pointerdown", { id: 2 }),
+    escape: () => pointer("keydown", { key: "Escape" }),
+  };
+
+  it("has a correct document", () => {
+    expect(machineProblems(DRAG_MACHINE)).toEqual([]);
+  });
+
+  it("makes the calls of the machine after each event, and takes each transition (property)", async () => {
+    const taken = new Set<string>();
+    const steps = fc.array(fc.constantFrom("wait" as const, "near" as const, "near" as const, "far" as const, "far" as const, "up" as const, "lost" as const, "second" as const, "escape" as const), { maxLength: 8 });
+    await fc.assert(
+      fc.property(fc.constantFrom("mouse", "touch", "pen"), fc.boolean(), steps, (type, hold, names) => {
+        const log = press(hold ? { hold: HOLD_MS } : {}, { type, x: AT });
+        const calls: string[] = [];
+        const run = runMachine(DRAG_MACHINE, {
+          clock: realClock,
+          state: hold && type === "touch" ? "holding" : "pressed",
+          onTransition: ({ from, on }) => {
+            const step = transitionOn(DRAG_MACHINE, from, on);
+            taken.add(step?.id ?? "none");
+            calls.push(...(step?.emits ?? []).map((name) => name.replace("drag.", "")));
+          },
+        });
+        for (const name of names) {
+          if (name === "wait") vi.advanceTimersByTime(HOLD_MS);
+          else {
+            win.dispatchEvent(EVENTS[name]());
+            run.send(name);
+          }
+          expect(log.map((line) => line.split(" ")[0])).toEqual(calls);
+        }
+        // A press that did not end leaves its timer and its listeners, and the next press has its own.
+        win.dispatchEvent(EVENTS.lost());
+        run.stop();
+      }),
+      { seed: seedOf("splay/kit-drag: the machine"), numRuns: 500 },
+    );
+    expect([...taken].sort()).toEqual(DRAG_MACHINE.transitions.map(({ id }) => id).sort());
   });
 });
 
