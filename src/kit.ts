@@ -1,6 +1,6 @@
 /**
- * The controls of a page kit, with no framework: the toggle, the choice, the drag with one pointer and the element builders of the entry `/dom`.
- * It also has the clock of a part that moves on its own, and the telemetry of a component that draws again.
+ * The controls of a page kit, with no framework: the toggle, the choice and the drag with one pointer.
+ * It also gives the element builders of the entry `/dom`. It has the clock of a part that moves on its own, and the telemetry of a component that draws again.
  * `KIT_COMPONENTS` has a component record for each control, and the mounts of the records draw a control from its props.
  *
  * The entry has no dependency. It needs the DOM of a browser when a function runs, and not when a module imports it. So

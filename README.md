@@ -961,9 +961,9 @@ const stop = watchTheme(document, () => draw(isDarkPage() ? "dark" : "light"));
 ```
 
 - `h` makes an element of HTML and `s` makes an element of SVG. `el` selects one of the two from the tag.
-- `setAttrs`, `attrText` and `append` have the rules of the builders for an element that a page has. A text child is never read as HTML. Only the attribute `html` is, so give it only HTML that you trust.
+- `setAttrs`, `attrText` and `append` have the rules of the builders for an element that a page has. A text child stays text. The attribute `html` is read as HTML, so give it only HTML that you trust.
 - `treeNode` makes the elements of a tree that is data. The parts of a picture are SVG, and the children of a `foreignObject` are HTML.
-- `watchTheme` calls a function when the theme of the system or the attribute `data-theme` of the root changes. `isDarkPage` tells the theme of a page, also of the document of a frame.
+- `watchTheme` runs a function at each change of the theme of the system or of the attribute `data-theme`. `isDarkPage` tells the theme of a page, also of the document of a frame.
 - `mounted` marks the root of a component with the id of its record.
 
 **The links of a part:** The entry `@mark1russell7/splay/links` has `safeHref` and `dataHref`. The props of `frame.document` have a stricter rule, because a fragment has its own prop there. A part gives them an address from a document, and draws a link only when an address comes back. An address with `javascript:` or `data:`, an address that starts with `//` and an address with a control character give `undefined`.
