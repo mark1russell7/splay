@@ -282,12 +282,31 @@ type MountTheme: ./live#MountTheme
 PageElement: ./element#PageElement
 defineMount: ./element#defineMount
 
+## ./dom (dist/kit-dom.d.ts): names
+
+Attrs: ./dom#Attrs
+COMPONENT_ATTRIBUTE: ./dom#COMPONENT_ATTRIBUTE
+DomTree: ./dom#DomTree
+Kid: ./dom#Kid
+SVG_NS: ./dom#SVG_NS
+SVG_TAGS: ./dom#SVG_TAGS
+append: ./dom#append
+attrText: ./dom#attrText
+el: ./dom#el
+h: ./dom#h
+isDarkPage: ./dom#isDarkPage
+mounted: ./dom#mounted
+s: ./dom#s
+setAttrs: ./dom#setAttrs
+treeNode: ./dom#treeNode
+watchTheme: ./dom#watchTheme
+
 ## ./kit (dist/kit.d.ts): names
 
 ATTR_KIT_ACT: ./kit#ATTR_KIT_ACT
-Attrs: ./kit#Attrs
+Attrs: ./dom#Attrs
 CHOICE_STYLE: ./kit#CHOICE_STYLE
-COMPONENT_ATTRIBUTE: ./kit#COMPONENT_ATTRIBUTE
+COMPONENT_ATTRIBUTE: ./dom#COMPONENT_ATTRIBUTE
 ChoiceAct: ./kit#ChoiceAct
 ChoiceBox: ./kit#ChoiceBox
 ChoiceChange: ./kit#ChoiceChange
@@ -295,6 +314,7 @@ ChoiceOption: ./kit#ChoiceOption
 ChoiceOptions: ./kit#ChoiceOptions
 ChoiceProps: ./kit#ChoiceProps
 DRAG_START_PX: ./kit#DRAG_START_PX
+DomTree: ./dom#DomTree
 DragOptions: ./kit#DragOptions
 DragPoint: ./kit#DragPoint
 DragScroll: ./kit#DragScroll
@@ -305,7 +325,7 @@ FOLD_AT: ./kit#FOLD_AT
 HOLD_MS: ./kit#HOLD_MS
 KIT_ACTS: ./kit#KIT_ACTS
 KIT_COMPONENTS: ./kit#KIT_COMPONENTS
-Kid: ./kit#Kid
+Kid: ./dom#Kid
 KitAct: ./kit#KitAct
 RENDER_PREFIX: ./kit#RENDER_PREFIX
 RenderCause: ./kit#RenderCause
@@ -314,38 +334,39 @@ RenderNames: ./kit#RenderNames
 RenderRecorderOptions: ./kit#RenderRecorderOptions
 RenderState: ./kit#RenderState
 SUGGESTED: ./kit#SUGGESTED
-SVG_NS: ./kit#SVG_NS
-SVG_TAGS: ./kit#SVG_TAGS
+SVG_NS: ./dom#SVG_NS
+SVG_TAGS: ./dom#SVG_TAGS
 TOGGLE_STYLE: ./kit#TOGGLE_STYLE
 ToggleChange: ./kit#ToggleChange
 ToggleOptions: ./kit#ToggleOptions
 ToggleProps: ./kit#ToggleProps
 addChoiceStyle: ./kit#addChoiceStyle
 addToggleStyle: ./kit#addToggleStyle
-append: ./kit#append
-attrText: ./kit#attrText
+append: ./dom#append
+attrText: ./dom#attrText
 choiceIn: ./kit#choiceIn
 choiceMount: ./kit#choiceMount
 choiceNodes: ./kit#choiceNodes
 dragFrom: ./kit#dragFrom
 edgeSpeed: ./kit#edgeSpeed
-el: ./kit#el
-h: ./kit#h
-isDarkPage: ./kit#isDarkPage
-mounted: ./kit#mounted
+el: ./dom#el
+h: ./dom#h
+isDarkPage: ./dom#isDarkPage
+mounted: ./dom#mounted
 prefersCalm: ./kit#prefersCalm
 renderNames: ./kit#renderNames
 renderRecorder: ./kit#renderRecorder
 runInView: ./kit#runInView
-s: ./kit#s
-setAttrs: ./kit#setAttrs
+s: ./dom#s
+setAttrs: ./dom#setAttrs
 setToggle: ./kit#setToggle
 startDrag: ./kit#startDrag
 suggestNodes: ./kit#suggestNodes
 toggle: ./kit#toggle
 toggleMount: ./kit#toggleMount
 toggleOn: ./kit#toggleOn
-watchTheme: ./kit#watchTheme
+treeNode: ./dom#treeNode
+watchTheme: ./dom#watchTheme
 
 ## ./kit-clock (dist/kit-clock.d.ts): names
 
@@ -1333,6 +1354,58 @@ export type ChartViewerId = "chart.line" | "chart.bars" | "chart.lanes" | "chart
 ### ./chart-viewers#chartViewers
 export declare function chartViewers(modules: Readonly<Partial<Record<ChartViewerId, ModuleAddress>>>): Catalog;
 
+### ./dom#Attrs
+export type Attrs = Readonly<Record<string, unknown>> | null | undefined;
+
+### ./dom#COMPONENT_ATTRIBUTE
+export declare const COMPONENT_ATTRIBUTE = "data-component";
+
+### ./dom#DomTree
+export interface DomTree {
+    readonly tag: string;
+    readonly attrs: Readonly<Record<string, string>>;
+    readonly kids: readonly (DomTree | string)[];
+}
+
+### ./dom#Kid
+export type Kid = Node | string | number | null | undefined | false | readonly Kid[];
+
+### ./dom#SVG_NS
+export declare const SVG_NS = "http://www.w3.org/2000/svg";
+
+### ./dom#SVG_TAGS
+export declare const SVG_TAGS: ReadonlySet<string>;
+
+### ./dom#append
+export declare function append(node: ParentNode, kids: readonly Kid[]): void;
+
+### ./dom#attrText
+export declare function attrText(name: string, value: unknown): string | null;
+
+### ./dom#el
+export declare function el(tag: string, attrs?: Attrs, ...kids: Kid[]): Element;
+
+### ./dom#h
+export declare function h(tag: string, attrs?: Attrs, ...kids: Kid[]): HTMLElement;
+
+### ./dom#isDarkPage
+export declare function isDarkPage(page?: Document): boolean;
+
+### ./dom#mounted
+export declare function mounted<E extends Element | null>(id: string, root: E): E;
+
+### ./dom#s
+export declare function s(tag: string, attrs?: Attrs, ...kids: Kid[]): SVGElement;
+
+### ./dom#setAttrs
+export declare function setAttrs(node: Element, attrs: Attrs): void;
+
+### ./dom#treeNode
+export declare function treeNode(tree: DomTree | string, tagOf?: (tag: string) => string, inPicture?: boolean): Node;
+
+### ./dom#watchTheme
+export declare function watchTheme(page: Document, run: () => void): () => void;
+
 ### ./element#MOUNT_ERROR_EVENT
 export declare const MOUNT_ERROR_EVENT = "mount-error";
 
@@ -1579,14 +1652,8 @@ export declare function withProbe(page: string, { reset, more }?: ProbeOptions):
 ### ./kit#ATTR_KIT_ACT
 export declare const ATTR_KIT_ACT = "splay.kit.act";
 
-### ./kit#Attrs
-export type Attrs = Readonly<Record<string, unknown>> | null | undefined;
-
 ### ./kit#CHOICE_STYLE
 export declare const CHOICE_STYLE: string;
-
-### ./kit#COMPONENT_ATTRIBUTE
-export declare const COMPONENT_ATTRIBUTE = "data-component";
 
 ### ./kit#ChoiceAct
 export type ChoiceAct = "open" | "choose";
@@ -1682,9 +1749,6 @@ export declare const KIT_ACTS = "splay.kit.acts";
 ### ./kit#KIT_COMPONENTS
 export declare const KIT_COMPONENTS: readonly ComponentRecord[];
 
-### ./kit#Kid
-export type Kid = Node | string | number | null | undefined | false | readonly Kid[];
-
 ### ./kit#KitAct
 export type KitAct = "press" | ChoiceAct;
 
@@ -1725,12 +1789,6 @@ export type RenderState = "ready" | "empty" | "fault" | "loading" | "fallback";
 ### ./kit#SUGGESTED
 export declare const SUGGESTED = 6;
 
-### ./kit#SVG_NS
-export declare const SVG_NS = "http://www.w3.org/2000/svg";
-
-### ./kit#SVG_TAGS
-export declare const SVG_TAGS: ReadonlySet<string>;
-
 ### ./kit#TOGGLE_STYLE
 export declare const TOGGLE_STYLE: string;
 
@@ -1764,12 +1822,6 @@ export declare function addChoiceStyle(doc?: Document): void;
 ### ./kit#addToggleStyle
 export declare function addToggleStyle(doc?: Document): void;
 
-### ./kit#append
-export declare function append(node: ParentNode, kids: readonly Kid[]): void;
-
-### ./kit#attrText
-export declare function attrText(name: string, value: unknown): string | null;
-
 ### ./kit#choiceIn
 export declare function choiceIn(host: HTMLElement, options: ChoiceOptions): ChoiceBox;
 
@@ -1785,18 +1837,6 @@ export declare function dragFrom(root: HTMLElement, pick: (event: PointerEvent) 
 ### ./kit#edgeSpeed
 export declare function edgeSpeed(y: number, top: number, bottom: number): number;
 
-### ./kit#el
-export declare function el(tag: string, attrs?: Attrs, ...kids: Kid[]): Element;
-
-### ./kit#h
-export declare function h(tag: string, attrs?: Attrs, ...kids: Kid[]): HTMLElement;
-
-### ./kit#isDarkPage
-export declare function isDarkPage(): boolean;
-
-### ./kit#mounted
-export declare function mounted<E extends Element | null>(id: string, root: E): E;
-
 ### ./kit#prefersCalm
 export declare const prefersCalm: () => boolean;
 
@@ -1808,12 +1848,6 @@ export declare function renderRecorder(id: string, telemetry: MountTelemetry | u
 
 ### ./kit#runInView
 export declare function runInView(el: Element, every: number, step: () => void): () => void;
-
-### ./kit#s
-export declare function s(tag: string, attrs?: Attrs, ...kids: Kid[]): SVGElement;
-
-### ./kit#setAttrs
-export declare function setAttrs(node: Element, attrs: Attrs): void;
 
 ### ./kit#setToggle
 export declare function setToggle(row: Element, on: boolean, disabled?: boolean): void;
@@ -1837,9 +1871,6 @@ export declare const toggleMount: Mount<ToggleProps, unknown, HTMLElement>;
 
 ### ./kit#toggleOn
 export declare function toggleOn(row: Element): boolean;
-
-### ./kit#watchTheme
-export declare function watchTheme(page: Document, run: () => void): () => void;
 
 ### ./links#dataHref
 export declare function dataHref(value: unknown): string | undefined;

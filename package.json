@@ -64,6 +64,11 @@
       "import": "./dist/element.js",
       "default": "./dist/element.js"
     },
+    "./dom": {
+      "types": "./dist/kit-dom.d.ts",
+      "import": "./dist/kit-dom.js",
+      "default": "./dist/kit-dom.js"
+    },
     "./kit": {
       "types": "./dist/kit.d.ts",
       "import": "./dist/kit.js",
@@ -183,6 +188,7 @@
     "@procedures/client": "^0.73.0",
     "@vitest/coverage-v8": "^5.1.0",
     "fast-check": "^5.0.0",
+    "happy-dom": "^21.0.4",
     "typescript": "^7.0.0",
     "vitest": "^5.0.0"
   },

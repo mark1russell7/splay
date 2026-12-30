@@ -1,5 +1,8 @@
 /**
- * The element builder of the kit. This module imports nothing. Its top level uses no API of a browser, so Node.js imports it.
+ * The small DOM helpers of a page: the element builders, the theme of a page and the mark of a component.
+ *
+ * This module is the entry `/dom`. It imports nothing, so a page with no bundler loads one file. Its top level uses no API of a browser, so
+ * Node.js imports it. It is the one home of these helpers: a package with a viewer imports them from here and keeps no copy.
  *
  * The rules of the attributes, for each builder:
  * - A value of `null`, `undefined` or `false` is left out.
@@ -99,10 +102,31 @@ export function el(tag: string, attrs?: Attrs, ...kids: Kid[]): Element {
   return SVG_TAGS.has(tag) ? s(tag, attrs, ...kids) : h(tag, attrs, ...kids);
 }
 
-/** This function tells if the page is dark. The choice of the reader on the root of the document wins, then the setting of the system. */
-export function isDarkPage(): boolean {
-  const { theme } = document.documentElement.dataset;
-  return theme === "dark" || (!theme && matchMedia("(prefers-color-scheme: dark)").matches);
+/** An element as data: its tag, its attributes and its children. A text child is plain text. */
+export interface DomTree {
+  readonly tag: string;
+  readonly attrs: Readonly<Record<string, string>>;
+  readonly kids: readonly (DomTree | string)[];
+}
+
+/**
+ * This function makes the elements of a tree. The parts of a picture are SVG, and the others are HTML. The children of a `foreignObject` are HTML again.
+ * `tagOf` gives another tag for an element of HTML, for example for a heading of another level.
+ */
+export function treeNode(tree: DomTree | string, tagOf: (tag: string) => string = (tag) => tag, inPicture = false): Node {
+  if (typeof tree === "string") return document.createTextNode(tree);
+  const picture = inPicture || tree.tag === "svg";
+  const kids = tree.kids.map((kid) => treeNode(kid, tagOf, picture && tree.tag !== "foreignObject"));
+  return picture ? s(tree.tag, tree.attrs, ...kids) : h(tagOf(tree.tag), tree.attrs, ...kids);
+}
+
+/**
+ * This function tells if a page is dark. The choice of the reader on the root of the document wins, then the setting of the system.
+ * With no `page`, it reads the document of the code. Give the document of a frame to read the theme of the frame.
+ */
+export function isDarkPage(page: Document = document): boolean {
+  const { theme } = page.documentElement.dataset;
+  return theme === "dark" || (!theme && (page.defaultView ?? globalThis).matchMedia("(prefers-color-scheme: dark)").matches);
 }
 
 /**

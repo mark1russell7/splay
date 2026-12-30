@@ -1,0 +1,288 @@
+A change for the repository mark1russell7/visuals, made against its commit 553f106.
+
+What it does: the entry `./dom` of visuals takes the element builders and the watch of the theme from
+`@mark1russell7/splay/dom`. The file `packages/visuals/src/dom/build.ts` and two functions of `theme.ts` go.
+The public API of visuals stays the same, and the build copies the code, so `./dom` still imports no package.
+
+When to use it: after the release of splay that has the entry `/dom`. In the root of visuals:
+1. pnpm --filter @mark1russell7/visuals update @mark1russell7/splay
+2. git apply <this file>
+3. Commit the two package files with the change.
+
+The present range of splay in visuals also accepts older versions with no entry `/dom`, so step 1 comes first.
+
+diff --git a/.changeset/dom-helpers-of-splay.md b/.changeset/dom-helpers-of-splay.md
+new file mode 100644
+index 0000000..809d9c2
+--- /dev/null
++++ b/.changeset/dom-helpers-of-splay.md
+@@ -0,0 +1,5 @@
++---
++"@mark1russell7/visuals": patch
++---
++
++The element builders and the watch of the theme of the entry `/dom` come from the entry `/dom` of `@mark1russell7/splay`. The build copies their code, so no import changes. `treeNode` makes the children of a `foreignObject` as HTML, as `treeMarkup` does.
+diff --git a/packages/visuals/src/charts/dots-draw.ts b/packages/visuals/src/charts/dots-draw.ts
+index 46cb576..b9e7591 100644
+--- a/packages/visuals/src/charts/dots-draw.ts
++++ b/packages/visuals/src/charts/dots-draw.ts
+@@ -2,7 +2,7 @@
+  * The parts of the picture of a dot plot as data. The view makes the elements of a page from them.
+  * `dotsStill` gives them as HTML text, so a server or a build gives a page the chart before a script starts.
+  */
+-import type { DomTree } from "../dom/build.ts";
++import type { DomTree } from "@mark1russell7/splay/dom";
+ import { treeMarkup } from "../dom/markup.ts";
+ import { KEY_BOX } from "./dom.ts";
+ import {
+diff --git a/packages/visuals/src/charts/dots-view.ts b/packages/visuals/src/charts/dots-view.ts
+index 88ef06e..a907f51 100644
+--- a/packages/visuals/src/charts/dots-view.ts
++++ b/packages/visuals/src/charts/dots-view.ts
+@@ -1,4 +1,4 @@
+-import type { DomTree } from "../dom/build.ts";
++import type { DomTree } from "@mark1russell7/splay/dom";
+ import { chartElements, followChoice, followSize, setAttribute as set, textBox, thinTexts, TEXT_GAP } from "./dom.ts";
+ import { dotMark, dotsLegend, dotsParts } from "./dots-draw.ts";
+ import {
+diff --git a/packages/visuals/src/charts/waves-draw.ts b/packages/visuals/src/charts/waves-draw.ts
+index de76188..d9ce80d 100644
+--- a/packages/visuals/src/charts/waves-draw.ts
++++ b/packages/visuals/src/charts/waves-draw.ts
+@@ -1,5 +1,5 @@
+ /** The wave of one signal as data. The view makes the elements of a page from it, and `treeMarkup` of the entry `/dom` makes HTML text from it. */
+-import type { DomTree } from "../dom/build.ts";
++import type { DomTree } from "@mark1russell7/splay/dom";
+ import type { ChartElements } from "./dom.ts";
+ import { pixel } from "./frame.ts";
+ import { WAVES_WORDS, wavePicture, waveText, wavesTexts, type WaveBox, type WaveFormat, type WavePicture, type WaveSignal, type WaveSpan, type WavesWords } from "./waves-model.ts";
+diff --git a/packages/visuals/src/dom.ts b/packages/visuals/src/dom.ts
+index cebb6ef..74bfaf9 100644
+--- a/packages/visuals/src/dom.ts
++++ b/packages/visuals/src/dom.ts
+@@ -1,5 +1,5 @@
+ // The entry `./dom`: the builder of the elements of a page, the HTML text of a tree, the theme of a page, and the start of its parts. Its import uses no API of a browser.
+-export { append, attrText, COMPONENT_ATTRIBUTE, el, h, mounted, s, setAttrs, SVG_NS, SVG_TAGS, treeNode, type Attrs, type DomTree, type Kid } from "./dom/build.ts";
++export { append, attrText, COMPONENT_ATTRIBUTE, el, h, isDarkPage, mounted, s, setAttrs, SVG_NS, SVG_TAGS, treeNode, watchTheme, type Attrs, type DomTree, type Kid } from "@mark1russell7/splay/dom";
+ export { treeMarkup } from "./dom/markup.ts";
+ export { PRESS_MEASURE, pressReady, whenNear } from "./dom/press.ts";
+-export { isDarkPage, THEME_KEY, themeButton, watchTheme, type PageTheme, type ThemeButtonOptions } from "./dom/theme.ts";
++export { THEME_KEY, themeButton, type PageTheme, type ThemeButtonOptions } from "./dom/theme.ts";
+diff --git a/packages/visuals/src/dom/build.ts b/packages/visuals/src/dom/build.ts
+deleted file mode 100644
+index b26fcd9..0000000
+--- a/packages/visuals/src/dom/build.ts
++++ /dev/null
+@@ -1,130 +0,0 @@
+-/**
+- * One builder of the elements of a page: HTML, SVG and a tree of both.
+- *
+- * This module imports nothing. Its top level uses no API of a browser, so Node.js imports it for a test.
+- *
+- * The rules of the attributes, for each builder:
+- * - A value of `null`, `undefined` or `false` is left out.
+- * - `text` sets the text of the element, and `html` sets its HTML. Give `html` only a value that is safe: this module does not clean it.
+- * - `on` adds a listener for each event name: `{ on: { click: go } }`.
+- * - A key `on<event>` with a function adds a listener for that event: `{ onclick: go }`. A key with a different value is an attribute.
+- * - `style` with an object sets each property, also a custom property, for example `--rows`. A string is the attribute as it is.
+- * - The value `true` gives an empty attribute, for example `hidden`. An `aria-` attribute gets the text `"true"`, because ARIA reads only that text.
+- * - Each other value becomes text.
+- */
+-
+-/** A child of an element: an element, a text, a number, a list of children, or nothing. */
+-export type Kid = Node | string | number | null | undefined | false | readonly Kid[];
+-
+-/** The attributes of an element. The rules are in the comment of this module. */
+-export type Attrs = Readonly<Record<string, unknown>> | null | undefined;
+-
+-/** The namespace of the elements of SVG. */
+-export const SVG_NS = "http://www.w3.org/2000/svg";
+-
+-/**
+- * The tags that `el` makes as SVG. A tag of both HTML and SVG (`a`, `title`, `style`, `script`) is not here: use `h` or `s` for it.
+- */
+-export const SVG_TAGS: ReadonlySet<string> = new Set([
+-  "svg", "g", "defs", "use", "symbol", "marker", "clipPath", "mask", "pattern", "linearGradient", "radialGradient", "stop",
+-  "line", "circle", "ellipse", "rect", "path", "polyline", "polygon", "text", "tspan", "textPath", "foreignObject",
+-]);
+-
+-/**
+- * The attributes that read an empty value as something other than `true`. The browser reads `draggable=""` as `auto`.
+- * Each `aria-` attribute is also in this group: an empty value is not a state.
+- */
+-const TRUE_AS_TEXT: ReadonlySet<string> = new Set(["draggable"]);
+-
+-/** This function gives the text of an attribute value, or null when the attribute is left out. A boolean attribute that is `true` gets the empty text. */
+-export function attrText(name: string, value: unknown): string | null {
+-  if (value === null || value === undefined || value === false) return null;
+-  if (value === true) return name.startsWith("aria-") || TRUE_AS_TEXT.has(name) ? "true" : "";
+-  return String(value);
+-}
+-
+-/**
+- * This function sets the properties of a style. The browser drops an assignment of a custom property (`style["--rows"] = "3"`) with no error,
+- * so a custom property goes through `setProperty`. A value of `null` or `undefined` is left out.
+- */
+-function setStyle(style: CSSStyleDeclaration, values: Readonly<Record<string, unknown>>): void {
+-  for (const [name, value] of Object.entries(values)) {
+-    if (value === null || value === undefined) continue;
+-    if (name.startsWith("--")) style.setProperty(name, String(value));
+-    else (style as unknown as Record<string, unknown>)[name] = value;
+-  }
+-}
+-
+-/** This function sets the attributes of an element by the rules of this module. */
+-export function setAttrs(node: Element, attrs: Attrs): void {
+-  for (const [key, value] of Object.entries(attrs ?? {})) {
+-    if (value === null || value === undefined || value === false) continue;
+-    if (key === "text") node.textContent = String(value);
+-    else if (key === "html") node.innerHTML = String(value);
+-    else if (typeof value === "function" && /^on[a-z]+$/.test(key)) node.addEventListener(key.slice(2), value as EventListener);
+-    else if (key === "on" && typeof value === "object") {
+-      for (const [type, listener] of Object.entries(value as Readonly<Record<string, unknown>>)) {
+-        if (typeof listener === "function") node.addEventListener(type, listener as EventListener);
+-      }
+-    } else if (key === "style" && typeof value === "object") setStyle((node as HTMLElement).style, value as Readonly<Record<string, unknown>>);
+-    else node.setAttribute(key, attrText(key, value) ?? "");
+-  }
+-}
+-
+-/** This function adds the children to a node. It skips `null`, `undefined` and `false`, and flattens the lists. */
+-export function append(node: ParentNode, kids: readonly Kid[]): void {
+-  for (const kid of kids) {
+-    if (kid === null || kid === undefined || kid === false) continue;
+-    if (Array.isArray(kid)) append(node, kid as readonly Kid[]);
+-    else node.append(typeof kid === "object" ? (kid as Node) : String(kid));
+-  }
+-}
+-
+-/** This function makes an element of HTML. */
+-export function h(tag: string, attrs?: Attrs, ...kids: Kid[]): HTMLElement {
+-  const node = document.createElement(tag);
+-  setAttrs(node, attrs);
+-  append(node, kids);
+-  return node;
+-}
+-
+-/** This function makes an element of SVG. */
+-export function s(tag: string, attrs?: Attrs, ...kids: Kid[]): SVGElement {
+-  const node = document.createElementNS(SVG_NS, tag) as SVGElement;
+-  setAttrs(node, attrs);
+-  append(node, kids);
+-  return node;
+-}
+-
+-/** This function makes an element of SVG for a tag of `SVG_TAGS`, and else an element of HTML. */
+-export function el(tag: string, attrs?: Attrs, ...kids: Kid[]): Element {
+-  return SVG_TAGS.has(tag) ? s(tag, attrs, ...kids) : h(tag, attrs, ...kids);
+-}
+-
+-/** An element as data: its tag, its attributes and its children. A text child is plain text. */
+-export interface DomTree {
+-  readonly tag: string;
+-  readonly attrs: Readonly<Record<string, string>>;
+-  readonly kids: readonly (DomTree | string)[];
+-}
+-
+-/** This function makes the elements of a tree. The parts of a picture are SVG, and the others are HTML. `tagOf` gives another tag, for example for a heading of another level. */
+-export function treeNode(tree: DomTree | string, tagOf: (tag: string) => string = (tag) => tag, inPicture = false): Node {
+-  if (typeof tree === "string") return document.createTextNode(tree);
+-  const picture = inPicture || tree.tag === "svg";
+-  const kids = tree.kids.map((kid) => treeNode(kid, tagOf, picture));
+-  return picture ? s(tree.tag, tree.attrs, ...kids) : h(tagOf(tree.tag), tree.attrs, ...kids);
+-}
+-
+-/** The attribute of the root of a mounted component. Its value is the id of its record in a catalog of components, for example `charts.table`. */
+-export const COMPONENT_ATTRIBUTE = "data-component";
+-
+-/**
+- * This function marks the root of a mounted component with the id of its record, and gives the root back. A part that draws nothing (null) stays null.
+- * A menu or an editor of the page reads the mark to find the actions of the component.
+- * A part that another part makes gets the mark of the outer part.
+- */
+-export function mounted<E extends Element | null>(id: string, root: E): E {
+-  root?.setAttribute(COMPONENT_ATTRIBUTE, id);
+-  return root;
+-}
+diff --git a/packages/visuals/src/dom/markup.ts b/packages/visuals/src/dom/markup.ts
+index 1006074..33d18ff 100644
+--- a/packages/visuals/src/dom/markup.ts
++++ b/packages/visuals/src/dom/markup.ts
+@@ -2,8 +2,8 @@
+  * The HTML text of a tree of elements. A server gives a page its first picture with it, before a script starts.
+  * This module uses no API of a browser.
+  */
++import type { DomTree } from "@mark1russell7/splay/dom";
+ import { escapeAttribute, escapeHtml } from "@mark1russell7/text";
+-import type { DomTree } from "./build.ts";
+ 
+ /** The tags of HTML with no end tag and no child. */
+ const VOID_TAGS: ReadonlySet<string> = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+diff --git a/packages/visuals/src/dom/theme.ts b/packages/visuals/src/dom/theme.ts
+index 0a24a9b..fea4505 100644
+--- a/packages/visuals/src/dom/theme.ts
++++ b/packages/visuals/src/dom/theme.ts
+@@ -1,5 +1,5 @@
+-/** The theme of a page: its present value, a watch of its changes and the button that changes it. */
+-import { h } from "./build.ts";
++/** The button that changes the theme of a page. The present theme and the watch of its changes come from the entry `/dom` of splay. */
++import { h, isDarkPage } from "@mark1russell7/splay/dom";
+ 
+ /** The two themes of a page. */
+ export type PageTheme = "light" | "dark";
+@@ -22,30 +22,6 @@ export interface ThemeButtonOptions {
+   readonly onChange?: ((theme: PageTheme) => void) | undefined;
+ }
+ 
+-/**
+- * This function tells if a page is dark. The choice of the reader on the root of the document wins, then the setting of the system.
+- * With no `page`, it reads the document of the code. Give the document of a frame to read the theme of the frame.
+- */
+-export function isDarkPage(page: Document = document): boolean {
+-  const { theme } = page.documentElement.dataset;
+-  return theme === "dark" || (!theme && (page.defaultView ?? globalThis).matchMedia("(prefers-color-scheme: dark)").matches);
+-}
+-
+-/**
+- * This function calls `run` each time that the colors of a page change: with the setting of the system, or with `data-theme` of the root.
+- * The answer ends the watch. The query of the system only tells about a change, and `isDarkPage` gives the theme.
+- */
+-export function watchTheme(page: Document, run: () => void): () => void {
+-  const media = page.defaultView?.matchMedia("(prefers-color-scheme: light)");
+-  const watch = new MutationObserver(run);
+-  watch.observe(page.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+-  media?.addEventListener("change", run);
+-  return () => {
+-    watch.disconnect();
+-    media?.removeEventListener("change", run);
+-  };
+-}
+-
+ /**
+  * This function gives the button that changes the theme of the page. Its words name the other theme.
+  * A theme that this browser holds goes on the root of the document at once. With no choice, the page follows the system.
+diff --git a/packages/visuals/tsdown.config.ts b/packages/visuals/tsdown.config.ts
+index ff053cd..c8a40c1 100644
+--- a/packages/visuals/tsdown.config.ts
++++ b/packages/visuals/tsdown.config.ts
+@@ -250,6 +250,9 @@ const BUNDLED = "@mark1russell7/optional/read";
+ /** The package of the two escape functions of the flat pictures. The build copies only their code, so a user does not install the package. */
+ const BUNDLED_TEXT = "@mark1russell7/text";
+ 
++/** The entry of the DOM helpers of splay. `./dom` gives them, so the build copies their code. A page with no bundler then loads `./dom` with no package. */
++const BUNDLED_DOM = "@mark1russell7/splay/dom";
++
+ /** The entry of the graph functions of collections. `./charts/flow` finds the loops of a flow with its strongly connected components, so the build copies their code. */
+ const BUNDLED_GRAPH = "@mark1russell7/collections/graph";
+ 
+@@ -351,8 +354,8 @@ const SHARED = {
+   // The style sheet of the scrubber comes into `SCRUBBER_STYLE` as text, so the file `styles/scrubber.css` is its one source.
+   plugins: [rawText()],
+   deps: {
+-    alwaysBundle: [BUNDLED, BUNDLED_TEXT, BUNDLED_GRAPH, BUNDLED_STATISTICS, BUNDLED_LAYOUT, BUNDLED_FRACTIONS, "@mark1russell7/integer"],
+-    onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/collections", BUNDLED_STATISTICS, BUNDLED_LAYOUT, BUNDLED_FRACTIONS, "@mark1russell7/integer"],
++    alwaysBundle: [BUNDLED, BUNDLED_TEXT, BUNDLED_DOM, BUNDLED_GRAPH, BUNDLED_STATISTICS, BUNDLED_LAYOUT, BUNDLED_FRACTIONS, "@mark1russell7/integer"],
++    onlyBundle: ["@mark1russell7/optional", BUNDLED_TEXT, "@mark1russell7/splay", "@mark1russell7/collections", BUNDLED_STATISTICS, BUNDLED_LAYOUT, BUNDLED_FRACTIONS, "@mark1russell7/integer"],
+   },
+   outputOptions: { comments: JS_COMMENTS },
+   // An entry can also be the shared chunk of its own code. So a scene that reads the code of a chart does not split the files of that chart.
