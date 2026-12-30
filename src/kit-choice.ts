@@ -16,7 +16,7 @@
  *
  * The buttons have the class `k-btn` of the page. The top level of this module uses no API of a browser.
  */
-import { h, mounted } from "./kit-dom.js";
+import { h, mounted } from "./dom.js";
 
 /** One choice: its value, and its words. */
 export interface ChoiceOption {

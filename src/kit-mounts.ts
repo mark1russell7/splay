@@ -7,7 +7,7 @@
  */
 
 import { choiceIn, type ChoiceAct, type ChoiceBox, type ChoiceOption } from "./kit-choice.js";
-import { append, h } from "./kit-dom.js";
+import { append, h } from "./dom.js";
 import { setToggle, toggle } from "./kit-toggle.js";
 import type { Mount, MountInput } from "./mount.js";
 

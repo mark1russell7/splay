@@ -63,6 +63,7 @@ Splay is a framework-agnostic rendering engine that uses **type-driven dispatch*
 - **Chart documents**: The entry `/chart` holds a chart as data: a title, a binding, formula columns, a viewer and limit lines
 - **Chart viewers**: The entry `/chart-viewers` has the component records of five chart viewers
 - **Safe links**: The entry `/links` refuses a link address that runs a script
+- **DOM helpers**: The entry `/dom` has the element builders `h`, `s` and `el`, and the watch of the theme, in one file with no import
 - **The kit**: The entry `/kit` has a toggle, a choice and a drag, each control with a component record and a mount
 - **Sounds**: The entry `/sounds` plays a short sound for each event of a page, from sets of sounds as data, with no sound file
 - **Frames**: The entry `/frame` shows HTML that a page does not trust in a sandboxed frame, with its rules as data, and a finished page of the host as a component
@@ -920,7 +921,7 @@ const catalog = chartViewers({
 
 ### 11. The Kit
 
-The entry `@mark1russell7/splay/kit` has the controls of a page, with no framework: a toggle, a choice in place of a dropdown, the drag with one pointer, and the element builder that they use.
+The entry `@mark1russell7/splay/kit` has the controls of a page, with no framework: a toggle, a choice in place of a dropdown and the drag with one pointer. It also gives the element builders of the entry `/dom`.
 
 ```ts
 import { KIT_COMPONENTS, choiceNodes, dragFrom, h, toggle } from "@mark1russell7/splay/kit";
@@ -949,6 +950,21 @@ const catalog = [...KIT_COMPONENTS, ...myRecords];
 `renderRecorder(id, telemetry)` gives each render one span `splay.component.render`, one point of the counter `splay.component.renders` and one point of the histogram `splay.component.render.duration`. The option `prefix` changes the start of these names, and `renderNames` gives them.
 
 **One control only:** The entry `/kit-drag` has the drag, and `/kit-clock` has `runInView` and `prefersCalm`. A page with no bundler loads one file for each. The entry `/kit-render` has `renderRecorder` in two small files.
+
+**The DOM helpers:** The entry `@mark1russell7/splay/dom` has the small helpers of a page in one file that imports nothing. It is the one home of these helpers, so a package with a viewer keeps no copy.
+
+```ts
+import { h, isDarkPage, watchTheme } from "@mark1russell7/splay/dom";
+
+const title = h("h2", { class: "title" }, "Text with <b>markup</b> stays text");
+const stop = watchTheme(document, () => draw(isDarkPage() ? "dark" : "light"));
+```
+
+- `h` makes an element of HTML and `s` makes an element of SVG. `el` selects one of the two from the tag.
+- `setAttrs`, `attrText` and `append` have the rules of the builders for an element that a page has. A text child is never read as HTML. Only the attribute `html` is, so give it only HTML that you trust.
+- `treeNode` makes the elements of a tree that is data. The parts of a picture are SVG, and the children of a `foreignObject` are HTML.
+- `watchTheme` calls a function when the theme of the system or the attribute `data-theme` of the root changes. `isDarkPage` tells the theme of a page, also of the document of a frame.
+- `mounted` marks the root of a component with the id of its record.
 
 **The links of a part:** The entry `@mark1russell7/splay/links` has `safeHref` and `dataHref`. The props of `frame.document` have a stricter rule, because a fragment has its own prop there. A part gives them an address from a document, and draws a link only when an address comes back. An address with `javascript:` or `data:`, an address that starts with `//` and an address with a control character give `undefined`.
 
@@ -1323,7 +1339,7 @@ export const Viewer = memo(function Viewer({
 
 ### Production
 
-The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes`, `@mark1russell7/splay/bind` and `@mark1russell7/splay/bind-live` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entry `@mark1russell7/splay/live` uses it too, and `@mark1russell7/rigor-generators` for the canonical JSON of an input. The entry `@mark1russell7/splay/bind-query` also uses `@mark1russell7/coeval`, an optional peer dependency. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React. The entries `@mark1russell7/splay/kit`, `@mark1russell7/splay/frame` and `@mark1russell7/splay/sounds` have no dependency.
+The root entry has **zero runtime dependencies**. The entries `@mark1russell7/splay/shapes`, `@mark1russell7/splay/bind` and `@mark1russell7/splay/bind-live` use `@mark1russell7/optional` for its `Result`, its readers and its check of a JSON Schema. The entry `@mark1russell7/splay/catalog` uses the same package. The entry `@mark1russell7/splay/live` uses it too, and `@mark1russell7/rigor-generators` for the canonical JSON of an input. The entry `@mark1russell7/splay/bind-query` also uses `@mark1russell7/coeval`, an optional peer dependency. The entries `@mark1russell7/splay/element` and `@mark1russell7/splay/react` have no dependency: the host gives its window and its React. The entries `@mark1russell7/splay/dom`, `@mark1russell7/splay/kit`, `@mark1russell7/splay/frame` and `@mark1russell7/splay/sounds` have no dependency.
 
 ### Development
 
@@ -1366,8 +1382,9 @@ splay/
 │   ├── mount-host.ts     # The host of one component, shared by /element and /react
 │   ├── element.ts        # The entry /element (defineMount)
 │   ├── react.ts          # The entry /react (mountComponent)
-│   ├── kit.ts            # The entry /kit: the element builder, the toggle, the choice and the drag
-│   ├── kit-*.ts          # The modules of /kit, and the entries /kit-clock, /kit-drag and /kit-render. Only they and the modules of /frame use the DOM types
+│   ├── dom.ts            # The entry /dom: the element builders, the theme of a page and the mark of a component
+│   ├── kit.ts            # The entry /kit: the toggle, the choice, the drag and the builders of /dom
+│   ├── kit-*.ts          # The modules of /kit, and the entries /kit-clock, /kit-drag and /kit-render. Only they, dom.ts and the modules of /frame use the DOM types
 │   ├── frame.ts          # The entry /frame: the sandboxed frame and the framed document
 │   ├── frame-*.ts        # The modules of /frame
 │   ├── sounds.ts         # The entry /sounds: the sets, the player and the sounds of a picture that moves
