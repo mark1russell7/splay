@@ -2,10 +2,10 @@
 // Tests of the DOM helpers of the entry `/dom`, on a real document tree of happy-dom.
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import * as dom from "../dom.js";
+import * as dom from "../kit-dom.js";
 import {
   append, attrText, COMPONENT_ATTRIBUTE, el, h, isDarkPage, mounted, s, setAttrs, SVG_NS, SVG_TAGS, treeNode, watchTheme, type DomTree,
-} from "../dom.js";
+} from "../kit-dom.js";
 import * as kit from "../kit.js";
 
 const HTML_NS = "http://www.w3.org/1999/xhtml";
@@ -33,16 +33,15 @@ afterEach(() => {
 
 describe("the entry", () => {
   it("imports nothing, so it has no framework and a page with no bundler loads one file", () => {
-    const code = readFileSync("src/dom.ts", "utf8");
+    const code = readFileSync("src/kit-dom.ts", "utf8");
     expect(code.split("\n").filter((line) => /^\s*import\b|\bfrom\s+["']|\bimport\s*\(|\brequire\s*\(/.test(line))).toEqual([]);
   });
 
-  it("gives the kit its builders: the two entries have one function for each name", () => {
-    const shared = Object.keys(dom).filter((name) => name in kit);
-    expect(shared.sort()).toEqual([
-      "COMPONENT_ATTRIBUTE", "SVG_NS", "SVG_TAGS", "append", "attrText", "el", "h", "isDarkPage", "mounted", "s", "setAttrs", "watchTheme",
+  it("gives the kit its helpers: the entry `/kit` has each name of `/dom`, and it is the same value", () => {
+    expect(Object.keys(dom).sort()).toEqual([
+      "COMPONENT_ATTRIBUTE", "SVG_NS", "SVG_TAGS", "append", "attrText", "el", "h", "isDarkPage", "mounted", "s", "setAttrs", "treeNode", "watchTheme",
     ]);
-    for (const name of shared) expect(Reflect.get(kit, name), name).toBe(Reflect.get(dom, name));
+    for (const name of Object.keys(dom)) expect(Reflect.get(kit, name), name).toBe(Reflect.get(dom, name));
   });
 });
 

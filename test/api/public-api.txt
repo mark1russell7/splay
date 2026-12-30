@@ -282,7 +282,7 @@ type MountTheme: ./live#MountTheme
 PageElement: ./element#PageElement
 defineMount: ./element#defineMount
 
-## ./dom (dist/dom.d.ts): names
+## ./dom (dist/kit-dom.d.ts): names
 
 Attrs: ./dom#Attrs
 COMPONENT_ATTRIBUTE: ./dom#COMPONENT_ATTRIBUTE
@@ -304,7 +304,7 @@ watchTheme: ./dom#watchTheme
 ## ./kit (dist/kit.d.ts): names
 
 ATTR_KIT_ACT: ./kit#ATTR_KIT_ACT
-type Attrs: ./dom#Attrs
+Attrs: ./dom#Attrs
 CHOICE_STYLE: ./kit#CHOICE_STYLE
 COMPONENT_ATTRIBUTE: ./dom#COMPONENT_ATTRIBUTE
 ChoiceAct: ./kit#ChoiceAct
@@ -314,6 +314,7 @@ ChoiceOption: ./kit#ChoiceOption
 ChoiceOptions: ./kit#ChoiceOptions
 ChoiceProps: ./kit#ChoiceProps
 DRAG_START_PX: ./kit#DRAG_START_PX
+DomTree: ./dom#DomTree
 DragOptions: ./kit#DragOptions
 DragPoint: ./kit#DragPoint
 DragScroll: ./kit#DragScroll
@@ -324,7 +325,7 @@ FOLD_AT: ./kit#FOLD_AT
 HOLD_MS: ./kit#HOLD_MS
 KIT_ACTS: ./kit#KIT_ACTS
 KIT_COMPONENTS: ./kit#KIT_COMPONENTS
-type Kid: ./dom#Kid
+Kid: ./dom#Kid
 KitAct: ./kit#KitAct
 RENDER_PREFIX: ./kit#RENDER_PREFIX
 RenderCause: ./kit#RenderCause
@@ -364,6 +365,7 @@ suggestNodes: ./kit#suggestNodes
 toggle: ./kit#toggle
 toggleMount: ./kit#toggleMount
 toggleOn: ./kit#toggleOn
+treeNode: ./dom#treeNode
 watchTheme: ./dom#watchTheme
 
 ## ./kit-clock (dist/kit-clock.d.ts): names

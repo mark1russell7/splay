@@ -55,14 +55,14 @@ describe("the component records of the kit", () => {
 });
 
 describe("the modules of the kit", () => {
-  it("import only each other and the DOM helpers at run time, so a page loads the entry with no bundler", () => {
+  it("import only each other at run time, so a page loads the entry with no bundler", () => {
     const folder = new URL("../", import.meta.url);
     const names = readdirSync(folder).filter((name) => /^kit.*\.ts$/.test(name));
     expect(names).toContain("kit.ts");
     for (const name of names) {
       const text = readFileSync(new URL(name, folder), "utf8");
       const runtime = [...text.matchAll(/^(?:import|export) (?!type )[^;]*? from "([^"]+)";/gm)].map((match) => match[1]);
-      expect(runtime.filter((from) => !/^\.\/(?:dom|kit-[\w-]+)\.js$/.test(from ?? ""))).toEqual([]);
+      expect(runtime.filter((from) => !/^\.\/kit-[\w-]+\.js$/.test(from ?? ""))).toEqual([]);
     }
   });
 });

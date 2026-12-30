@@ -37,7 +37,6 @@ dist/mount.*
 dist/mount-host.*
 dist/element.*
 dist/react.*
-dist/dom.*
 dist/kit.*
 dist/kit-*
 dist/frame.*

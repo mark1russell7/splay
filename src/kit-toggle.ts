@@ -11,7 +11,7 @@
  *
  * The top level of this module uses no API of a browser.
  */
-import { h, mounted } from "./dom.js";
+import { h, mounted } from "./kit-dom.js";
 
 /** The options of a toggle row. */
 export interface ToggleOptions {

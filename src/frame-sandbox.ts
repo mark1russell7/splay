@@ -9,7 +9,7 @@
 
 import { frameDocument, FRAME_MESSAGES, FRAME_REFUSED, readFrameMessage, screenUnits, type FrameDocumentOptions } from "./frame-document.js";
 import { frameSandbox } from "./frame-rules.js";
-import { watchTheme } from "./dom.js";
+import { watchTheme } from "./kit-dom.js";
 import { errorTypeOf, errorWordsOf, quietly, STATUS_ERROR } from "./kit-quiet.js";
 import type { MountAttributes, MountHistogram, MountLogger, MountTelemetry } from "./mount.js";
 

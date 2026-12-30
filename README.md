@@ -1382,9 +1382,9 @@ splay/
 │   ├── mount-host.ts     # The host of one component, shared by /element and /react
 │   ├── element.ts        # The entry /element (defineMount)
 │   ├── react.ts          # The entry /react (mountComponent)
-│   ├── dom.ts            # The entry /dom: the element builders, the theme of a page and the mark of a component
+│   ├── kit-dom.ts        # The entry /dom: the element builders, the theme of a page and the mark of a component
 │   ├── kit.ts            # The entry /kit: the toggle, the choice, the drag and the builders of /dom
-│   ├── kit-*.ts          # The modules of /kit, and the entries /kit-clock, /kit-drag and /kit-render. Only they, dom.ts and the modules of /frame use the DOM types
+│   ├── kit-*.ts          # The modules of /kit, and the entries /kit-clock, /kit-drag and /kit-render. Only they and the modules of /frame use the DOM types
 │   ├── frame.ts          # The entry /frame: the sandboxed frame and the framed document
 │   ├── frame-*.ts        # The modules of /frame
 │   ├── sounds.ts         # The entry /sounds: the sets, the player and the sounds of a picture that moves

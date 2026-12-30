@@ -249,13 +249,13 @@ describe("the component of a framed document", () => {
 });
 
 describe("the modules of the entry", () => {
-  it("import only modules of the frame, of the kit and of the DOM helpers at run time, so a page loads the entry with no bundler", () => {
+  it("import only modules of the frame and of the kit at run time, so a page loads the entry with no bundler", () => {
     const folder = new URL("../", import.meta.url);
     const names = readdirSync(folder).filter((name) => /^frame.*\.ts$/.test(name));
     expect(names).toContain("frame.ts");
     for (const name of names) {
       const runtime = [...readFileSync(new URL(name, folder), "utf8").matchAll(/^(?:import|export) (?!type )[^;]*? from "([^"]+)";/gm)].map((match) => match[1]);
-      expect(runtime.filter((from) => !/^\.\/(?:dom|(?:frame|kit)-[\w-]+)\.js$/.test(from ?? ""))).toEqual([]);
+      expect(runtime.filter((from) => !/^\.\/(?:frame|kit)-[\w-]+\.js$/.test(from ?? ""))).toEqual([]);
     }
   });
 });

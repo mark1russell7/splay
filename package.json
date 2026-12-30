@@ -65,9 +65,9 @@
       "default": "./dist/element.js"
     },
     "./dom": {
-      "types": "./dist/dom.d.ts",
-      "import": "./dist/dom.js",
-      "default": "./dist/dom.js"
+      "types": "./dist/kit-dom.d.ts",
+      "import": "./dist/kit-dom.js",
+      "default": "./dist/kit-dom.js"
     },
     "./kit": {
       "types": "./dist/kit.d.ts",

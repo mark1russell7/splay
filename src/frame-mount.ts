@@ -9,7 +9,7 @@
 
 import { FRAME_MESSAGES, readFrameMessage } from "./frame-document.js";
 import { FRAME_SANDBOX } from "./frame-sandbox.js";
-import { append, COMPONENT_ATTRIBUTE, h } from "./dom.js";
+import { append, COMPONENT_ATTRIBUTE, h } from "./kit-dom.js";
 import type { Mount } from "./mount.js";
 
 /** The least and the most height of the frame in pixels, when the props give none. */
